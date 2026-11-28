@@ -1,7 +1,8 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getPoolStats } from '../src/config/db.js';
+// The helpers come first: they set the test environment before src is loaded.
 import { closePool, createCleanup, testName, withTx } from './helpers/index.js';
+import { getPoolStats } from '../src/config/db.js';
 
 const cleanup = createCleanup();
 

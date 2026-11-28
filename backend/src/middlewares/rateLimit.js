@@ -1,0 +1,37 @@
+import createHttpError from 'http-errors';
+import { MemoryStore, rateLimit } from 'express-rate-limit';
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+// Counters live in this process, which is enough while one server runs.
+const stores = [];
+
+const createLimiter = ({ windowMs, limit }) => {
+  const store = new MemoryStore();
+  stores.push(store);
+
+  return rateLimit({
+    windowMs,
+    limit,
+    store,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res, next) => {
+      next(createHttpError(429, 'Too many requests; try again later', { code: 'RATE_LIMITED' }));
+    },
+  });
+};
+
+// FR-40c. One limiter per route, so using up one does not lock the others.
+export const registerLimiter = createLimiter({ windowMs: HOUR, limit: 10 });
+export const verifyEmailLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 20 });
+export const resendLimiter = createLimiter({ windowMs: HOUR, limit: 5 });
+export const loginLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 10 });
+export const googleLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 10 });
+export const refreshLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60 });
+export const forgotPasswordLimiter = createLimiter({ windowMs: HOUR, limit: 5 });
+export const resetPasswordLimiter = createLimiter({ windowMs: HOUR, limit: 10 });
+
+// For tests, which make many requests from one address.
+export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

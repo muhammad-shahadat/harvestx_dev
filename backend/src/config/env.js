@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
 const NODE_ENVS = ['development', 'test', 'production'];
+const SAME_SITE_VALUES = ['strict', 'lax', 'none'];
+const REQUIRED_MAIL = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'];
+const MIN_SECRET_LENGTH = 32;
 
 const parseUrl = (value) => {
   try {
@@ -43,11 +46,68 @@ export const parseEnv = (source) => {
     errors.push('CORS_ORIGINS must be a comma-separated list of origins such as https://example.com');
   }
 
+  const jwtAccessSecret = source.JWT_ACCESS_SECRET;
+  if (!jwtAccessSecret || jwtAccessSecret.length < MIN_SECRET_LENGTH) {
+    errors.push(`JWT_ACCESS_SECRET is required and must be at least ${MIN_SECRET_LENGTH} characters`);
+  }
+
+  // Public, but ID tokens are checked against it, so there is no usable default.
+  if (!source.GOOGLE_CLIENT_ID) {
+    errors.push('GOOGLE_CLIENT_ID is required');
+  }
+
+  for (const name of REQUIRED_MAIL) {
+    if (!source[name]) {
+      errors.push(`${name} is required`);
+    }
+  }
+
+  const smtpPortText = source.SMTP_PORT || '587';
+  const smtpPort = Number(smtpPortText);
+  if (!/^\d+$/.test(smtpPortText) || smtpPort < 1 || smtpPort > 65535) {
+    errors.push('SMTP_PORT must be a whole number from 1 to 65535');
+  }
+
+  // Email links are built from this, so a query or fragment would corrupt them.
+  const appUrl = parseUrl(source.APP_URL);
+  if (!['http:', 'https:'].includes(appUrl?.protocol) || appUrl.search || appUrl.hash) {
+    errors.push('APP_URL is required and must be an http(s) URL without a query or fragment');
+  }
+
+  const cookieSameSite = source.COOKIE_SAMESITE || 'strict';
+  if (!SAME_SITE_VALUES.includes(cookieSameSite)) {
+    errors.push(`COOKIE_SAMESITE must be one of: ${SAME_SITE_VALUES.join(', ')}`);
+  }
+
+  const trustProxyText = source.TRUST_PROXY || '0';
+  if (!/^\d$/.test(trustProxyText)) {
+    errors.push('TRUST_PROXY must be the number of proxies in front of the server, 0 to 9');
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment:\n- ${errors.join('\n- ')}`);
   }
 
-  return Object.freeze({ nodeEnv, port, databaseUrl, corsOrigins: Object.freeze(corsOrigins) });
+  return Object.freeze({
+    nodeEnv,
+    port,
+    databaseUrl,
+    corsOrigins: Object.freeze(corsOrigins),
+    trustProxy: Number(trustProxyText),
+    jwtAccessSecret,
+    jwtIssuer: source.JWT_ISSUER || 'harvestx-api',
+    jwtAudience: source.JWT_AUDIENCE || 'harvestx-web',
+    cookieSameSite,
+    googleClientId: source.GOOGLE_CLIENT_ID,
+    appUrl: appUrl.href.replace(/\/+$/, ''),
+    smtp: Object.freeze({
+      host: source.SMTP_HOST,
+      port: smtpPort,
+      user: source.SMTP_USER,
+      password: source.SMTP_PASSWORD,
+    }),
+    mailFrom: source.MAIL_FROM,
+  });
 };
 
 // Resolved from this file so the working directory does not matter.

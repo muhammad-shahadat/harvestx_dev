@@ -1,6 +1,7 @@
 import app from './app.js';
 import { env } from './config/env.js';
 import { closePool } from './config/db.js';
+import { startScheduler, stopScheduler } from './jobs/scheduler.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -11,6 +12,7 @@ const server = app.listen(env.port, (error) => {
     process.exit(1);
   }
   console.log(`HarvestX API listening on port ${env.port}`);
+  startScheduler();
 });
 
 let shuttingDown = false;
@@ -27,6 +29,8 @@ const shutdown = (signal) => {
     console.error('Shutdown timed out');
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS).unref();
+
+  stopScheduler().catch((error) => console.error('Could not stop the scheduler:', error));
 
   // Stop accepting first, so in-flight requests still have the database.
   server.close(async () => {
