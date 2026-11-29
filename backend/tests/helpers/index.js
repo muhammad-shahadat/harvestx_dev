@@ -23,6 +23,7 @@ const DELETABLE_TABLES = new Set([
   'crops',
   'farmer_profiles',
   'markets',
+  'notifications',
   'role_applications',
   'units',
   'upazilas',

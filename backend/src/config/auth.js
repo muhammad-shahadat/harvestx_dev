@@ -3,6 +3,8 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 export const EMAIL_VERIFY_TTL_SECONDS = 24 * 60 * 60;
 export const PASSWORD_RESET_TTL_SECONDS = 60 * 60;
+// A new staff member may not read their mail within the hour.
+export const STAFF_INVITE_TTL_SECONDS = 72 * 60 * 60;
 
 // Two tabs can refresh with the same cookie at once; that is not theft.
 export const REFRESH_REUSE_GRACE_SECONDS = 10;

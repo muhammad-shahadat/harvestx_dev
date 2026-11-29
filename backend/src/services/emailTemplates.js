@@ -35,6 +35,16 @@ const TEMPLATES = {
       text: `নতুন পাসওয়ার্ড দিতে এই লিংকটি খুলুন। লিংকটি ১ ঘণ্টার মধ্যে একবার ব্যবহার করা যাবে।\n\n${link('/reset-password', token)}\n\nআপনি অনুরোধ না করে থাকলে এই ইমেইলটি উপেক্ষা করুন।`,
     }),
   },
+  staff_invite: {
+    en: ({ token }) => ({
+      subject: 'Set your HarvestX staff password',
+      text: `A HarvestX staff account was created for this email address. Open this link to set your password. It works once, for 72 hours.\n\n${link('/reset-password', token)}\n\nAfter that, use "Forgot your password": ${link('/forgot-password')}`,
+    }),
+    bn: ({ token }) => ({
+      subject: 'আপনার HarvestX স্টাফ পাসওয়ার্ড সেট করুন',
+      text: `এই ইমেইল ঠিকানার জন্য একটি HarvestX স্টাফ অ্যাকাউন্ট খোলা হয়েছে। পাসওয়ার্ড সেট করতে এই লিংকটি খুলুন। লিংকটি ৭২ ঘণ্টার মধ্যে একবার ব্যবহার করা যাবে।\n\n${link('/reset-password', token)}\n\nসময় পার হলে "পাসওয়ার্ড ভুলে গেছি" ব্যবহার করুন: ${link('/forgot-password')}`,
+    }),
+  },
   use_google: {
     en: () => ({
       subject: 'Sign in to HarvestX with Google',

@@ -8,6 +8,7 @@ import {
   handleUpdateMe,
 } from '../controllers/userController.js';
 import { authenticate } from '../middlewares/authenticate.js';
+import { noStore } from '../middlewares/noStore.js';
 import { validate } from '../middlewares/validate.js';
 import {
   addressIdValidator,
@@ -19,11 +20,7 @@ import {
 
 const userRoute = Router();
 
-// Personal details; no cache may keep them.
-userRoute.use((req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
+userRoute.use(noStore);
 
 userRoute.get('/me', authenticate, handleGetMe);
 userRoute.patch('/me', authenticate, updateMeValidator, validate, handleUpdateMe);

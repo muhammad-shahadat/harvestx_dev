@@ -1,0 +1,27 @@
+import createHttpError from 'http-errors';
+import { STAFF_ROLES } from '../config/staff.js';
+
+// All three read req.user, which authenticate loaded from the database for this request (FR-2b).
+const forbidden = () => createHttpError(403, 'You may not do this', { code: 'FORBIDDEN' });
+
+export const requireRole =
+  (...roles) =>
+  (req, res, next) => {
+    next(roles.includes(req.user.role) ? undefined : forbidden());
+  };
+
+// The role is checked too: a permission row left on a non-staff account must grant nothing.
+export const requirePermission = (permission) => (req, res, next) => {
+  const allowed =
+    STAFF_ROLES.includes(req.user.role) && req.user.permissions.includes(permission);
+  next(allowed ? undefined : forbidden());
+};
+
+// FR-2e: a suspended account may log in and read, but not start new commercial activity.
+export const requireActiveAccount = (req, res, next) => {
+  next(
+    req.user.account_status === 'active'
+      ? undefined
+      : createHttpError(403, 'This account is suspended', { code: 'ACCOUNT_SUSPENDED' }),
+  );
+};

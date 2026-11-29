@@ -42,6 +42,10 @@ const token = () =>
     .matches(/^[A-Za-z0-9_-]{43}$/)
     .withMessage('Token has the wrong format');
 
+// The first-admin script applies the same rules as registration.
+export const accountFields = () => [email(), fullName(), newPassword()];
+export const staffEmail = email;
+
 export const googleValidator = [
   body('id_token')
     .isString()
