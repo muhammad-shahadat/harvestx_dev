@@ -35,7 +35,7 @@ const signIn = (answer, extra = {}) =>
 const rowsFor = (email) =>
   query(
     `SELECT id, email, password_hash, google_sub, email_verified_at, role, account_status,
-            full_name, preferred_language, last_login_at
+            full_name, mobile_number, preferred_language, last_login_at
        FROM users
       WHERE email = $1`,
     [email],
@@ -193,8 +193,9 @@ describe('FR-1a, FR-2c a first Google sign-in', () => {
 });
 
 describe('FR-1g linking Google to an existing account', () => {
-  it('keeps the password of a verified account', async () => {
+  it('keeps the password and mobile number of a verified account', async () => {
     const user = await createUser(cleanup);
+    await query(`UPDATE users SET mobile_number = '01700000000' WHERE id = $1`, [user.id]);
     const before = await userRow(user.email);
     const claims = googleClaims(user.email);
 
@@ -206,7 +207,24 @@ describe('FR-1g linking Google to an existing account', () => {
     assert.equal(row.google_sub, claims.sub);
     assert.equal(row.password_hash, before.password_hash);
     assert.equal(row.full_name, before.full_name);
+    assert.equal(row.mobile_number, '01700000000');
     assert.equal((await login(user.email)).res.status, 200);
+  });
+
+  it('clears the mobile number typed into an unverified account', async () => {
+    const email = testEmail(cleanup, 'gmobile');
+    await post('/register', {
+      email,
+      password: PASSWORD,
+      full_name: 'test_user',
+      mobile_number: '01700000000',
+    });
+    assert.equal((await userRow(email)).mobile_number, '01700000000');
+
+    const res = await signIn(googleClaims(email));
+
+    assert.equal(res.status, 200);
+    assert.equal((await userRow(email)).mobile_number, null);
   });
 
   it('clears the password and old links of an unverified account', async () => {

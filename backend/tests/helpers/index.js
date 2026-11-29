@@ -17,7 +17,17 @@ export const testName = (label) => `${TEST_PREFIX}${label}_${randomUUID().slice(
 // Tables tests may delete from. Add one only if its rows can really be deleted:
 // append-only tables, and rows they reference, stay.
 // Deleting a user also removes their tokens, sessions and permissions.
-const DELETABLE_TABLES = new Set(['crops', 'users']);
+const DELETABLE_TABLES = new Set([
+  'addresses',
+  'buyer_profiles',
+  'crops',
+  'farmer_profiles',
+  'markets',
+  'role_applications',
+  'units',
+  'upazilas',
+  'users',
+]);
 
 const IDENTIFIER = /^[a-z_]+$/;
 

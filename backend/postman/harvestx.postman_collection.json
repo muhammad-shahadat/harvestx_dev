@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 and 2. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 4. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -248,6 +248,376 @@
               "path": ["api", "v1", "auth", "reset-password"]
             },
             "description": "Replace the dummy token with the one from the reset email. 200 revokes all sessions; the dummy gives 400 INVALID_OR_EXPIRED_TOKEN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "description": "FR-3f. Needs accessToken from Login.",
+      "item": [
+        {
+          "name": "Profile - Get Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "200 with role, status, permissions, mobile_number, farmer_profile, buyer_profile and latest_application."
+          },
+          "response": []
+        },
+        {
+          "name": "Profile - Update Me",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Test Farmer\",\n  \"mobile_number\": \"01700000000\",\n  \"preferred_language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            },
+            "description": "Send at least one of full_name, mobile_number (null clears it) or preferred_language. Email and role cannot change. 200 or 422."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Addresses",
+      "description": "FR-3g. The caller's own addresses. districtId comes from Master data - Districts; upazilaId from Upazilas.",
+      "item": [
+        {
+          "name": "Addresses - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/addresses?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "addresses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, default first. Archived addresses are left out."
+          },
+          "response": []
+        },
+        {
+          "name": "Addresses - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('addressId', pm.response.json().payload.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Home\",\n  \"district_id\": {{districtId}},\n  \"upazila_id\": {{upazilaId}},\n  \"address_line\": \"House 1, Example Road\",\n  \"landmark\": \"Near the school\",\n  \"purpose\": \"both\",\n  \"is_default\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/addresses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "addresses"
+              ]
+            },
+            "description": "201 and saves addressId. label, landmark, purpose (pickup, delivery, both) and is_default are optional. 422 if the upazila is not in the district."
+          },
+          "response": []
+        },
+        {
+          "name": "Addresses - Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Farm\",\n  \"is_default\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/addresses/{{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "addresses",
+                "{{addressId}}"
+              ]
+            },
+            "description": "Any of the create fields. 200, 404 ADDRESS_NOT_FOUND, or 422."
+          },
+          "response": []
+        },
+        {
+          "name": "Addresses - Archive",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/addresses/{{addressId}}/archive",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "addresses",
+                "{{addressId}}",
+                "archive"
+              ]
+            },
+            "description": "200, 404 ADDRESS_NOT_FOUND, or 409 ADDRESS_IN_USE for a buyer business address."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Master data",
+      "description": "FR-5, FR-9, FR-33a. Any logged-in user. include_inactive=true only works for admins with master_data.",
+      "item": [
+        {
+          "name": "Master data - Districts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/districts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "districts"
+              ]
+            },
+            "description": "200, all 64, not paged."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Upazilas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const items = pm.response.code === 200 ? pm.response.json().payload.items : [];",
+                  "if (items.length) {",
+                  "  pm.environment.set('upazilaId', items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/districts/{{districtId}}/upazilas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "districts",
+                "{{districtId}}",
+                "upazilas"
+              ]
+            },
+            "description": "200, not paged; saves upazilaId from the first row. 404 DISTRICT_NOT_FOUND. Empty until upazilas are loaded."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Crops",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/crops?page=1&limit=20&include_inactive=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "crops"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "include_inactive",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "200, paginated, with aliases."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Units",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/units?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "units"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, with kg_equivalent as a string."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Markets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/markets?page=1&limit=20&district_id={{districtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "markets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}"
+                }
+              ]
+            },
+            "description": "200, paginated. district_id filters."
           },
           "response": []
         }

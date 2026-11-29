@@ -45,14 +45,15 @@ export const insertGoogleUser = async (
   return rows[0] ?? null;
 };
 
-// FR-1g: a password set on an address nobody verified may belong to a stranger, so it is
-// cleared. One statement, so the users_has_credential check always holds. The right-hand sides
-// read the values from before the update.
+// FR-1g: a password and mobile number set on an address nobody verified may belong to a
+// stranger, so both are cleared. One statement, so the users_has_credential check always holds.
+// The right-hand sides read the values from before the update.
 export const linkGoogleAccount = async (client, userId, googleSub) => {
   const { rows } = await client.query(
     `UPDATE users
         SET google_sub = $2,
             password_hash = CASE WHEN email_verified_at IS NULL THEN NULL ELSE password_hash END,
+            mobile_number = CASE WHEN email_verified_at IS NULL THEN NULL ELSE mobile_number END,
             email_verified_at = coalesce(email_verified_at, now()),
             account_status = CASE
               WHEN account_status = 'pending_email_verification' THEN 'active'::account_status
@@ -108,4 +109,29 @@ export const updatePasswordHash = async (client, userId, passwordHash) => {
 
 export const updateLastLogin = async (client, userId) => {
   await client.query('UPDATE users SET last_login_at = now() WHERE id = $1', [userId]);
+};
+
+// For the account's own holder only: it includes mobile_number, which no other user may see
+// (FR-1f).
+export const findOwnUser = async (client, userId) => {
+  const { rows } = await client.query(
+    `SELECT id, email, full_name, mobile_number, preferred_language, role, account_status,
+            email_verified_at, created_at
+       FROM users
+      WHERE id = $1`,
+    [userId],
+  );
+  return rows[0] ?? null;
+};
+
+// Column names come from this list, never from the request.
+const PROFILE_COLUMNS = ['full_name', 'mobile_number', 'preferred_language'];
+
+export const updateOwnUser = async (client, userId, changes) => {
+  const columns = PROFILE_COLUMNS.filter((column) => changes[column] !== undefined);
+  const assignments = columns.map((column, index) => `${column} = $${index + 2}`);
+  await client.query(`UPDATE users SET ${assignments.join(', ')} WHERE id = $1`, [
+    userId,
+    ...columns.map((column) => changes[column]),
+  ]);
 };
