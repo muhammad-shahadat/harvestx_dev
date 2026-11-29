@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 6. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 7. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1543,6 +1543,685 @@
               ]
             },
             "description": "200. Makes a farmer a general user again. 409 NOT_A_FARMER otherwise."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Master data",
+      "description": "FR-36g. Needs an administrator with master_data. Every change writes an audit entry. Unique names give 409 DUPLICATE_RECORD.",
+      "item": [
+        {
+          "name": "Master data - Create crop",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_bn\": \"উদাহরণ\",\n  \"name_en\": \"Example crop\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/crops",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "crops"
+              ]
+            },
+            "description": "201. Set cropId from payload.id."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Update crop",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/crops/{{cropId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "crops",
+                "{{cropId}}"
+              ]
+            },
+            "description": "200. Any of name_bn, name_en, is_active. is_active false hides the crop from GET /crops."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Add crop alias",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"Example alias\",\n  \"lang\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/crops/{{cropId}}/aliases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "crops",
+                "{{cropId}}",
+                "aliases"
+              ]
+            },
+            "description": "201. lang is bn or en. Set aliasId from payload.id."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Remove crop alias",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/crops/{{cropId}}/aliases/{{aliasId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "crops",
+                "{{cropId}}",
+                "aliases",
+                "{{aliasId}}"
+              ]
+            },
+            "description": "200. 404 ALIAS_NOT_FOUND if the alias is not on this crop."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Create unit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"example_sack\",\n  \"name_bn\": \"উদাহরণ\",\n  \"name_en\": \"Example sack\",\n  \"kg_equivalent\": \"50\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "units"
+              ]
+            },
+            "description": "201. kg_equivalent is text, up to 4 decimal places. The code cannot change later. Set unitId."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Update unit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kg_equivalent\": \"50.5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/units/{{unitId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "units",
+                "{{unitId}}"
+              ]
+            },
+            "description": "200. Any of name_bn, name_en, kg_equivalent, is_active."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Update district",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_bn\": \"ঢাকা\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/districts/{{districtId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "districts",
+                "{{districtId}}"
+              ]
+            },
+            "description": "200. Names only."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Create upazila",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"district_id\": {{districtId}},\n  \"name_bn\": \"উদাহরণ\",\n  \"name_en\": \"Example upazila\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/upazilas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "upazilas"
+              ]
+            },
+            "description": "201. Set upazilaId from payload.id."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Update upazila",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_en\": \"Example upazila renamed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/upazilas/{{upazilaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "upazilas",
+                "{{upazilaId}}"
+              ]
+            },
+            "description": "200. Names only."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Create market",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_bn\": \"উদাহরণ\",\n  \"name_en\": \"Example market\",\n  \"district_id\": {{districtId}},\n  \"is_dhaka_reference\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/markets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "markets"
+              ]
+            },
+            "description": "201. upazila_id is optional and must be in the district. Set marketId."
+          },
+          "response": []
+        },
+        {
+          "name": "Master data - Update market",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/markets/{{marketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "markets",
+                "{{marketId}}"
+              ]
+            },
+            "description": "200. Any of name_bn, name_en, upazila_id (null clears), is_dhaka_reference, is_active. The district cannot change."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Business settings",
+      "description": "FR-38. Needs an administrator with settings. Numbers are sent and returned as text.",
+      "item": [
+        {
+          "name": "Business settings - List current",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/business-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "business-settings"
+              ]
+            },
+            "description": "200 with every key, its current value and version."
+          },
+          "response": []
+        },
+        {
+          "name": "Business settings - Versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/business-settings/{{settingKey}}/versions?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "business-settings",
+                "{{settingKey}}",
+                "versions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, newest first. 404 SETTING_NOT_FOUND for an unknown key."
+          },
+          "response": []
+        },
+        {
+          "name": "Business settings - New version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"24\",\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/business-settings/{{settingKey}}/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "business-settings",
+                "{{settingKey}}",
+                "versions"
+              ]
+            },
+            "description": "201. Each key has its own value rule. platform_charge takes {\"mode\": \"flat\", \"amount\": \"10\"} or {\"mode\": \"percent\", \"rate\": \"0.02\"}. Applies to new orders only."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Policies",
+      "description": "FR-22a, FR-28g, FR-31f. Any logged-in user may read; publishing needs settings.",
+      "item": [
+        {
+          "name": "Policies - Current",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "policies"
+              ]
+            },
+            "description": "200. The newest version of each kind."
+          },
+          "response": []
+        },
+        {
+          "name": "Policies - Get version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/policies/{{policyKind}}/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "policies",
+                "{{policyKind}}",
+                "1"
+              ]
+            },
+            "description": "200, or 404 POLICY_NOT_FOUND. Kind is cancellation, adjustment or settlement."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Policies - Publish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"cancellation\",\n  \"body_bn\": \"উদাহরণ নীতি\",\n  \"body_en\": \"Example policy text\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "policies"
+              ]
+            },
+            "description": "201 with the next version of that kind. Texts up to 20,000 characters; line breaks are kept."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Promotions",
+      "description": "FR-23c. Needs an administrator with settings.",
+      "item": [
+        {
+          "name": "Promotions - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promotions?page=1&limit=20&is_active=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promotions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "is_active",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "200, paginated, newest start first. Filter is_active."
+          },
+          "response": []
+        },
+        {
+          "name": "Promotions - Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example promotion\",\n  \"kind\": \"percent\",\n  \"value\": \"5\",\n  \"starts_at\": \"2030-01-01T00:00:00+06:00\",\n  \"ends_at\": \"2030-01-31T23:59:59+06:00\",\n  \"district_id\": {{districtId}},\n  \"min_subtotal\": \"1000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promotions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promotions"
+              ]
+            },
+            "description": "201. kind percent (value up to 100) or fixed (BDT). Times are ISO 8601 with Z or an offset; the end must be in the future. district_id, crop_id and min_subtotal are optional. Set promotionId."
+          },
+          "response": []
+        },
+        {
+          "name": "Promotions - Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/promotions/{{promotionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "promotions",
+                "{{promotionId}}"
+              ]
+            },
+            "description": "200. Any field; null clears district_id, crop_id or min_subtotal. Orders already priced keep their discount."
           },
           "response": []
         }

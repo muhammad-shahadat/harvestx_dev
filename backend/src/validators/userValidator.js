@@ -1,6 +1,6 @@
-import createHttpError from 'http-errors';
 import { body } from 'express-validator';
 import {
+  atLeastOneOf,
   bodyDistrictId,
   bodyUpazilaId,
   clearableText,
@@ -22,21 +22,6 @@ const ADDRESS_FIELDS = [
   'purpose',
   'is_default',
 ];
-
-// Not an express-validator chain: a chain on the whole body would put unknown keys into
-// matchedData.
-const atLeastOneOf = (fields) => (req, res, next) => {
-  if (fields.some((field) => req.body?.[field] !== undefined)) {
-    next();
-    return;
-  }
-  next(
-    createHttpError(422, 'Validation failed', {
-      code: 'VALIDATION_FAILED',
-      errors: [{ field: '', message: `Send at least one of: ${fields.join(', ')}` }],
-    }),
-  );
-};
 
 const purpose = () =>
   body('purpose')

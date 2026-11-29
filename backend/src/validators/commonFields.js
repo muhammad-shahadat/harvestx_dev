@@ -1,11 +1,76 @@
+import createHttpError from 'http-errors';
 import { body, param, query } from 'express-validator';
+import { describeDecimal, isDecimalText } from '../utils/decimalText.js';
 
 const MAX_INT = 2_147_483_647;
 const MAX_SMALLINT = 32_767;
 
 // Cc only: Bengali text legitimately uses the invisible joiners of other classes.
 const NO_CONTROL_CHARS = /^[^\p{Cc}]+$/u;
+// Long texts such as policies keep their line breaks and tabs.
+const NO_CONTROL_CHARS_EXCEPT_LINES = /^(?:[^\p{Cc}]|[\t\n\r])+$/u;
 const MOBILE_NUMBER = /^(\+?88)?01[3-9]\d{8}$/;
+// An instant must say which time zone it is in; a bare local time would be read as UTC.
+const ZONED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
+const EARLIEST_INSTANT = Date.UTC(2000, 0, 1);
+const LATEST_INSTANT = Date.UTC(2100, 0, 1);
+
+// Not an express-validator chain: a chain on the whole body would put unknown keys into
+// matchedData.
+export const atLeastOneOf = (fields) => (req, res, next) => {
+  if (fields.some((field) => req.body?.[field] !== undefined)) {
+    next();
+    return;
+  }
+  next(
+    createHttpError(422, 'Validation failed', {
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: '', message: `Send at least one of: ${fields.join(', ')}` }],
+    }),
+  );
+};
+
+export const longText = (chain, label, max) =>
+  chain
+    .isString()
+    .withMessage(`${label} is required`)
+    .bail()
+    .trim()
+    .isLength({ min: 1, max })
+    .withMessage(`${label} must be 1 to ${max} characters`)
+    .bail()
+    .matches(NO_CONTROL_CHARS_EXCEPT_LINES)
+    .withMessage(`${label} has characters that are not allowed`);
+
+// Money, rates and quantities: text in and text out (see utils/decimalText.js).
+export const decimalText = (chain, label, options) =>
+  chain.custom((value) => isDecimalText(value, options)).withMessage(describeDecimal(label, options));
+
+export const isoInstant = (chain, label) =>
+  chain
+    .isString()
+    .withMessage(`${label} is required`)
+    .bail()
+    .matches(ZONED_TIME)
+    .withMessage(`${label} must be an ISO 8601 time ending in Z or an offset such as +06:00`)
+    .bail()
+    // strict also refuses days that do not exist, such as 30 February.
+    .isISO8601({ strict: true, strictSeparator: true })
+    .withMessage(`${label} is not a real date and time`)
+    .bail()
+    .custom((value) => {
+      const time = Date.parse(value);
+      return time >= EARLIEST_INSTANT && time < LATEST_INSTANT;
+    })
+    .withMessage(`${label} must be between the years 2000 and 2099`);
+
+export const isActive = () =>
+  body('is_active')
+    .optional()
+    .isBoolean({ strict: true })
+    .withMessage('is_active must be true or false')
+    .bail()
+    .toBoolean(true);
 
 // isString comes first everywhere: later validators would accept arrays element by element.
 export const requiredText = (chain, label, max) =>
@@ -58,9 +123,13 @@ const idRange = (chain, label, max) =>
     .bail()
     .toInt();
 
-export const bodyDistrictId = () => idRange(body('district_id'), 'District', MAX_SMALLINT);
-export const bodyUpazilaId = () => idRange(body('upazila_id'), 'Upazila', MAX_INT);
+export const bodyDistrictId = (chain = body('district_id')) =>
+  idRange(chain, 'District', MAX_SMALLINT);
+export const bodyUpazilaId = (chain = body('upazila_id')) => idRange(chain, 'Upazila', MAX_INT);
+export const bodyCropId = (chain = body('crop_id')) => idRange(chain, 'Crop', MAX_INT);
 export const paramDistrictId = () => idRange(param('id'), 'District', MAX_SMALLINT);
+// For integer and serial primary keys.
+export const paramIntId = (name = 'id', label = 'Id') => idRange(param(name), label, MAX_INT);
 export const queryDistrictId = () =>
   idRange(query('district_id').optional(), 'District', MAX_SMALLINT);
 

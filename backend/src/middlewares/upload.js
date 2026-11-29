@@ -1,9 +1,10 @@
 import createHttpError from 'http-errors';
 import multer from 'multer';
+import { IMAGE_HARD_MAX_BYTES } from '../config/businessSettings.js';
 
 // A safety ceiling for what is held in memory. The real size limit is the image_max_bytes
 // business setting, checked after parsing.
-const HARD_MAX_FILE_BYTES = 10 * 1024 * 1024;
+const HARD_MAX_FILE_BYTES = IMAGE_HARD_MAX_BYTES;
 const MAX_FIELD_BYTES = 2 * 1024;
 const MAX_TEXT_FIELDS = 12;
 
