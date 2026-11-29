@@ -5,6 +5,8 @@ const NODE_ENVS = ['development', 'test', 'production'];
 const SAME_SITE_VALUES = ['strict', 'lax', 'none'];
 const REQUIRED_MAIL = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'];
 const MIN_SECRET_LENGTH = 32;
+const ENCRYPTION_KEY_BYTES = 32;
+const FOLDER_PATH = /^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/;
 
 const parseUrl = (value) => {
   try {
@@ -12,6 +14,19 @@ const parseUrl = (value) => {
   } catch {
     return null;
   }
+};
+
+// cloudinary://<api_key>:<api_secret>@<cloud_name>
+const parseCloudinaryUrl = (value) => {
+  const url = parseUrl(value);
+  if (url?.protocol !== 'cloudinary:' || !url.username || !url.password || !url.hostname) {
+    return null;
+  }
+  return {
+    cloudName: url.hostname,
+    apiKey: decodeURIComponent(url.username),
+    apiSecret: decodeURIComponent(url.password),
+  };
 };
 
 // Pure, so the rules can be tested without touching the real environment.
@@ -84,6 +99,26 @@ export const parseEnv = (source) => {
     errors.push('TRUST_PROXY must be the number of proxies in front of the server, 0 to 9');
   }
 
+  const cloudinary = parseCloudinaryUrl(source.CLOUDINARY_URL);
+  if (!cloudinary) {
+    errors.push('CLOUDINARY_URL is required, as cloudinary://key:secret@cloud_name');
+  }
+
+  const cloudinaryFolder = source.CLOUDINARY_FOLDER_NAME;
+  if (!FOLDER_PATH.test(cloudinaryFolder ?? '')) {
+    errors.push('CLOUDINARY_FOLDER_NAME is required: letters, digits, "_" and "-", split by "/"');
+  }
+
+  // Buffer.from skips characters that are not base64, so the text is compared after decoding.
+  const keyText = source.FIELD_ENCRYPTION_KEY ?? '';
+  const fieldEncryptionKey = Buffer.from(keyText, 'base64');
+  if (
+    fieldEncryptionKey.length !== ENCRYPTION_KEY_BYTES ||
+    fieldEncryptionKey.toString('base64') !== keyText
+  ) {
+    errors.push(`FIELD_ENCRYPTION_KEY is required: ${ENCRYPTION_KEY_BYTES} random bytes in base64`);
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment:\n- ${errors.join('\n- ')}`);
   }
@@ -107,6 +142,8 @@ export const parseEnv = (source) => {
       password: source.SMTP_PASSWORD,
     }),
     mailFrom: source.MAIL_FROM,
+    cloudinary: Object.freeze({ ...cloudinary, folder: cloudinaryFolder }),
+    fieldEncryptionKey,
   });
 };
 
@@ -123,3 +160,9 @@ const loadEnv = () => {
 };
 
 export const env = loadEnv();
+
+// The Cloudinary SDK would read these by itself. Removed so that it is configured only from
+// `env`, in config/cloudinary.js.
+delete process.env.CLOUDINARY_URL;
+delete process.env.CLOUDINARY_ACCOUNT_URL;
+delete process.env.CLOUDINARY_API_PROXY;

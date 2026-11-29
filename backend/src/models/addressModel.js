@@ -94,3 +94,11 @@ export const archiveAddress = async (client, userId, addressId) => {
     [userId, addressId],
   );
 };
+
+export const hasDefaultAddress = async (client, userId) => {
+  const { rowCount } = await client.query(
+    `SELECT 1 FROM addresses WHERE user_id = $1 AND is_default AND archived_at IS NULL`,
+    [userId],
+  );
+  return rowCount > 0;
+};

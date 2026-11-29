@@ -32,6 +32,7 @@ export const googleLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 10 })
 export const refreshLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60 });
 export const forgotPasswordLimiter = createLimiter({ windowMs: HOUR, limit: 5 });
 export const resetPasswordLimiter = createLimiter({ windowMs: HOUR, limit: 10 });
+export const applicationLimiter = createLimiter({ windowMs: HOUR, limit: 10 });
 
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

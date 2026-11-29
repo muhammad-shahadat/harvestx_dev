@@ -1,7 +1,7 @@
 import createHttpError from 'http-errors';
 import { STAFF_ROLES } from '../config/staff.js';
 import { insertAccountRestriction } from '../models/accountRestrictionModel.js';
-import { updateAccountStatus } from '../models/adminUserModel.js';
+import { updateAccountStatus, updateUserRole } from '../models/adminUserModel.js';
 import { insertAuditEntry } from '../models/auditModel.js';
 import { invalidateAuthTokens } from '../models/authTokenModel.js';
 import { insertNotification } from '../models/notificationModel.js';
@@ -27,6 +27,42 @@ const ACTIONS = {
     to: (user) => (user.email_verified_at ? 'active' : 'pending_email_verification'),
     notification: 'account.reinstated',
   },
+};
+
+// FR-3h, FR-36h. The farmer profile stays, and the listings are not touched: live_listings
+// already requires the owner to be a farmer. Runs inside the caller's transaction.
+export const withdrawVerification = async (client, { actorId, targetId, reason, ip }) => {
+  const { target } = await lockActorAndTarget(client, {
+    actorId,
+    targetId,
+    permission: 'approvals',
+  });
+  if (!target) {
+    throw createHttpError(404, 'User not found', { code: 'USER_NOT_FOUND' });
+  }
+  if (target.role !== 'farmer') {
+    throw createHttpError(409, 'This user is not a verified farmer', { code: 'NOT_A_FARMER' });
+  }
+
+  await updateUserRole(client, target.id, 'general_user');
+  await insertAuditEntry(client, {
+    actorId,
+    action: 'user.withdraw_verification',
+    entityType: 'user',
+    entityId: target.id,
+    reason,
+    oldValues: { role: target.role },
+    newValues: { role: 'general_user' },
+    ip,
+  });
+  await insertNotification(client, {
+    userId: target.id,
+    type: 'verification.withdrawn',
+    params: { reason },
+    entityType: 'user',
+    entityId: target.id,
+  });
+  return { id: target.id, role: 'general_user' };
 };
 
 // FR-36e, FR-36h. Runs inside the caller's transaction.

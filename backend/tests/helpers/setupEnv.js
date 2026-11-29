@@ -19,4 +19,8 @@ Object.assign(process.env, {
   SMTP_USER: 'test',
   SMTP_PASSWORD: 'test',
   MAIL_FROM: 'HarvestX <no-reply@example.test>',
+  // Not a real account, so a test that forgot the stub still could not upload.
+  CLOUDINARY_URL: 'cloudinary://000000000000000:test-secret@test-cloud',
+  CLOUDINARY_FOLDER_NAME: 'test_harvestx',
+  FIELD_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
 });

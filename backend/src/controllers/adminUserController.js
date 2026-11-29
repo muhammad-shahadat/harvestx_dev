@@ -4,7 +4,7 @@ import { withTx } from '../config/db.js';
 import { findAccountRestrictions } from '../models/accountRestrictionModel.js';
 import { countUsers, findUserDetail, findUsers } from '../models/adminUserModel.js';
 import { findBuyerProfile, findFarmerProfile } from '../models/profileModel.js';
-import { changeAccountRestriction } from '../services/accountService.js';
+import { changeAccountRestriction, withdrawVerification } from '../services/accountService.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
 
@@ -36,7 +36,20 @@ export const handleGetUser = async (req, res) => {
   successResponse(res, { payload });
 };
 
-const handleRestriction = (action, message) => async (req, res) => {
+export const handleWithdrawVerification = async (req, res) => {
+  const { id, reason } = matchedData(req);
+  const payload = await withTx((client) =>
+    withdrawVerification(client, {
+      actorId: req.user.id,
+      targetId: id,
+      reason,
+      ip: req.ip ?? null,
+    }),
+  );
+  successResponse(res, { message: 'Verification withdrawn', payload });
+};
+
+const handleRestriction =(action, message) => async (req, res) => {
   const { id, reason } = matchedData(req);
   const payload = await withTx((client) =>
     changeAccountRestriction(client, {

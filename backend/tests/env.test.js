@@ -13,6 +13,9 @@ const valid = {
   SMTP_USER: 'user',
   SMTP_PASSWORD: 'secret',
   MAIL_FROM: 'no-reply@app.invalid',
+  CLOUDINARY_URL: 'cloudinary://key:secret@cloud',
+  CLOUDINARY_FOLDER_NAME: 'harvestx',
+  FIELD_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
 };
 
 describe('parseEnv', () => {
@@ -45,6 +48,38 @@ describe('parseEnv', () => {
     assert.throws(() => parseEnv({ ...valid, APP_URL: 'ftp://app.invalid' }), /APP_URL/);
     assert.throws(() => parseEnv({ ...valid, COOKIE_SAMESITE: 'no' }), /COOKIE_SAMESITE/);
     assert.throws(() => parseEnv({ ...valid, TRUST_PROXY: 'true' }), /TRUST_PROXY/);
+  });
+
+  it('FR-40a, FR-40d parses the Cloudinary settings and the encryption key', () => {
+    const env = parseEnv(valid);
+
+    assert.deepEqual(env.cloudinary, {
+      cloudName: 'cloud',
+      apiKey: 'key',
+      apiSecret: 'secret',
+      folder: 'harvestx',
+    });
+    assert.equal(env.fieldEncryptionKey.length, 32);
+  });
+
+  it('rejects bad Cloudinary settings and encryption keys without echoing them', () => {
+    const bad = {
+      CLOUDINARY_URL: ['https://key:topsecret@cloud', 'cloudinary://onlycloud'],
+      CLOUDINARY_FOLDER_NAME: ['/leading', 'a//b', '../up'],
+      FIELD_ENCRYPTION_KEY: [
+        Buffer.alloc(16).toString('base64'),
+        `${valid.FIELD_ENCRYPTION_KEY}!`,
+      ],
+    };
+    for (const [name, values] of Object.entries(bad)) {
+      for (const value of values) {
+        assert.throws(
+          () => parseEnv({ ...valid, [name]: value }),
+          (error) => error.message.includes(name) && !error.message.includes(value),
+          name,
+        );
+      }
+    }
   });
 
   it('requires DATABASE_URL', () => {

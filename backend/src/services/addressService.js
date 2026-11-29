@@ -21,7 +21,7 @@ const requireAddress = async (client, userId, addressId) => {
   return address;
 };
 
-const requireMatchingUpazila = async (client, upazilaId, districtId) => {
+export const requireMatchingUpazila = async (client, upazilaId, districtId) => {
   if (!(await upazilaBelongsToDistrict(client, upazilaId, districtId))) {
     throw createHttpError(422, 'Validation failed', {
       code: 'VALIDATION_FAILED',

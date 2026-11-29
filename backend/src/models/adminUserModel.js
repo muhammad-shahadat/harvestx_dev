@@ -146,3 +146,8 @@ export const insertFirstAdminUser = async (client, { email, passwordHash, fullNa
   );
   return rows[0] ?? null;
 };
+
+// Only approval and withdrawal change the role of a self-registered user (FR-2c, FR-3h).
+export const updateUserRole = async (client, userId, role) => {
+  await client.query(`UPDATE users SET role = $2 WHERE id = $1`, [userId, role]);
+};

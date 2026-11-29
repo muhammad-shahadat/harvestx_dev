@@ -30,3 +30,37 @@ export const findLatestApplication = async (client, userId) => {
   );
   return rows[0] ?? null;
 };
+
+// A withdrawn farmer who is approved again already has a row.
+export const upsertFarmerProfile = async (client, userId, { districtId, upazilaId, applicationId }) => {
+  await client.query(
+    `INSERT INTO farmer_profiles (user_id, district_id, upazila_id, application_id)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (user_id) DO UPDATE
+       SET district_id = excluded.district_id, upazila_id = excluded.upazila_id,
+           application_id = excluded.application_id, verified_at = now()`,
+    [userId, districtId, upazilaId, applicationId],
+  );
+};
+
+export const upsertBuyerProfile = async (client, userId, profile) => {
+  await client.query(
+    `INSERT INTO buyer_profiles (user_id, business_name, business_type, contact_person,
+                                 business_mobile, address_id, application_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     ON CONFLICT (user_id) DO UPDATE
+       SET business_name = excluded.business_name, business_type = excluded.business_type,
+           contact_person = excluded.contact_person, business_mobile = excluded.business_mobile,
+           address_id = excluded.address_id, application_id = excluded.application_id,
+           approved_at = now()`,
+    [
+      userId,
+      profile.businessName,
+      profile.businessType,
+      profile.contactPerson,
+      profile.businessMobile,
+      profile.addressId,
+      profile.applicationId,
+    ],
+  );
+};

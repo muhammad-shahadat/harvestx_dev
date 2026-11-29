@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 5. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 6. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1153,6 +1153,396 @@
               ]
             },
             "description": "200, paginated. Filters: actor_id, entity_type, entity_id, action, from, to (Dhaka dates, YYYY-MM-DD)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "description": "FR-3, FR-4. Submitting needs an active general user; 10 submissions per hour. Choose your own test images for the file fields (JPEG, PNG or WebP).",
+      "item": [
+        {
+          "name": "Applications - Apply as farmer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "full_name",
+                  "value": "Test Farmer",
+                  "type": "text"
+                },
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "upazila_id",
+                  "value": "{{upazilaId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "farm_address",
+                  "value": "Example farm road",
+                  "type": "text"
+                },
+                {
+                  "key": "farmer_card_number",
+                  "value": "0000000000",
+                  "type": "text"
+                },
+                {
+                  "key": "farmer_card_front",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "farmer_card_back",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/applications/farmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "applications",
+                "farmer"
+              ]
+            },
+            "description": "201. farmer_card_front is required, farmer_card_back optional. The card number is 6 to 20 digits. 409 APPLICATION_PENDING while one is under review."
+          },
+          "response": []
+        },
+        {
+          "name": "Applications - Apply as buyer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "business_name",
+                  "value": "Example Store",
+                  "type": "text"
+                },
+                {
+                  "key": "business_type",
+                  "value": "retailer",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_person",
+                  "value": "Test Buyer",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile",
+                  "value": "01700000000",
+                  "type": "text"
+                },
+                {
+                  "key": "address_line",
+                  "value": "Example market road",
+                  "type": "text"
+                },
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "upazila_id",
+                  "value": "{{upazilaId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "trade_license",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "other",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/applications/buyer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "applications",
+                "buyer"
+              ]
+            },
+            "description": "201. Documents are optional: trade_license (1), other (up to 3). business_type is wholesaler, retailer, restaurant, hotel or other."
+          },
+          "response": []
+        },
+        {
+          "name": "Applications - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/applications/me?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "applications",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, newest first. No documents."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Applications",
+      "description": "FR-36a. Needs an administrator with approvals.",
+      "item": [
+        {
+          "name": "Admin Applications - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications?page=1&limit=20&status=pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": "200, paginated, oldest first. Filters: status, kind."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Applications - Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}"
+              ]
+            },
+            "description": "200 with the mobile number and the document list. Set attachmentId from documents."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Applications - Document link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/documents/{{attachmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "documents",
+                "{{attachmentId}}"
+              ]
+            },
+            "description": "200 with url and expires_at (5 minutes). 404 if the document is not on this application."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Applications - Approve",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "approve"
+              ]
+            },
+            "description": "200. 409 if already decided, or the applicant is not an active general user."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Applications - Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "reject"
+              ]
+            },
+            "description": "200. reason is required."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Applications - Request correction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationId}}/request-correction",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationId}}",
+                "request-correction"
+              ]
+            },
+            "description": "200. reason is required."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Users - Withdraw verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}/withdraw-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{userId}}",
+                "withdraw-verification"
+              ]
+            },
+            "description": "200. Makes a farmer a general user again. 409 NOT_A_FARMER otherwise."
           },
           "response": []
         }
