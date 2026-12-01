@@ -173,8 +173,10 @@ describe('FR-3b, FR-4b admin applications: review', () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers['cache-control'], 'no-store');
     assert.match(res.body.payload.url, /^https:\/\/signed\.test\//);
-    const lifetime = Date.parse(res.body.payload.expires_at) - before;
-    assert.ok(lifetime > 4 * 60_000 && lifetime <= 5 * 60_000 + 1000, String(lifetime));
+    // The URL was signed somewhere between these two instants, however slow the database was.
+    const expiresAt = Date.parse(res.body.payload.expires_at);
+    assert.ok(expiresAt - before > 4 * 60_000, String(expiresAt - before));
+    assert.ok(expiresAt - Date.now() <= 5 * 60_000, String(expiresAt - Date.now()));
     assert.equal(imageStore.signed[0].storageKey, attachment.storage_key);
     assert.equal(imageStore.signed[0].format, 'png');
 

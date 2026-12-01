@@ -185,8 +185,9 @@ const SELECT_REVISION = `
          ) AS packaging,
          coalesce(
            (SELECT json_agg(json_build_object(
-                     'id', ph.id, 'position', rp.position, 'width', ph.width,
-                     'height', ph.height, 'capture_source', ph.capture_source,
+                     'id', ph.id, 'position', rp.position, 'storage_key', ph.storage_key,
+                     'width', ph.width, 'height', ph.height,
+                     'capture_source', ph.capture_source,
                      'captured_at', ph.captured_at, 'ai_result', ph.ai_result,
                      'ai_checked_at', ph.ai_checked_at,
                      'ai_crop_name_checked', ph.ai_crop_name_checked,

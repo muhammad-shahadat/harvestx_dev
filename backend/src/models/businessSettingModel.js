@@ -1,13 +1,17 @@
-// FR-10a limits, kept as business settings so administrators can change them.
+// FR-10a and FR-10f limits, kept as business settings so administrators can change them.
 export const findUploadLimits = async (client) => {
   const { rows } = await client.query(
     `SELECT key, value
        FROM current_business_settings
       WHERE key = ANY($1::text[])`,
-    [['image_max_bytes', 'image_allowed_types']],
+    [['image_max_bytes', 'image_allowed_types', 'image_max_count']],
   );
   const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
-  return { maxBytes: settings.image_max_bytes, allowedTypes: settings.image_allowed_types };
+  return {
+    maxBytes: settings.image_max_bytes,
+    allowedTypes: settings.image_allowed_types,
+    maxCount: settings.image_max_count,
+  };
 };
 
 // Numbers are stored as jsonb numbers. For staff screens they are read back as text, converted

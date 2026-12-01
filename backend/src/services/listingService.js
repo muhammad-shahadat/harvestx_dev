@@ -1,4 +1,5 @@
 import createHttpError from 'http-errors';
+import { UNUSABLE_PHOTO_DECISIONS } from '../config/listings.js';
 import {
   adjustListingStock,
   archiveListing,
@@ -17,16 +18,19 @@ import {
   updateDraftRevision,
   updateListing,
 } from '../models/listingModel.js';
+import { findUploadLimits } from '../models/businessSettingModel.js';
+import { setPendingRevision, submitRevision } from '../models/listingPhotoModel.js';
 import { insertMaskingEvent } from '../models/maskingEventModel.js';
 import { isActiveCrop, isActiveUnit } from '../models/masterDataModel.js';
 import { findFarmerProfile } from '../models/profileModel.js';
 import { insertManualMovement, insertMovementToQuantity } from '../models/stockMovementModel.js';
 import { maskFields } from '../utils/mask.js';
 import { requireMatchingUpazila } from './addressService.js';
+import { presentRevision } from './listingPhotoView.js';
 
 // All public: buyers see these once the listing is approved (FR-14c).
 const MASKED_FIELDS = ['variety', 'description', 'pickup_area'];
-const CLOSED = ['archived', 'removed'];
+export const CLOSED = ['archived', 'removed'];
 
 const notFound = () => createHttpError(404, 'Listing not found', { code: 'LISTING_NOT_FOUND' });
 const conflict = (code, message) => createHttpError(409, message, { code });
@@ -54,12 +58,30 @@ const lockListing = async (client, farmerId, listingId) => {
   return listing;
 };
 
-const lockEditableListing = async (client, farmerId, listingId) => {
-  const listing = await lockListing(client, farmerId, listingId);
+export const requireOpenListing = (listing) => {
   if (CLOSED.includes(listing.status)) {
     throw notEditable();
   }
   return listing;
+};
+
+export const lockEditableListing = async (client, farmerId, listingId) =>
+  requireOpenListing(await lockListing(client, farmerId, listingId));
+
+// FR-12b: reviewed content changes only in a draft, so the live version stays visible. Returns the
+// draft's id, making one from the newest version if needed. The caller holds the listing lock.
+export const openDraftRevision = async (client, farmerId, listingId) => {
+  const latest = await findLatestRevision(client, farmerId, listingId);
+  if (latest.status === 'draft') {
+    return latest.id;
+  }
+  // An administrator must never approve a version the farmer has already replaced.
+  if (await supersedePendingRevisions(client, farmerId, listingId)) {
+    await clearPendingRevision(client, farmerId, listingId);
+  }
+  const revisionId = await insertRevision(client, farmerId, listingId, latest);
+  await copyRevisionChildren(client, farmerId, latest.id, revisionId);
+  return revisionId;
 };
 
 const requireCrop = async (client, cropId) => {
@@ -94,8 +116,8 @@ export const getListingDetail = async (client, farmerId, listingId) => {
   const latest = await findLatestRevision(client, farmerId, listingId);
   return {
     ...listing,
-    live_revision: live,
-    latest_revision: latest && latest.id !== live?.id ? latest : null,
+    live_revision: presentRevision(live),
+    latest_revision: latest && latest.id !== live?.id ? presentRevision(latest) : null,
   };
 };
 
@@ -163,22 +185,32 @@ export const changeListingContent = async (client, farmerId, listingId, input) =
   }
 
   const { data, maskedFields, kinds } = maskFields(input, MASKED_FIELDS);
-  let revisionId = latest.id;
-  if (latest.status === 'draft') {
-    await updateDraftRevision(client, farmerId, revisionId, data);
-  } else {
-    // An administrator must never approve a version the farmer has already replaced.
-    if (await supersedePendingRevisions(client, farmerId, listingId)) {
-      await clearPendingRevision(client, farmerId, listingId);
-    }
-    revisionId = await insertRevision(client, farmerId, listingId, { ...latest, ...data });
-    await copyRevisionChildren(client, farmerId, latest.id, revisionId);
-  }
+  const revisionId = await openDraftRevision(client, farmerId, listingId);
+  await updateDraftRevision(client, farmerId, revisionId, data);
   if (data.packaging !== undefined) {
     await replaceRevisionPackaging(client, farmerId, revisionId, data.packaging);
   }
   await recordMasking(client, farmerId, revisionId, kinds);
   return { listing: await getListingDetail(client, farmerId, listingId), maskedFields };
+};
+
+// FR-8b, FR-10f, FR-12a. A flagged or failed AI check does not block (FR-11f).
+export const submitListing = async (client, farmerId, listingId) => {
+  await lockEditableListing(client, farmerId, listingId);
+  const latest = await findLatestRevision(client, farmerId, listingId);
+  if (latest.status !== 'draft') {
+    throw conflict('NO_DRAFT_REVISION', 'There is nothing new to submit');
+  }
+  const { maxCount } = await findUploadLimits(client);
+  if (latest.photos.length < 1 || latest.photos.length > maxCount) {
+    throw invalidField('photos', `A listing needs 1 to ${maxCount} photos`);
+  }
+  if (latest.photos.some((photo) => UNUSABLE_PHOTO_DECISIONS.includes(photo.admin_image_decision))) {
+    throw conflict('PHOTO_REPLACEMENT_REQUIRED', 'Replace the photos the reviewer refused');
+  }
+  await submitRevision(client, farmerId, latest.id);
+  await setPendingRevision(client, farmerId, listingId, latest.id);
+  return getListingDetail(client, farmerId, listingId);
 };
 
 // FR-8c. Open orders are not touched.

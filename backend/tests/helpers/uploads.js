@@ -23,15 +23,16 @@ export const imageStore = {
 };
 
 setImageStore({
-  upload: async (buffer, { folder }) => {
+  upload: async (buffer, { folder, isPublic }) => {
     await imageStore.onUpload?.(buffer);
     const storageKey = `test_harvestx/${folder}/${randomUUID()}`;
-    imageStore.uploads.push({ storageKey, folder, byteSize: buffer.length });
-    return { storageKey };
+    imageStore.uploads.push({ storageKey, folder, isPublic, byteSize: buffer.length });
+    return { storageKey, width: 800, height: 600, bytes: buffer.length };
   },
   destroy: async (storageKey) => {
     imageStore.destroyed.push(storageKey);
   },
+  publicUrl: (storageKey) => `https://images.test/${storageKey}`,
   signedUrl: (storageKey, options) => {
     imageStore.signed.push({ storageKey, ...options });
     return `https://signed.test/${storageKey}?expires_at=${options.expiresAt}`;

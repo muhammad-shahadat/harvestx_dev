@@ -12,6 +12,7 @@ import {
   pauseListing,
   requireOwnListing,
   resumeListing,
+  submitListing,
 } from '../services/listingService.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
@@ -70,6 +71,7 @@ const stateHandler = (change, message) => async (req, res) => {
   successResponse(res, { message, payload: listing });
 };
 
+export const handleSubmitListing = stateHandler(submitListing, 'Listing submitted for review');
 export const handlePauseListing = stateHandler(pauseListing, 'Listing paused');
 export const handleResumeListing = stateHandler(resumeListing, 'Listing resumed');
 export const handleArchiveListing = stateHandler(closeListing, 'Listing archived');

@@ -119,6 +119,18 @@ export const isActiveUnit = async (client, unitId) => {
   return rowCount > 0;
 };
 
+export const isActiveMarket = async (client, marketId) => {
+  const { rowCount } = await client.query('SELECT 1 FROM markets WHERE id = $1 AND is_active', [
+    marketId,
+  ]);
+  return rowCount > 0;
+};
+
+export const upazilaExists = async (client, upazilaId) => {
+  const { rowCount } = await client.query('SELECT 1 FROM upazilas WHERE id = $1', [upazilaId]);
+  return rowCount > 0;
+};
+
 // Everything below is for staff with the master_data permission (FR-36g).
 
 export const cropExists = async (client, cropId) => {

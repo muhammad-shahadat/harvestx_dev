@@ -93,6 +93,7 @@ export const revisionRows = (listingId) =>
 export const removeListings = async (farmerIds) => {
   const mine = 'SELECT id FROM listings WHERE farmer_id = ANY($1::uuid[])';
   await query('DELETE FROM masking_events WHERE user_id = ANY($1::uuid[])', [farmerIds]);
+  await query('DELETE FROM notifications WHERE user_id = ANY($1::uuid[])', [farmerIds]);
   await query(
     `UPDATE listings SET status = 'draft', live_revision_id = NULL, pending_revision_id = NULL
       WHERE farmer_id = ANY($1::uuid[])`,
@@ -100,5 +101,6 @@ export const removeListings = async (farmerIds) => {
   );
   // Packaging and photo links cascade.
   await query(`DELETE FROM listing_revisions WHERE listing_id IN (${mine})`, [farmerIds]);
+  await query(`DELETE FROM listing_photos WHERE listing_id IN (${mine})`, [farmerIds]);
   await query('DELETE FROM listings WHERE farmer_id = ANY($1::uuid[])', [farmerIds]);
 };

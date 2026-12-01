@@ -62,6 +62,36 @@ describe('FR-40d Cloudinary settings', () => {
     assert.equal(destroy.mock.calls[0].arguments[1].type, 'authenticated');
   });
 
+  it('uploads listing photos as public images, resized and without metadata', async (t) => {
+    let uploadOptions;
+    t.mock.method(cloudinary.uploader, 'upload_stream', (options, done) => {
+      uploadOptions = options;
+      const result = { public_id: 'test_harvestx/listings/abc', width: 10, height: 20, bytes: 30 };
+      return { end: () => done(undefined, result) };
+    });
+    const destroy = t.mock.method(cloudinary.uploader, 'destroy', async () => ({}));
+
+    const result = await cloudinaryStore.upload(png(), { folder: 'listings', isPublic: true });
+    await cloudinaryStore.destroy(result.storageKey, { isPublic: true });
+    const url = new URL(cloudinaryStore.publicUrl(result.storageKey));
+
+    assert.deepEqual(result, {
+      storageKey: 'test_harvestx/listings/abc',
+      width: 10,
+      height: 20,
+      bytes: 30,
+    });
+    assert.equal(uploadOptions.type, 'upload');
+    assert.equal(uploadOptions.resource_type, 'image');
+    assert.deepEqual(uploadOptions.allowed_formats, ['jpg', 'png', 'webp']);
+    assert.equal(uploadOptions.transformation[0].crop, 'limit');
+    assert.equal(uploadOptions.transformation[0].flags, 'force_strip');
+    assert.equal(destroy.mock.calls[0].arguments[1].type, 'upload');
+    assert.equal(url.protocol, 'https:');
+    assert.match(url.pathname, /\/image\/upload\/.*test_harvestx\/listings\/abc$/);
+    assert.doesNotMatch(url.href, /test-secret/);
+  });
+
   it('signs a download URL that expires', () => {
     const url = new URL(
       cloudinaryStore.signedUrl('test_harvestx/applications/abc', {

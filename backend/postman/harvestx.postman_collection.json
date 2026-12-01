@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 7. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 10. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -2393,6 +2393,578 @@
               "query": [{ "key": "limit", "value": "20" }]
             },
             "description": "200, newest first. Pass next_cursor as cursor for older rows."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Upload rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listing-upload-rules",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listing-upload-rules"]
+            },
+            "description": "200 with max_bytes, max_count and allowed_types. Farmers only."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Add photo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "capture_source", "value": "camera", "type": "text" },
+                { "key": "captured_at", "value": "2027-01-10T08:30:00+06:00", "type": "text" },
+                { "key": "gps_lat", "value": "23.810300", "type": "text" },
+                { "key": "gps_lng", "value": "90.412500", "type": "text" },
+                { "key": "photo", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "photos"]
+            },
+            "description": "201, one photo per request. capture_source is camera or gallery; captured_at and the GPS pair are optional. The automated check never fails the request: ai_result is uncertain (stub) or failed. 409 PHOTO_LIMIT_REACHED, 502 UPLOAD_FAILED (retry). Set photoId."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Recheck photo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/{{photoId}}/recheck",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "photos", "{{photoId}}", "recheck"]
+            },
+            "description": "200. Checks against the crop of the newest version. Rate limited."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Send photo to review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/{{photoId}}/send-to-review",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "photos", "{{photoId}}", "send-to-review"]
+            },
+            "description": "200. 409 PHOTO_NOT_FLAGGED when the check matched."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Reorder photos",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"photo_ids\": [\"{{photoId}}\"]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/order",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "photos", "order"]
+            },
+            "description": "200. Every photo of the draft exactly once. 409 NO_DRAFT_REVISION without a draft."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Remove photo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/photos/{{photoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "photos", "{{photoId}}"]
+            },
+            "description": "200. Unlinks the photo from the draft (one is made if needed); the live version keeps it."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Submit for review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "submit"]
+            },
+            "description": "200. Needs a draft with 1 to max_count photos. A flagged or failed check does not block. A live or paused listing keeps its status. 409 NO_DRAFT_REVISION or PHOTO_REPLACEMENT_REQUIRED."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Listing moderation",
+      "description": "FR-12, FR-36b, FR-36d. Log in as an administrator with listing_moderation.",
+      "item": [
+        {
+          "name": "Moderation - Listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listings?has_pending_revision=true&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listings"],
+              "query": [
+                { "key": "has_pending_revision", "value": "true" },
+                { "key": "status", "value": "pending_approval", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "200, paginated, oldest waiting submission first."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Listing detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listings", "{{listingId}}"]
+            },
+            "description": "200 with live_revision and latest_revision, GPS (gps_missing) and the automated check. Set revisionId."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Approve version",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listing-revisions/{{revisionId}}/approve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listing-revisions", "{{revisionId}}", "approve"]
+            },
+            "description": "200. Only the version waiting for review (409 REVISION_NOT_PENDING). A paused listing stays paused."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Reject version",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listing-revisions/{{revisionId}}/reject",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listing-revisions", "{{revisionId}}", "reject"]
+            },
+            "description": "200. Reason required. A live version stays live."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Request changes",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listing-revisions/{{revisionId}}/request-changes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listing-revisions", "{{revisionId}}", "request-changes"]
+            },
+            "description": "200. Reason required."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Remove listing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listings/{{listingId}}/remove",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listings", "{{listingId}}", "remove"]
+            },
+            "description": "200. Final; also serves as hide. 409 LISTING_ALREADY_REMOVED."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Flagged images",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/flagged-images?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "flagged-images"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "200, paginated, oldest first: doubtful or farmer-sent photos without a decision. Set photoId."
+          },
+          "response": []
+        },
+        {
+          "name": "Moderation - Decide photo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"replacement_required\",\n  \"reason\": \"Example reason\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/listing-photos/{{photoId}}/decision",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "listing-photos", "{{photoId}}", "decision"]
+            },
+            "description": "200, once per photo. approved, replacement_required or rejected (rejects the listing, or only the unapproved edit when the live version does not use the photo). Reason required except for approved."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Browse",
+      "description": "FR-5 to FR-7, FR-33. Any logged-in user. Only live listings are shown.",
+      "item": [
+        {
+          "name": "Browse - Upazila listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/upazilas/{{upazilaId}}/listings?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "upazilas",
+                "{{upazilaId}}",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, newest first. 404 for an unknown upazila. Set listingId."
+          },
+          "response": []
+        },
+        {
+          "name": "Browse - Search listings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?q=rice&district_id={{districtId}}&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "rice"
+                },
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated. q matches crop names in Bengali or English and aliases, partly. Filters district_id, upazila_id, crop_id. All optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Browse - Listing page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}"
+              ]
+            },
+            "description": "200 for a live listing, else 404. No contact details. allowed_actions is set for an active buyer; apply_hint for a general user."
+          },
+          "response": []
+        },
+        {
+          "name": "Browse - Retail prices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/upazilas/{{upazilaId}}/retail-prices?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "upazilas",
+                "{{upazilaId}}",
+                "retail-prices"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated. Current retail prices for crops listed here, from district and Dhaka reference markets. price_kind is retail."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Price entries",
+      "description": "FR-34, FR-42e. Needs an administrator with price_entries.",
+      "item": [
+        {
+          "name": "Prices - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/price-entries?page=1&limit=20&price_type=retail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "price-entries"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "price_type",
+                  "value": "retail"
+                }
+              ]
+            },
+            "description": "200, paginated, newest observation first. Filters price_type, crop_id, market_id. is_current per row."
+          },
+          "response": []
+        },
+        {
+          "name": "Prices - Add",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price_type\": \"retail\",\n  \"crop_id\": {{cropId}},\n  \"market_id\": {{marketId}},\n  \"price\": \"52.00\",\n  \"unit_id\": {{unitId}},\n  \"observed_on\": \"2026-01-31\",\n  \"source\": \"Example source\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/price-entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "price-entries"
+              ]
+            },
+            "description": "201. price_type retail or farm_gate. price is text. observed_on is not in the future. Set priceEntryId."
+          },
+          "response": []
+        },
+        {
+          "name": "Prices - Correct",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"54.00\",\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/price-entries/{{priceEntryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "price-entries",
+                "{{priceEntryId}}"
+              ]
+            },
+            "description": "200. Reason required, at least one other field. Earlier values are kept. An expired entry stays expired."
+          },
+          "response": []
+        },
+        {
+          "name": "Prices - Expire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Example reason\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/price-entries/{{priceEntryId}}/expire",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "price-entries",
+                "{{priceEntryId}}",
+                "expire"
+              ]
+            },
+            "description": "200. 409 if already expired. Reason optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Prices - History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/price-entries/{{priceEntryId}}/revisions?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "price-entries",
+                "{{priceEntryId}}",
+                "revisions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, newest first."
           },
           "response": []
         }

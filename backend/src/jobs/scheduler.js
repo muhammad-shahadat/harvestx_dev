@@ -1,7 +1,11 @@
 import cron from 'node-cron';
+import { runExpirePricesJob } from './expirePricesJob.js';
 import { runPurgeTokensJob } from './purgeTokensJob.js';
 
-const JOBS = [{ name: 'Purge tokens', schedule: '0 * * * *', run: runPurgeTokensJob }];
+const JOBS = [
+  { name: 'Purge tokens', schedule: '0 * * * *', run: runPurgeTokensJob },
+  { name: 'Auto-expire prices', schedule: '15 * * * *', run: runExpirePricesJob },
+];
 
 let tasks = [];
 

@@ -1,7 +1,6 @@
 // Queries on other users' accounts. Only staff routes and the first-admin script may use them.
 // password_hash is never selected.
-
-const escapeLike = (text) => text.replace(/[\\%_]/g, '\\$&');
+import { containsPattern } from '../utils/like.js';
 
 const USER_FILTER = `($1::user_role IS NULL OR u.role = $1)
         AND ($2::account_status IS NULL OR u.account_status = $2)
@@ -10,7 +9,7 @@ const USER_FILTER = `($1::user_role IS NULL OR u.role = $1)
 const userFilterValues = ({ role, status, search }) => [
   role,
   status,
-  search === null ? null : `%${escapeLike(search)}%`,
+  search === null ? null : containsPattern(search),
 ];
 
 export const countUsers = async (client, filter) => {

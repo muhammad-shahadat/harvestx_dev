@@ -2,12 +2,8 @@ import { matchedData } from 'express-validator';
 import { BUYER_DOCUMENTS, FARMER_DOCUMENTS } from '../config/applications.js';
 import { withTx } from '../config/db.js';
 import { countOwnApplications, findOwnApplications } from '../models/applicationModel.js';
-import {
-  checkDocuments,
-  prepareSubmission,
-  submitApplication,
-} from '../services/applicationService.js';
-import { withUploadedImages } from '../services/uploadService.js';
+import { prepareSubmission, submitApplication } from '../services/applicationService.js';
+import { checkDocuments, withUploadedImages } from '../services/uploadService.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
 

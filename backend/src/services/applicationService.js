@@ -22,7 +22,6 @@ import { insertNotification } from '../models/notificationModel.js';
 import { upsertBuyerProfile, upsertFarmerProfile } from '../models/profileModel.js';
 import { lockUserById } from '../models/userModel.js';
 import { encryptField } from '../utils/fieldCrypto.js';
-import { detectImageType } from '../utils/imageType.js';
 import { requireMatchingUpazila } from './addressService.js';
 import { lockActorAndTarget } from './staffGuardService.js';
 
@@ -42,34 +41,6 @@ export const prepareSubmission = async (client, userId, details) => {
   await requireMatchingUpazila(client, details.upazila_id, details.district_id);
   await requireNoPending(client, userId);
   return findUploadLimits(client);
-};
-
-// `files` is multer's { field: [file] }; `documents` lists the fields the route accepts.
-export const checkDocuments = (files, documents, { maxBytes, allowedTypes }) => {
-  const errors = [];
-  const checked = [];
-
-  for (const { name, required } of documents) {
-    const sent = files?.[name] ?? [];
-    if (required && sent.length === 0) {
-      errors.push({ field: name, message: 'This file is required' });
-    }
-    for (const { buffer } of sent) {
-      const type = detectImageType(buffer);
-      if (!type || !allowedTypes.includes(type.mimeType)) {
-        errors.push({ field: name, message: 'The file must be a JPEG, PNG or WebP image' });
-      } else if (buffer.length > maxBytes) {
-        errors.push({ field: name, message: `The file must be at most ${maxBytes} bytes` });
-      } else {
-        checked.push({ docType: name, mimeType: type.mimeType, buffer });
-      }
-    }
-  }
-
-  if (errors.length > 0) {
-    throw createHttpError(422, 'Validation failed', { code: 'VALIDATION_FAILED', errors });
-  }
-  return checked;
 };
 
 const insertDetails = {
