@@ -4,8 +4,10 @@ import { insertAccountRestriction } from '../models/accountRestrictionModel.js';
 import { updateAccountStatus, updateUserRole } from '../models/adminUserModel.js';
 import { insertAuditEntry } from '../models/auditModel.js';
 import { invalidateAuthTokens } from '../models/authTokenModel.js';
-import { insertNotification } from '../models/notificationModel.js';
+import { onCommit } from '../config/db.js';
 import { revokeAllSessions } from '../models/userSessionModel.js';
+import { notifyUser } from './notificationService.js';
+import { disconnectUser } from './realtimeService.js';
 import { lockActorAndTarget } from './staffGuardService.js';
 
 // Orders in progress are deliberately left alone (FR-2f), and listings need no change: the
@@ -55,7 +57,7 @@ export const withdrawVerification = async (client, { actorId, targetId, reason, 
     newValues: { role: 'general_user' },
     ip,
   });
-  await insertNotification(client, {
+  await notifyUser(client, {
     userId: target.id,
     type: 'verification.withdrawn',
     params: { reason },
@@ -106,12 +108,16 @@ export const changeAccountRestriction = async (
     newValues: { account_status: status },
     ip,
   });
-  await insertNotification(client, {
+  await notifyUser(client, {
     userId: target.id,
     type: notification,
     params: { reason },
     entityType: 'user',
     entityId: target.id,
   });
+  if (action === 'ban') {
+    // Registered after the notice, so the banned user still hears why before the socket closes.
+    onCommit(client, () => disconnectUser(target.id));
+  }
   return { id: target.id, account_status: status };
 };

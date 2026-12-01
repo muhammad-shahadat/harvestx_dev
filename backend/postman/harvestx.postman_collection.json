@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 10. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 11. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -2965,6 +2965,664 @@
               ]
             },
             "description": "200, paginated, newest first."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "description": "FR-13, FR-14, FR-41e. Starting a chat needs an active, approved buyer; anyone else gets 404 on a thread that is not theirs. Live delivery uses socket.io on the same host: connect with io(baseUrl, { auth: { token: accessToken } }) and listen for \"message.created\" (both participants) and \"notification.created\" (the notified user). The token goes in auth, never in the URL. The connection closes when the access token expires; reconnect with a fresh one. Messages are always sent over HTTP.",
+      "item": [
+        {
+          "name": "Chat - Start from listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('conversationId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"{{listingId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations"
+              ]
+            },
+            "description": "201 for a new thread, 200 with the existing one. The listing must be live. 403 BUYER_PROFILE_REQUIRED, ACCOUNT_SUSPENDED or CHAT_BLOCKED; 404 LISTING_NOT_FOUND. Saves conversationId."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Start from offer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('conversationId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offer_id\": \"{{offerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations"
+              ]
+            },
+            "description": "For the buyer of the demand request. Locks the offer so the farmer can no longer edit it (FR-41c). 404 OFFER_NOT_FOUND. Send exactly one of listing_id and offer_id."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, latest activity first, with unread_count. Buyers and farmers only."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations",
+                "{{conversationId}}"
+              ]
+            },
+            "description": "200 with the other party's public profile, the listing or offer, blocked_by_me and can_send. 404 CONVERSATION_NOT_FOUND for anyone but the two participants."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('messageId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/messages?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, newest first, with next_cursor; send it back as cursor for older messages. Saves the newest id into messageId."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Send",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('messageId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Is 200 kg available next week? Call me on ০১৭১২৩৪৫৬৭৮\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ]
+            },
+            "description": "201. Phone numbers (Bengali digits too), links and emails are replaced with [hidden] before storing; was_masked and the message say so (FR-14d). 1 to 2000 characters. 403 CHAT_BLOCKED. Rate limited per account."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Mark read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations",
+                "{{conversationId}}",
+                "read"
+              ]
+            },
+            "description": "200. Moves only your own read marker and reads the message notifications for this chat."
+          },
+          "response": []
+        },
+        {
+          "name": "Chat - Order draft",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/conversations/{{conversationId}}/order-draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversations",
+                "{{conversationId}}",
+                "order-draft"
+              ]
+            },
+            "description": "200 for the buyer: listing, unit and asking price prefilled; quantity and proposed_price left for the buyer (decision 11). 409 OFFER_LISTING_REQUIRED or LISTING_NOT_AVAILABLE. The farmer gets 404."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports and blocks",
+      "description": "FR-15, FR-41i. Any logged-in user. Reports are rate limited per account.",
+      "item": [
+        {
+          "name": "Reports - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('reportId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_type\": \"message\",\n  \"target_id\": \"{{messageId}}\",\n  \"reason\": \"abusive\",\n  \"note\": \"Example note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports"
+              ]
+            },
+            "description": "201. target_type is listing, message, user, demand_request or demand_offer; message ids are numbers sent as text, the rest are uuids. reason is misleading, abusive, suspicious, spam or other. 404 REPORT_TARGET_NOT_FOUND for something you cannot see; 422 for your own content. Saves reportId."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/reports?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, with status and outcome."
+          },
+          "response": []
+        },
+        {
+          "name": "Blocks - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/blocks?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "blocks"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, public profiles only."
+          },
+          "response": []
+        },
+        {
+          "name": "Blocks - Block",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/blocks/{{blockedUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "blocks",
+                "{{blockedUserId}}"
+              ]
+            },
+            "description": "200, also when already blocked. Stops chat in both directions; orders and their notices carry on (FR-15d). 422 for yourself, 404 USER_NOT_FOUND."
+          },
+          "response": []
+        },
+        {
+          "name": "Blocks - Unblock",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/me/blocks/{{blockedUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me",
+                "blocks",
+                "{{blockedUserId}}"
+              ]
+            },
+            "description": "200, or 404 BLOCK_NOT_FOUND."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Reports",
+      "description": "FR-36c, FR-14e, FR-13f. Needs an administrator with reports.",
+      "item": [
+        {
+          "name": "Admin reports - Queue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('reportId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports?status=open&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "open"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, oldest first. Filters status and target_type."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reports - Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports/{{reportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports",
+                "{{reportId}}"
+              ]
+            },
+            "description": "200 with the reporter and the target. A message target shows that one message only."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reports - Start review",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports/{{reportId}}/start-review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports",
+                "{{reportId}}",
+                "start-review"
+              ]
+            },
+            "description": "200, open to under_review. 409 INVALID_REPORT_STATE otherwise."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reports - Resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"action_taken\",\n  \"outcome\": \"The user was warned.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports/{{reportId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports",
+                "{{reportId}}",
+                "resolve"
+              ]
+            },
+            "description": "200. status is action_taken or dismissed; the reporter sees the outcome and is notified. Audited. Take the action itself with the user or listing endpoints. 409 if already resolved."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reports - Masking events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/masking-events?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "masking-events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, users with the most masked messages and texts first. Filters since (ISO time) and user_id."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin reports - Read chat transcript",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Checking the reported message in context\",\n  \"report_id\": \"{{reportId}}\",\n  \"limit\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/conversations/{{conversationId}}/transcript-accesses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "conversations",
+                "{{conversationId}}",
+                "transcript-accesses"
+              ]
+            },
+            "description": "200 with messages oldest first and next_cursor (send back as cursor). Needs exactly one open case about this chat: report_id (a reported message in it), complaint_id or support_request_id; otherwise 422. Every call writes a chat.read audit entry."
           },
           "response": []
         }

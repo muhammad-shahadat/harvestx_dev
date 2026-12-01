@@ -59,6 +59,21 @@ export const findLiveListings = async (client, filter, { limit, offset }) => {
   return rows;
 };
 
+// The trade terms of a live listing, for starting a chat and prefilling an order (FR-13a, FR-13g).
+export const findLiveListingTerms = async (client, listingId) => {
+  const { rows } = await client.query(
+    `SELECT l.id, l.farmer_id, l.crop_id, c.name_bn AS crop_name_bn, c.name_en AS crop_name_en,
+            l.unit_id, un.code AS unit_code, un.name_bn AS unit_name_bn, un.name_en AS unit_name_en,
+            l.asking_price, l.available_quantity, l.min_purchase_quantity, l.availability_date
+       FROM live_listings l
+       JOIN crops c  ON c.id = l.crop_id
+       JOIN units un ON un.id = l.unit_id
+      WHERE l.id = $1`,
+    [listingId],
+  );
+  return rows[0] ?? null;
+};
+
 // Only public columns of the farmer: no email or mobile number (FR-1f, FR-7d). Photo capture data,
 // GPS included, stays with the farmer and staff.
 export const findLiveListingById = async (client, listingId) => {

@@ -39,11 +39,36 @@ const logClientError = (error) => {
   console.error('Database client error during a transaction:', error);
 };
 
+// Work that must only happen once the change is visible to everyone, such as a socket emit.
+const commitCallbacks = new WeakMap();
+
+// Runs `callback` after this transaction commits; it never runs if the transaction rolls back.
+export const onCommit = (client, callback) => {
+  const callbacks = commitCallbacks.get(client);
+  if (!callbacks) {
+    throw new Error('onCommit needs a client from withTx');
+  }
+  callbacks.push(callback);
+};
+
+// The change is already committed, so a failing callback is logged and never fails the request.
+const runCommitCallbacks = async (callbacks) => {
+  for (const callback of callbacks) {
+    try {
+      await callback();
+    } catch (error) {
+      console.error('After-commit callback failed:', error);
+    }
+  }
+};
+
 export const withTx = async (work) => {
   const client = await pool.connect();
   // The pool's idle listener is detached while a client is checked out.
   client.on('error', logClientError);
   let brokenError;
+  const callbacks = [];
+  commitCallbacks.set(client, callbacks);
 
   try {
     await client.query('BEGIN');
@@ -54,8 +79,11 @@ export const withTx = async (work) => {
     if (commit.command === 'ROLLBACK') {
       throw new Error('Transaction was rolled back because a statement in it failed');
     }
+    commitCallbacks.delete(client);
+    await runCommitCallbacks(callbacks);
     return result;
   } catch (error) {
+    commitCallbacks.delete(client);
     try {
       await client.query('ROLLBACK');
     } catch (rollbackError) {

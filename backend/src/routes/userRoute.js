@@ -7,6 +7,14 @@ import {
   handleUpdateAddress,
   handleUpdateMe,
 } from '../controllers/userController.js';
+import {
+  handleBlockUser,
+  handleListBlocks,
+  handleUnblockUser,
+} from '../controllers/blockController.js';
+import { handleListMyReports } from '../controllers/reportController.js';
+import { blockUserValidator, listBlocksValidator } from '../validators/blockValidator.js';
+import { listMyReportsValidator } from '../validators/reportValidator.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { noStore } from '../middlewares/noStore.js';
 import { validate } from '../middlewares/validate.js';
@@ -51,6 +59,20 @@ userRoute.post(
   addressIdValidator,
   validate,
   handleArchiveAddress,
+);
+
+// FR-15b.
+userRoute.get('/me/reports', authenticate, listMyReportsValidator, validate, handleListMyReports);
+
+// FR-15c, FR-15d. Blocks are the caller's own rows; PUT is idempotent.
+userRoute.get('/me/blocks', authenticate, listBlocksValidator, validate, handleListBlocks);
+userRoute.put('/me/blocks/:user_id', authenticate, blockUserValidator, validate, handleBlockUser);
+userRoute.delete(
+  '/me/blocks/:user_id',
+  authenticate,
+  blockUserValidator,
+  validate,
+  handleUnblockUser,
 );
 
 export default userRoute;

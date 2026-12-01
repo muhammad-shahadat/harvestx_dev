@@ -7,7 +7,8 @@ const HOUR = 60 * MINUTE;
 // Counters live in this process, which is enough while one server runs.
 const stores = [];
 
-const createLimiter = ({ windowMs, limit }) => {
+// `byUser` counts per account instead of per address; it must come after `authenticate`.
+const createLimiter = ({ windowMs, limit, byUser = false }) => {
   const store = new MemoryStore();
   stores.push(store);
 
@@ -15,6 +16,7 @@ const createLimiter = ({ windowMs, limit }) => {
     windowMs,
     limit,
     store,
+    ...(byUser && { keyGenerator: (req) => `user:${req.user.id}` }),
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (req, res, next) => {
@@ -35,6 +37,11 @@ export const resetPasswordLimiter = createLimiter({ windowMs: HOUR, limit: 10 })
 export const applicationLimiter = createLimiter({ windowMs: HOUR, limit: 10 });
 export const photoUploadLimiter = createLimiter({ windowMs: HOUR, limit: 60 });
 export const photoRecheckLimiter = createLimiter({ windowMs: HOUR, limit: 30 });
+// Chat and reports (FR-40c). Per account, so users behind one mobile carrier address do not share
+// a counter.
+export const conversationStartLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
+export const chatMessageLimiter = createLimiter({ windowMs: MINUTE, limit: 30, byUser: true });
+export const reportLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
 
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

@@ -11,7 +11,8 @@ import { loginRefusalFor } from '../services/authService.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Only the user id comes from the token; everything that grants access is read fresh (FR-2b).
-const loadUser = (userId) =>
+// Also used by the socket.io handshake, so both paths grant the same access.
+export const loadAuthUser = (userId) =>
   withTx(async (client) => {
     const user = await findAuthUserById(client, userId);
     if (!user || loginRefusalFor(user.account_status)) {
@@ -38,7 +39,7 @@ passport.use(
         done(null, false);
         return;
       }
-      loadUser(payload.sub).then((user) => done(null, user), done);
+      loadAuthUser(payload.sub).then((user) => done(null, user), done);
     },
   ),
 );

@@ -19,8 +19,8 @@ import {
   setPhotoDecision,
   supersedeRevision,
 } from '../models/listingModerationModel.js';
-import { insertNotification } from '../models/notificationModel.js';
 import { presentRevision } from './listingPhotoView.js';
+import { notifyUser } from './notificationService.js';
 import { CLOSED } from './listingService.js';
 
 const notFound = (code, message) => createHttpError(404, message, { code });
@@ -74,7 +74,7 @@ const record = async (
     oldValues,
     newValues,
   });
-  await insertNotification(client, {
+  await notifyUser(client, {
     userId: listing.farmer_id,
     type: notification,
     params: reason === null ? {} : { reason },

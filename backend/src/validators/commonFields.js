@@ -30,6 +30,27 @@ export const atLeastOneOf = (fields) => (req, res, next) => {
   );
 };
 
+// For a choice of targets, such as a chat from a listing or from an offer.
+export const exactlyOneOf = (fields) => (req, res, next) => {
+  const sent = fields.filter((field) => req.body?.[field] !== undefined && req.body[field] !== null);
+  if (sent.length === 1) {
+    next();
+    return;
+  }
+  next(
+    createHttpError(422, 'Validation failed', {
+      code: 'VALIDATION_FAILED',
+      errors: [{ field: '', message: `Send exactly one of: ${fields.join(', ')}` }],
+    }),
+  );
+};
+
+// A bigint id kept as text. 18 digits always fit.
+export const BIGINT_ID = /^[1-9]\d{0,17}$/;
+
+export const bigintCursor = (chain) =>
+  chain.optional().isString().bail().matches(BIGINT_ID).withMessage('Cursor has the wrong format');
+
 export const longText = (chain, label, max) =>
   chain
     .isString()

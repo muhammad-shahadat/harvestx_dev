@@ -18,11 +18,11 @@ import {
 import { insertPrivateAttachment } from '../models/attachmentModel.js';
 import { insertAuditEntry } from '../models/auditModel.js';
 import { findUploadLimits } from '../models/businessSettingModel.js';
-import { insertNotification } from '../models/notificationModel.js';
 import { upsertBuyerProfile, upsertFarmerProfile } from '../models/profileModel.js';
 import { lockUserById } from '../models/userModel.js';
 import { encryptField } from '../utils/fieldCrypto.js';
 import { requireMatchingUpazila } from './addressService.js';
+import { notifyUser } from './notificationService.js';
 import { lockActorAndTarget } from './staffGuardService.js';
 
 const RESUBMITTABLE = ['rejected', 'correction_requested'];
@@ -178,7 +178,7 @@ export const decideApplication = async (
     newValues,
     ip,
   });
-  await insertNotification(client, {
+  await notifyUser(client, {
     userId,
     type: notification,
     params: reason === null ? { kind: application.kind } : { kind: application.kind, reason },
