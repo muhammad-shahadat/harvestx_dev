@@ -2226,6 +2226,177 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Listings",
+      "description": "FR-8, FR-9, FR-12b. Log in as a verified farmer. Another farmer's listing answers 404.",
+      "item": [
+        {
+          "name": "Listings - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/listings?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "farmers", "me", "listings"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "200, paginated, newest first, all statuses. out_of_stock is derived."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - My listing detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "farmers", "me", "listings", "{{listingId}}"]
+            },
+            "description": "200 with live_revision and latest_revision (null when the live one is newest)."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Create draft",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_id\": {{cropId}},\n  \"unit_id\": {{unitId}},\n  \"district_id\": {{districtId}},\n  \"upazila_id\": {{upazilaId}},\n  \"available_quantity\": \"500\",\n  \"min_purchase_quantity\": \"50\",\n  \"availability_date\": \"2030-01-15\",\n  \"asking_price\": \"45.50\",\n  \"farmer_grade\": \"A\",\n  \"variety\": \"Example variety\",\n  \"description\": \"Example description\",\n  \"pickup_area\": \"Example bazar\",\n  \"packaging\": [{ \"packaging_type\": \"sack\", \"weight_kg\": \"50\" }]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"]
+            },
+            "description": "201, a draft. Phone numbers, links and emails in the text are replaced and named in masked_fields. Optional: asking_price, farmer_grade, variety, description, pickup_area, packaging. Set listingId."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Update operational fields",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available_quantity\": \"450\",\n  \"asking_price\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}"]
+            },
+            "description": "200, applied at once. Also min_purchase_quantity, availability_date, farmer_grade, unit_id (409 LISTING_UNIT_FIXED after the first submit)."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Update content",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variety\": \"New variety\",\n  \"packaging\": [{ \"packaging_type\": \"crate\", \"weight_kg\": \"20\" }]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/content",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "content"]
+            },
+            "description": "200. Edits a draft revision; the live one stays visible. Also crop_id, description, district_id, upazila_id, pickup_area. packaging replaces the list."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Pause",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/pause",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "pause"]
+            },
+            "description": "200. Only a live listing, otherwise 409 INVALID_LISTING_STATE."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Resume",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/resume",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "resume"]
+            },
+            "description": "200. Only a paused listing."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Archive",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/archive",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "archive"]
+            },
+            "description": "200. Final: an archived listing cannot be edited or resumed."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Adjust stock",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": \"-25.5\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/stock-adjustments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "stock-adjustments"]
+            },
+            "description": "201 with the movement and new quantity. 409 INSUFFICIENT_STOCK below zero."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Stock movements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/stock-movements?limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "stock-movements"],
+              "query": [{ "key": "limit", "value": "20" }]
+            },
+            "description": "200, newest first. Pass next_cursor as cursor for older rows."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

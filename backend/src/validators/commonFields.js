@@ -116,6 +116,34 @@ export const clearableText = (field, label, max) =>
     )
     .withMessage(`${label} must be at most ${max} characters of plain text`);
 
+// The same for text that keeps its line breaks.
+export const clearableLongText = (field, label, max) =>
+  body(field)
+    .optional()
+    .customSanitizer((value) =>
+      typeof value === 'string' ? value.trim() || null : value,
+    )
+    .custom(
+      (value) =>
+        value === null ||
+        (typeof value === 'string' &&
+          [...value].length <= max &&
+          NO_CONTROL_CHARS_EXCEPT_LINES.test(value)),
+    )
+    .withMessage(`${label} must be at most ${max} characters of plain text`);
+
+// A calendar day, kept as YYYY-MM-DD text.
+export const calendarDate = (chain, label) =>
+  chain
+    .isString()
+    .withMessage(`${label} is required`)
+    .bail()
+    .matches(/^20\d{2}-\d{2}-\d{2}$/)
+    .withMessage(`${label} must be a date such as 2026-01-31`)
+    .bail()
+    .isISO8601({ strict: true })
+    .withMessage(`${label} is not a real date`);
+
 const idRange = (chain, label, max) =>
   chain
     .isInt({ min: 1, max })
@@ -127,6 +155,7 @@ export const bodyDistrictId = (chain = body('district_id')) =>
   idRange(chain, 'District', MAX_SMALLINT);
 export const bodyUpazilaId = (chain = body('upazila_id')) => idRange(chain, 'Upazila', MAX_INT);
 export const bodyCropId = (chain = body('crop_id')) => idRange(chain, 'Crop', MAX_INT);
+export const bodyUnitId = (chain = body('unit_id')) => idRange(chain, 'Unit', MAX_INT);
 export const paramDistrictId = () => idRange(param('id'), 'District', MAX_SMALLINT);
 // For integer and serial primary keys.
 export const paramIntId = (name = 'id', label = 'Id') => idRange(param(name), label, MAX_INT);

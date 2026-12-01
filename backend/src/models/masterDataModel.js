@@ -105,6 +105,20 @@ export const findMarkets = async (client, { includeInactive, districtId, limit, 
   return rows;
 };
 
+export const isActiveCrop = async (client, cropId) => {
+  const { rowCount } = await client.query('SELECT 1 FROM crops WHERE id = $1 AND is_active', [
+    cropId,
+  ]);
+  return rowCount > 0;
+};
+
+export const isActiveUnit = async (client, unitId) => {
+  const { rowCount } = await client.query('SELECT 1 FROM units WHERE id = $1 AND is_active', [
+    unitId,
+  ]);
+  return rowCount > 0;
+};
+
 // Everything below is for staff with the master_data permission (FR-36g).
 
 export const cropExists = async (client, cropId) => {
