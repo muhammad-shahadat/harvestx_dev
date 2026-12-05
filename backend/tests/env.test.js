@@ -2,7 +2,7 @@
 import './helpers/setupEnv.js';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseEnv } from '../src/config/env.js';
+import { parseEnv, startupWarnings } from '../src/config/env.js';
 
 const valid = {
   DATABASE_URL: 'postgresql://user:pass@db.invalid/name',
@@ -122,15 +122,51 @@ describe('parseEnv', () => {
     assert.throws(() => parseEnv({ ...valid, CORS_ORIGINS: 'https://a.test/path' }), /CORS_ORIGINS/);
   });
 
-  it('decision 3: the payment gateway is off unless the fake is asked for, never in production', () => {
+  it('decision 3: the payment gateway is off unless the fake is asked for', () => {
     assert.equal(parseEnv(valid).paymentGateway, 'off');
+    assert.equal(parseEnv(valid).allowFakePayments, false);
     assert.equal(parseEnv({ ...valid, PAYMENT_GATEWAY: 'off' }).paymentGateway, 'off');
     assert.equal(parseEnv({ ...valid, PAYMENT_GATEWAY: 'fake' }).paymentGateway, 'fake');
     assert.throws(() => parseEnv({ ...valid, PAYMENT_GATEWAY: 'sslcommerz' }), /PAYMENT_GATEWAY/);
-    assert.throws(
-      () => parseEnv({ ...valid, NODE_ENV: 'production', PAYMENT_GATEWAY: 'fake' }),
-      /PAYMENT_GATEWAY=fake is not allowed/,
-    );
     assert.equal(parseEnv({ ...valid, NODE_ENV: 'production' }).paymentGateway, 'off');
+  });
+
+  it('decision 3: the fake runs in production only with ALLOW_FAKE_PAYMENTS=true', () => {
+    const production = { ...valid, NODE_ENV: 'production', PAYMENT_GATEWAY: 'fake' };
+    for (const allow of [undefined, '', 'false']) {
+      assert.throws(
+        () => parseEnv({ ...production, ALLOW_FAKE_PAYMENTS: allow }),
+        /PAYMENT_GATEWAY=fake is not allowed when NODE_ENV=production unless ALLOW_FAKE_PAYMENTS=true/,
+      );
+    }
+    const allowed = parseEnv({ ...production, ALLOW_FAKE_PAYMENTS: 'true' });
+    assert.equal(allowed.paymentGateway, 'fake');
+    assert.equal(allowed.allowFakePayments, true);
+
+    // A spelling that is not true or false is refused rather than read as false.
+    for (const allow of ['yes', '1', 'TRUE']) {
+      assert.throws(
+        () => parseEnv({ ...valid, ALLOW_FAKE_PAYMENTS: allow }),
+        /ALLOW_FAKE_PAYMENTS must be true or false/,
+      );
+    }
+    // The switch alone changes nothing.
+    const switchOnly = parseEnv({ ...valid, NODE_ENV: 'production', ALLOW_FAKE_PAYMENTS: 'true' });
+    assert.equal(switchOnly.paymentGateway, 'off');
+  });
+
+  it('decision 3: one startup warning, only for the fake in production', () => {
+    const production = { ...valid, NODE_ENV: 'production' };
+    const warnings = startupWarnings(
+      parseEnv({ ...production, PAYMENT_GATEWAY: 'fake', ALLOW_FAKE_PAYMENTS: 'true' }),
+    );
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /PAYMENT_GATEWAY=fake in production/);
+    assert.deepEqual(startupWarnings(parseEnv(production)), []);
+    assert.deepEqual(startupWarnings(parseEnv({ ...valid, PAYMENT_GATEWAY: 'fake' })), []);
+    assert.deepEqual(
+      startupWarnings(parseEnv({ ...production, ALLOW_FAKE_PAYMENTS: 'true' })),
+      [],
+    );
   });
 });

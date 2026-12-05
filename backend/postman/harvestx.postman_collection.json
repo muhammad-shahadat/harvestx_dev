@@ -4928,7 +4928,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"outcome\": \"succeeded\"\n}",
+              "raw": "{\n  \"outcome\": \"success\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4949,7 +4949,7 @@
                 "complete"
               ]
             },
-            "description": "Development only: 404 unless PAYMENT_GATEWAY=fake (refused in production). Stands in for the buyer on the provider page. `outcome`: succeeded, failed or cancelled. Optional `amount` or `currency` make the fake charge something else, to see the mismatch check refuse it (FR-24a). Only the buyer who started the payment finds it. Changes nothing on the order: call Payments - Verify, or send the returned `webhook.body` to Payments - Webhook (fake). Decision 3."
+            "description": "Fake gateway only (PAYMENT_GATEWAY=fake; in production also ALLOW_FAKE_PAYMENTS=true), removed when a real gateway is connected. Otherwise 404. Stands in for the buyer on the provider page. `outcome`: success, failure or cancelled; nothing else is read. The outcome is kept in the database, so a payment started before a restart can be completed after it. Only the buyer who started the payment finds it; a repeated call returns the first outcome with `changed: false`. Changes nothing on the order: call Payments - Verify, or send the returned `webhook.body` to Payments - Webhook (fake). Decision 3."
           },
           "response": []
         },

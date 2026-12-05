@@ -1,6 +1,7 @@
 // FR-23e, FR-24a, API_PLAN decision 3: the one place that talks to the payment gateway. A real
 // provider plugs in later by implementing the interface described in fakePaymentGateway.js. Every
-// call here may wait on the network, so none of them runs inside a transaction.
+// call here may wait on the network (the fake waits on the database), so none of them runs
+// inside a transaction.
 import createHttpError from 'http-errors';
 import { env } from '../config/env.js';
 import { GATEWAY_TIMEOUT_MS, PROVIDER_STATUSES } from '../config/payments.js';

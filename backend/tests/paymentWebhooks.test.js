@@ -85,7 +85,7 @@ describe('FR-24a a callback is verified with the provider', () => {
   it('applies a successful payment named by the callback', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const body = callback(payment);
 
     const res = await webhook(body);
@@ -115,7 +115,7 @@ describe('FR-24a a callback is verified with the provider', () => {
   it('refuses a wrong amount, tells reconciliation staff, and lets the buyer retry', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded', { amount: '1.00' });
+    await finishAtGateway(payment, 'succeeded', { amount: '1.00' });
 
     const res = await webhook(callback(payment));
     assert.equal(res.status, 200);
@@ -149,7 +149,7 @@ describe('FR-24a a callback is verified with the provider', () => {
   it('refuses a wrong currency', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded', { currency: 'USD' });
+    await finishAtGateway(payment, 'succeeded', { currency: 'USD' });
     const res = await webhook(callback(payment));
     assert.equal(res.body.payload.outcome, 'refused');
     const [row] = await paymentsOf(order.id);
@@ -160,7 +160,7 @@ describe('FR-24a a callback is verified with the provider', () => {
   it('closes a failed payment; the order stays awaiting payment (FR-24f)', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'failed');
+    await finishAtGateway(payment, 'failed');
     const res = await webhook(callback(payment));
     assert.equal(res.body.payload.outcome, 'closed');
     const [row] = await paymentsOf(order.id);
@@ -175,7 +175,7 @@ describe('FR-24b each provider transaction is applied once', () => {
   it('applies a resent callback once', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const body = callback(payment);
 
     assert.equal((await webhook(body)).body.payload.outcome, 'applied');
@@ -189,7 +189,7 @@ describe('FR-24b each provider transaction is applied once', () => {
   it('applies the same callback sent twice at once exactly once', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const body = callback(payment);
 
     const results = await Promise.all([webhook(body), webhook(body), webhook(body)]);
@@ -207,7 +207,7 @@ describe('FR-24b each provider transaction is applied once', () => {
   it('applies two different callbacks about one payment, and a verify, once', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
 
     const results = await Promise.all([
       webhook(callback(payment)),
@@ -264,7 +264,7 @@ describe('callbacks that cannot be applied', () => {
   it('keeps a callback the provider could not confirm, and applies it when resent', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const body = callback(payment);
 
     setFakeGatewayUnavailable(true);

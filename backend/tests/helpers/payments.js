@@ -4,10 +4,12 @@ import { as } from './data.js';
 import { acceptAs } from './aggregation.js';
 import { planBody, putPlan } from './delivery.js';
 import { orderBody, placeOrder } from './orders.js';
-import { completeFakePayment } from '../../src/services/fakePaymentGateway.js';
+import { withTx } from '../../src/config/db.js';
+import { completeFakeSession } from '../../src/services/fakePaymentGateway.js';
 
 // Step 16: payments through the fake gateway (API_PLAN decision 3). Nothing here reaches a real
-// provider: the gateway is an in-memory stand-in, set by setupEnv.js.
+// provider: the gateway is an in-process stand-in that keeps its state in the test database, set
+// by setupEnv.js.
 
 // An order ready to pay: requested, accepted and planned. Returns the order as the buyer sees it.
 export const readyOrder = async (world, listing, operator, overrides = {}) => {
@@ -51,9 +53,20 @@ export const startPaid = async (world, orderId) => {
   return res.body.payload.payment;
 };
 
-// The buyer on the provider's page.
-export const finishAtGateway = (payment, outcome, options = {}) =>
-  completeFakePayment(payment.merchant_ref, { outcome, ...options });
+// The buyer on the provider's page. `outcome` is the provider status (succeeded, failed,
+// cancelled); `options.amount` or `options.currency` make the fake charge something else (FR-24a).
+export const finishAtGateway = async (payment, outcome, options = {}) => {
+  const [{ buyer_id: buyerId }] = await query(
+    'SELECT o.buyer_id FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.id = $1',
+    [payment.id],
+  );
+  return withTx((client) =>
+    completeFakeSession(client, { actorId: buyerId, ip: null }, payment.merchant_ref, {
+      status: outcome,
+      ...options,
+    }),
+  );
+};
 
 export const verify = (user, paymentId) => as(user, 'post', `/payments/${paymentId}/verify`);
 

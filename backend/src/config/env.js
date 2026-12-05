@@ -6,6 +6,7 @@ const SAME_SITE_VALUES = ['strict', 'lax', 'none'];
 // API_PLAN decision 3: no provider is chosen yet. `off` refuses every payment; `fake` is an
 // in-process stand-in that takes no money and calls nothing outside this server.
 const PAYMENT_GATEWAYS = ['off', 'fake'];
+const BOOLEAN_TEXT = { '': false, false: false, true: true };
 const REQUIRED_MAIL = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'];
 const MIN_SECRET_LENGTH = 32;
 const ENCRYPTION_KEY_BYTES = 32;
@@ -141,12 +142,22 @@ export const parseEnv = (source) => {
     errors.push(`FIELD_ENCRYPTION_KEY is required: ${ENCRYPTION_KEY_BYTES} random bytes in base64`);
   }
 
+  // A typo such as "yes" must not quietly mean "no", so only these spellings are accepted.
+  const allowFakeText = source.ALLOW_FAKE_PAYMENTS ?? '';
+  const allowFakePayments = BOOLEAN_TEXT[allowFakeText] ?? null;
+  if (allowFakePayments === null) {
+    errors.push('ALLOW_FAKE_PAYMENTS must be true or false');
+  }
+
   const paymentGateway = source.PAYMENT_GATEWAY || 'off';
   if (!PAYMENT_GATEWAYS.includes(paymentGateway)) {
     errors.push(`PAYMENT_GATEWAY must be one of: ${PAYMENT_GATEWAYS.join(', ')}`);
-  } else if (paymentGateway === 'fake' && nodeEnv === 'production') {
-    // The fake marks orders paid without any money changing hands.
-    errors.push('PAYMENT_GATEWAY=fake is not allowed when NODE_ENV=production');
+  } else if (paymentGateway === 'fake' && nodeEnv === 'production' && allowFakePayments === false) {
+    // The fake marks orders paid without any money changing hands, so a deployed server runs it
+    // only when someone asked for that twice.
+    errors.push(
+      'PAYMENT_GATEWAY=fake is not allowed when NODE_ENV=production unless ALLOW_FAKE_PAYMENTS=true',
+    );
   }
 
   if (errors.length > 0) {
@@ -175,8 +186,15 @@ export const parseEnv = (source) => {
     cloudinary: Object.freeze({ ...cloudinary, folder: cloudinaryFolder }),
     fieldEncryptionKey,
     paymentGateway,
+    allowFakePayments,
   });
 };
+
+// What the server says once when it starts. Pure, like parseEnv, so it can be tested.
+export const startupWarnings = (config) =>
+  config.nodeEnv === 'production' && config.paymentGateway === 'fake'
+    ? ['PAYMENT_GATEWAY=fake in production: payments are simulated and no money is taken']
+    : [];
 
 // Resolved from this file so the working directory does not matter.
 dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)), quiet: true });

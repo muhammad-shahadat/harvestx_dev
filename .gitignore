@@ -19,8 +19,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# AI documentation
-*.md
+
 
 # Git metadata
 .git/
@@ -29,8 +28,8 @@ Thumbs.db
 old_backend/
 
 # Ignore SQL files
-*.sql
+
 
 *.pdf
 *.png
-*.txt
+

@@ -160,7 +160,7 @@ describe('FR-23g, FR-20g expire unpaid orders', () => {
     const open = await ready();
     const paid = await ready();
     const payment = await startPaid(world, paid.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     assert.equal((await verify(world.buyer, payment.id)).status, 200);
     await endPaymentPeriod(paid.id);
 
@@ -194,7 +194,7 @@ describe('FR-24d a payment that arrives after the order expired', () => {
     await expire(order.id);
     const stock = await listingStock(listing.id);
 
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const res = await webhook({ event_id: `evt_${randomUUID()}`, merchant_ref: payment.merchant_ref });
     assert.equal(res.body.payload.outcome, 'applied');
 
@@ -229,7 +229,7 @@ describe('FR-24d a payment that arrives after the order expired', () => {
     await expire(order.id);
     const reduced = await poolRow(poolId);
 
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     assert.equal((await verify(world.buyer, payment.id)).body.payload.outcome, 'applied');
     const pool = await poolRow(poolId);
     assert.equal(
@@ -246,7 +246,7 @@ describe('FR-24d a payment that arrives after the order expired', () => {
     await expire(order.id);
     await setListingStock(listing.id, '5');
 
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     const res = await verify(world.buyer, payment.id);
     assert.equal(res.status, 200);
     assert.equal(res.body.payload.outcome, 'late');
@@ -268,13 +268,14 @@ describe('FR-24d a payment that arrives after the order expired', () => {
   it('flags money paid for an order that was cancelled meanwhile', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    // As if the attempt had been abandoned and the order cancelled before the money arrived.
+    // The buyer paid at the gateway, but before the server heard of it the attempt was taken as
+    // abandoned and the order cancelled.
+    await finishAtGateway(payment, 'succeeded');
     await query(`UPDATE payments SET status = 'cancelled' WHERE id = $1`, [payment.id]);
     await query(
       `UPDATE orders SET order_status = 'cancelled', payment_status = 'unpaid' WHERE id = $1`,
       [order.id],
     );
-    finishAtGateway(payment, 'succeeded');
     const res = await verify(world.buyer, payment.id);
     assert.equal(res.body.payload.outcome, 'late');
     const [row] = await paymentsOf(order.id);
@@ -290,7 +291,7 @@ describe('FR-24d, FR-35c, FR-36h the late-payment queue and reinstating', () => 
     const payment = await startPaid(world, order.id);
     await expire(order.id);
     await setListingStock(listing.id, '1');
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     assert.equal((await verify(world.buyer, payment.id)).body.payload.outcome, 'late');
     return { order, payment };
   };
@@ -335,7 +336,7 @@ describe('FR-24d, FR-35c, FR-36h the late-payment queue and reinstating', () => 
     assert.equal((await invoicesOf(order.id)).length, 2);
     const [audit] = await query(
       `SELECT actor_id, action, reason, old_values, new_values FROM audit_entries
-        WHERE entity_type = 'payment' AND entity_id = $1`,
+        WHERE entity_type = 'payment' AND entity_id = $1 AND action = 'payment.reinstate'`,
       [payment.id],
     );
     assert.equal(audit.actor_id, refundsAdmin.id);

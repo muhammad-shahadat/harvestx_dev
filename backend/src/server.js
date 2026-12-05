@@ -1,5 +1,5 @@
 import app from './app.js';
-import { env } from './config/env.js';
+import { env, startupWarnings } from './config/env.js';
 import { closePool } from './config/db.js';
 import { startScheduler, stopScheduler } from './jobs/scheduler.js';
 import { attachRealtime, closeRealtime } from './services/realtimeService.js';
@@ -13,6 +13,9 @@ const server = app.listen(env.port, (error) => {
     process.exit(1);
   }
   console.log(`HarvestX API listening on port ${env.port}`);
+  for (const warning of startupWarnings(env)) {
+    console.warn(`WARNING: ${warning}`);
+  }
   startScheduler();
 });
 // API_PLAN §14: socket.io shares the HTTP port and its authentication.

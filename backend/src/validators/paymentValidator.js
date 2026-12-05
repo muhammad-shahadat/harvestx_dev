@@ -1,13 +1,7 @@
 import { body, param, query } from 'express-validator';
-import {
-  BUYER_POLICY_KINDS,
-  LATE_RESOLUTIONS,
-  LIST_REASON_MAX,
-  PAYMENT_CURRENCY,
-} from '../config/payments.js';
+import { BUYER_POLICY_KINDS, LATE_RESOLUTIONS, LIST_REASON_MAX } from '../config/payments.js';
 import { FAKE_OUTCOMES } from '../services/fakePaymentGateway.js';
-import { MONEY_MAX } from '../utils/decimalText.js';
-import { decimalText, pagination, paramUuid, requiredText } from './commonFields.js';
+import { pagination, paramUuid, requiredText } from './commonFields.js';
 
 const MAX_INT = 2_147_483_647;
 
@@ -67,18 +61,15 @@ export const reinstatePaymentValidator = [
 
 export const invoiceIdValidator = [paramUuid()];
 
-// The fake gateway's stand-in for the provider's checkout page (development and tests only).
+// The fake gateway's stand-in for the provider's checkout page (fake gateway only). The buyer
+// chooses an outcome and nothing else: the amount is always the attempt's.
+const FAKE_OUTCOME_NAMES = Object.keys(FAKE_OUTCOMES);
+
 export const fakeCompleteValidator = [
   param('merchant_ref')
     .matches(/^[A-Za-z0-9_-]{1,100}$/)
     .withMessage('Payment reference has the wrong format'),
   body('outcome')
-    .isIn(FAKE_OUTCOMES)
-    .withMessage(`outcome must be one of: ${FAKE_OUTCOMES.join(', ')}`),
-  // A provider that charged another amount or currency, to try the mismatch check (FR-24a).
-  decimalText(body('amount').optional(), 'Amount', { scale: 2, min: '0.01', max: MONEY_MAX }),
-  body('currency')
-    .optional()
-    .matches(/^[A-Z]{3}$/)
-    .withMessage(`Currency must be three capital letters such as ${PAYMENT_CURRENCY}`),
+    .isIn(FAKE_OUTCOME_NAMES)
+    .withMessage(`outcome must be one of: ${FAKE_OUTCOME_NAMES.join(', ')}`),
 ];

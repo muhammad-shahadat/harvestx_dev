@@ -46,7 +46,7 @@ before(async () => {
   ]);
   paid = await readyOrder(world, listing, operator, { quantity: '1234.5' });
   payment = await startPaid(world, paid.id);
-  finishAtGateway(payment, 'succeeded');
+  await finishAtGateway(payment, 'succeeded');
   const res = await verify(world.buyer, payment.id);
   assert.equal(res.body.payload.outcome, 'applied');
 });

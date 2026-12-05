@@ -35,11 +35,7 @@ import {
   verify,
 } from './helpers/payments.js';
 import { resetRateLimits } from '../src/middlewares/rateLimit.js';
-import {
-  fakeSessionOf,
-  resetFakeGateway,
-  setFakeGatewayUnavailable,
-} from '../src/services/fakePaymentGateway.js';
+import { resetFakeGateway, setFakeGatewayUnavailable } from '../src/services/fakePaymentGateway.js';
 import { setPaymentGateway } from '../src/services/paymentGatewayService.js';
 
 const cleanup = createCleanup();
@@ -119,8 +115,8 @@ describe('FR-23d, FR-19c starting a payment: validation', () => {
     assert.equal(payment.gateway, 'fake');
     assert.equal(res.body.payload.resumed, false);
     assert.match(res.body.payload.redirect_url, /^http:\/\/app\.test\/payments\/fake\//);
-    // The fake gateway was asked for the same amount, and nothing about cards is kept (FR-40f).
-    assert.equal(fakeSessionOf(payment.merchant_ref).amount, payment.amount);
+    // The fake gateway refuses a start that differs from the attempt, so it was asked for this
+    // amount (fakeGateway.test.js). Nothing about cards is kept (FR-40f).
     assert.equal('raw_verification' in payment, false);
   });
 
@@ -226,7 +222,7 @@ describe('FR-24c one open attempt, checked with the gateway before another', () 
   it('closes a failed attempt and starts a new one; the order still awaits payment (FR-24f)', async () => {
     const order = await ready();
     const first = await startPaid(world, order.id);
-    finishAtGateway(first, 'failed');
+    await finishAtGateway(first, 'failed');
     const again = await startPayment(world.buyer, order.id, await payBody(world, order.id));
     assert.equal(again.status, 201);
     assert.equal(again.body.payload.payment.attempt_no, 2);
@@ -244,7 +240,7 @@ describe('FR-24c one open attempt, checked with the gateway before another', () 
   it('applies a payment the gateway already took, and then refuses another', async () => {
     const order = await ready();
     const first = await startPaid(world, order.id);
-    finishAtGateway(first, 'succeeded');
+    await finishAtGateway(first, 'succeeded');
     const again = await startPayment(world.buyer, order.id, await payBody(world, order.id));
     assert.equal(again.status, 409);
     assert.equal(again.body.code, 'ALREADY_PAID');
@@ -300,13 +296,14 @@ describe('FR-24a, FR-24b verifying a payment with the gateway', () => {
     const order = await ready({ quantity: '20' });
     const stockBefore = await listingStock(listing.id);
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
 
     const res = await verify(world.buyer, payment.id);
     assert.equal(res.status, 200);
     assert.equal(res.body.payload.outcome, 'applied');
     assert.equal(res.body.payload.payment.status, 'succeeded');
-    assert.ok(res.body.payload.payment.provider_txn_id.startsWith('FAKE-'));
+    // Shaped like a provider's id, with nothing marking it as simulated.
+    assert.match(res.body.payload.payment.provider_txn_id, /^[0-9A-F]{16}$/);
     assert.match(res.body.payload.payment.verified_at, /Z$/);
     assert.equal(res.body.payload.order.order_status, 'confirmed');
     assert.equal(res.body.payload.order.payment_status, 'paid');
@@ -359,7 +356,7 @@ describe('FR-24a, FR-24b verifying a payment with the gateway', () => {
     assert.equal(open.body.payload.outcome, 'pending');
     assert.ok(open.body.payload.redirect_url);
 
-    finishAtGateway(payment, 'cancelled');
+    await finishAtGateway(payment, 'cancelled');
     const cancelled = await verify(world.buyer, payment.id);
     assert.equal(cancelled.status, 200);
     assert.equal(cancelled.body.payload.outcome, 'closed');
@@ -373,7 +370,7 @@ describe('FR-24a, FR-24b verifying a payment with the gateway', () => {
   it('refuses an amount the buyer was not asked for (FR-24a)', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded', { amount: '1.00' });
+    await finishAtGateway(payment, 'succeeded', { amount: '1.00' });
     const res = await verify(world.buyer, payment.id);
     assert.equal(res.status, 409);
     assert.equal(res.body.code, 'PAYMENT_MISMATCH');
@@ -403,7 +400,7 @@ describe('decision 5 an extra charge after an approved excess', () => {
   it('charges only the difference and keeps the order paid', async () => {
     const order = await ready();
     const first = await startPaid(world, order.id);
-    finishAtGateway(first, 'succeeded');
+    await finishAtGateway(first, 'succeeded');
     assert.equal((await verify(world.buyer, first.id)).status, 200);
     const version = await raiseTotal(order.id, '75.50');
 
@@ -417,7 +414,7 @@ describe('decision 5 an extra charge after an approved excess', () => {
     assert.equal(extra.attempt_no, 2);
     assert.equal((await orderState(order.id)).payment_status, 'paid');
 
-    finishAtGateway(extra, 'succeeded');
+    await finishAtGateway(extra, 'succeeded');
     const verified = await verify(world.buyer, extra.id);
     assert.equal(verified.body.payload.outcome, 'applied');
     assert.equal(verified.body.payload.order.order_status, 'confirmed');
@@ -441,7 +438,7 @@ describe("FR-21b, FR-40g GET /orders/:id/payments", () => {
   it("shows the buyer their attempts without raw gateway data; others get 404", async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     await verify(world.buyer, payment.id);
 
     const mine = await as(world.buyer, 'get', `/orders/${order.id}/payments`);
@@ -461,7 +458,7 @@ describe("FR-21b, FR-40g GET /orders/:id/payments", () => {
   it('shows reconciliation staff what the gateway said', async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
-    finishAtGateway(payment, 'succeeded');
+    await finishAtGateway(payment, 'succeeded');
     await verify(world.buyer, payment.id);
     const res = await as(reconciler, 'get', `/orders/${order.id}/payments?limit=5`);
     assert.equal(res.status, 200);
@@ -472,18 +469,18 @@ describe("FR-21b, FR-40g GET /orders/:id/payments", () => {
   });
 });
 
-describe('decision 3 the fake gateway page (development only)', () => {
+describe('decision 3 the fake gateway page (fake gateway only)', () => {
   it("lets the paying buyer finish; anyone else finds nothing", async () => {
     const order = await ready();
     const payment = await startPaid(world, order.id);
     const path = `/fake-gateway/sessions/${payment.merchant_ref}/complete`;
 
-    const stranger = await as(world.otherBuyer, 'post', path).send({ outcome: 'succeeded' });
+    const stranger = await as(world.otherBuyer, 'post', path).send({ outcome: 'success' });
     assert.equal(stranger.status, 404);
     const invalid = await as(world.buyer, 'post', path).send({ outcome: 'maybe' });
     assert.equal(invalid.status, 422);
 
-    const res = await as(world.buyer, 'post', path).send({ outcome: 'succeeded' });
+    const res = await as(world.buyer, 'post', path).send({ outcome: 'success' });
     assert.equal(res.status, 200);
     assert.equal(res.body.payload.status, 'succeeded');
     assert.equal(res.body.payload.webhook.path, '/api/v1/payments/webhooks/fake');
@@ -491,7 +488,7 @@ describe('decision 3 the fake gateway page (development only)', () => {
     assert.equal((await orderState(order.id)).payment_status, 'pending');
 
     setPaymentGateway(null);
-    const off = await as(world.buyer, 'post', path).send({ outcome: 'failed' });
+    const off = await as(world.buyer, 'post', path).send({ outcome: 'failure' });
     assert.equal(off.status, 404);
   });
 });

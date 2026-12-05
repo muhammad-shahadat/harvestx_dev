@@ -46,6 +46,8 @@ export const orderCreateLimiter = createLimiter({ windowMs: HOUR, limit: 30, byU
 // Each call may reach the payment gateway.
 export const paymentCreateLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
 export const paymentVerifyLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+// The fake gateway's page can run on a deployed server (ALLOW_FAKE_PAYMENTS).
+export const fakePaymentCompleteLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

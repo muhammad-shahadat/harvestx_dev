@@ -1,0 +1,82 @@
+
+
+3.Deployment approach
+    -database
+    -api
+    -postman
+    -Deployment
+4.database desing & testing
+    -application's features & requirements Listings (SRS)
+    -data flow diagram (DFD)
+    -user journey & techniqal flow (i.e TECHNIQAL_FLOW.md)
+    -database schema planning 
+    -ERD diagram & Relationship (optional)
+    -
+
+
+
+
+
+
+
+
+
+
+
+
+
+**Step 17 – Refunds & Cancellation Requests**
+```bash
+git commit -m "feat(payments): implement cancellation requests, refund management, approval, and processing workflows"
+```
+
+**Step 18 – Pickup & Delivery Operations**
+```bash
+git commit -m "feat(logistics): implement pickup preparation, delivery runs, shipment tracking, delivery proofs, and quantity adjustments"
+```
+
+**Step 19 – Delivery Acceptance & Complaints**
+```bash
+git commit -m "feat(logistics): implement delivery acceptance, complaint management, evidence handling, and auto-acceptance"
+```
+
+**Step 20 – Payouts & Settlements**
+```bash
+git commit -m "feat(payouts): implement payout methods, settlements, payout processing, and account access auditing"
+```
+
+**Step 21 – Demand Requests & Offers**
+```bash
+git commit -m "feat(demand): implement demand requests, farmer offers, offer management, and order creation from offers"
+```
+
+**Step 22 – Price Gap & Savings**
+```bash
+git commit -m "feat(pricing): implement crop price gap analysis and savings APIs"
+```
+
+**Step 23 – Dashboards, Support & Reports**
+```bash
+git commit -m "feat(admin): implement role-based dashboards, support requests, reconciliation, reports, and CSV exports"
+```
+
+
+git push origin feature/backend
+
+
+
+Step	Module / Feature	API count
+
+
+
+
+
+
+17	Refunds	9
+18	Logistics & Delivery	26
+19	Complaints	8
+20	Payouts & Settlements	15
+21	Demand & Offers	15
+22	Price Gap	2
+23	Dashboards & Reports	20
+	Total	253
