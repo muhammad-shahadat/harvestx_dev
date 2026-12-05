@@ -3,6 +3,7 @@ import { runAggregationShortfallJob } from './aggregationShortfallJob.js';
 import { runExpirePricesJob } from './expirePricesJob.js';
 import { runExpireUnansweredOrdersJob } from './expireUnansweredOrdersJob.js';
 import { runExpireUnconfirmedChangesJob } from './expireUnconfirmedChangesJob.js';
+import { runExpireUnpaidOrdersJob } from './expireUnpaidOrdersJob.js';
 import { runPurgeTokensJob } from './purgeTokensJob.js';
 
 // Order deadlines are hours long; checking every five minutes keeps an expiry at most five
@@ -17,6 +18,7 @@ const JOBS = [
     run: runExpireUnconfirmedChangesJob,
   },
   { name: 'Aggregation shortfall', schedule: '*/5 * * * *', run: runAggregationShortfallJob },
+  { name: 'Expire unpaid orders', schedule: '*/5 * * * *', run: runExpireUnpaidOrdersJob },
 ];
 
 let tasks = [];

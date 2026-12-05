@@ -17,10 +17,19 @@ import {
   handleProposeChanges,
   handleRejectOrder,
 } from '../controllers/orderController.js';
+import {
+  handleListOrderInvoices,
+  handleListOrderInvoicesForStaff,
+} from '../controllers/invoiceController.js';
+import {
+  handleCreatePayment,
+  handleListOrderPayments,
+  handleListOrderPaymentsForStaff,
+} from '../controllers/paymentController.js';
 import { authenticate } from '../middlewares/authenticate.js';
-import { requireActiveAccount, requireRole } from '../middlewares/authorize.js';
+import { requireActiveAccount, requireRole, staffRouteFor } from '../middlewares/authorize.js';
 import { noStore } from '../middlewares/noStore.js';
-import { orderCreateLimiter } from '../middlewares/rateLimit.js';
+import { orderCreateLimiter, paymentCreateLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 import {
   acceptOrderValidator,
@@ -35,6 +44,7 @@ import {
   rejectOrderValidator,
 } from '../validators/orderValidator.js';
 import { shortfallChoiceValidator } from '../validators/aggregationValidator.js';
+import { createPaymentValidator, orderPaymentsValidator } from '../validators/paymentValidator.js';
 
 // Orders are private (FR-40g). The reads have no role guard on purpose: a farmer whose
 // verification was withdrawn still follows their orders (FR-3h, decision 19). The model queries
@@ -105,5 +115,35 @@ orderRoute.post(
   validate,
   handleShortfallChoice,
 );
+
+// FR-23a, FR-23d, FR-24c, decision 5: the order's buyer pays (the model matches the buyer). Like
+// the checkout it has no active-account guard: an order already agreed continues under oversight
+// (FR-36e), and paying is how it continues.
+orderRoute.post(
+  '/:id/payments',
+  paymentCreateLimiter,
+  createPaymentValidator,
+  validate,
+  handleCreatePayment,
+);
+
+// FR-21b, FR-24e. Reconciliation staff are served by the first route of each pair; everyone else
+// goes on to the second, where only the order's buyer finds anything.
+orderRoute.get(
+  '/:id/payments',
+  staffRouteFor('reconciliation'),
+  orderPaymentsValidator,
+  validate,
+  handleListOrderPaymentsForStaff,
+);
+orderRoute.get('/:id/payments', orderPaymentsValidator, validate, handleListOrderPayments);
+orderRoute.get(
+  '/:id/invoices',
+  staffRouteFor('reconciliation'),
+  orderPaymentsValidator,
+  validate,
+  handleListOrderInvoicesForStaff,
+);
+orderRoute.get('/:id/invoices', orderPaymentsValidator, validate, handleListOrderInvoices);
 
 export default orderRoute;

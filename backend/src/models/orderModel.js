@@ -531,3 +531,88 @@ export const findAdminOrderById = async (client, orderId) => {
   );
   return rows[0] ?? null;
 };
+
+// --- Payment (FR-23, FR-24) ----------------------------------------------------------------------
+
+// The order row for a payment change, locked. A party scope matches the order's buyer or farmer;
+// STAFF_SCOPE is for the gateway callback, the expiry job and staff, which select by verified
+// values. Call after the order's pool is locked (lockOrderWithPool).
+export const lockOrderInScope = async (client, scope, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${LOCK_COLUMNS}
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+      WHERE o.id = $1 AND ${scopeFilter(2)}
+        FOR UPDATE OF o`,
+    [orderId, scopeValue(scope)],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-40g: payments and invoices are the buyer's. Anyone else, the farmer included, finds nothing.
+export const findBuyerOrderRef = async (client, buyerId, orderId) => {
+  const { rows } = await client.query(
+    'SELECT id, order_number FROM orders WHERE id = $2 AND buyer_id = $1',
+    [buyerId, orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// Staff only (the route requires a permission).
+export const findOrderRef = async (client, orderId) => {
+  const { rows } = await client.query('SELECT id, order_number FROM orders WHERE id = $1', [
+    orderId,
+  ]);
+  return rows[0] ?? null;
+};
+
+// FR-21b: the payment lifecycle on the order. Conditional on the value the caller saw.
+export const setOrderPaymentStatus = async (client, scope, orderId, { from, to }) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o SET payment_status = $4
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.payment_status = $3`,
+    [orderId, scopeValue(scope), from, to],
+  );
+  return rowCount > 0;
+};
+
+// FR-24a, FR-24d: the order is paid. A late payment that was reinstated also moves the order from
+// expired back to confirmed. paid_at keeps the first payment's time.
+export const markOrderPaid = async (client, scope, orderId, { from, to }) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o
+        SET order_status = $4, payment_status = 'paid', paid_at = coalesce(o.paid_at, now())
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.order_status = $3`,
+    [orderId, scopeValue(scope), from, to],
+  );
+  return rowCount > 0;
+};
+
+// FR-23g job. Ids only, without a lock: each order is then locked after its pool, one transaction
+// each (lockDueUnpaidOrder). Keyset paging on id, so a run always ends.
+export const findDueUnpaidOrderIds = async (client, { afterId, limit }) => {
+  const { rows } = await client.query(
+    `SELECT id
+       FROM orders
+      WHERE order_status = 'awaiting_payment' AND payment_deadline_at <= now()
+        AND ($1::uuid IS NULL OR id > $1::uuid)
+      ORDER BY id
+      LIMIT $2`,
+    [afterId, limit],
+  );
+  return rows.map((row) => row.id);
+};
+
+// Rechecked under the lock: a payment or another run may have got there first. A row another
+// transaction holds is skipped; the next run picks it up.
+export const lockDueUnpaidOrder = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${LOCK_COLUMNS}
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+      WHERE o.id = $1 AND o.order_status = 'awaiting_payment' AND o.payment_deadline_at <= now()
+        FOR UPDATE OF o SKIP LOCKED`,
+    [orderId],
+  );
+  return rows[0] ?? null;
+};

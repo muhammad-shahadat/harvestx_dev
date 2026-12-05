@@ -23,4 +23,6 @@ Object.assign(process.env, {
   CLOUDINARY_URL: 'cloudinary://000000000000000:test-secret@test-cloud',
   CLOUDINARY_FOLDER_NAME: 'test_harvestx',
   FIELD_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+  // In memory only: no payment provider is ever called (API_PLAN decision 3).
+  PAYMENT_GATEWAY: 'fake',
 });

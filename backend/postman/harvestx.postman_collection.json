@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 15. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 16. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4856,6 +4856,347 @@
               ]
             },
             "description": "200 for an admin or logistics operator holding logistics. Sets or replaces the charge and windows of an order in awaiting_aggregation or awaiting_payment. Writes a new snapshot with the server-computed total; the best matching promotion is fixed now (decision 13). The first plan moves delivery_status to scheduled. Audited; the buyer and the farmer are notified. 409 ORDER_NOT_PLANNABLE, PAYMENT_IN_PROGRESS, ORDER_ALREADY_PAID, PAYMENT_PERIOD_ENDED; 404 ORDER_NOT_FOUND; 422 for a bad charge or windows in the wrong order. FR-26c, FR-26d, FR-23a."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments and invoices",
+      "description": "Step 16. The payment gateway is a fake (API_PLAN decision 3): set PAYMENT_GATEWAY=fake in backend/.env to use it locally; it takes no money, calls nothing outside the server and needs no keys. With PAYMENT_GATEWAY=off (the default) new payments get 503 PAYMENT_GATEWAY_OFF. Flow: Orders - Checkout, Start payment, Fake gateway - Complete, then Verify (or send the Webhook the fake returns).",
+      "item": [
+        {
+          "name": "Orders - Start payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.payment.id) pm.environment.set('paymentId', payload.payment.id);",
+                  "  if (payload.payment.merchant_ref) pm.environment.set('merchantRef', payload.payment.merchant_ref);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"snapshot_version\": 2,\n  \"policy_versions\": {\n    \"cancellation\": 1,\n    \"adjustment\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "payments"
+              ]
+            },
+            "description": "201 for the order's buyer (rate limited): `payment` (amount computed by the server from the current terms; never sent by the client) and `redirect_url` to the gateway. Body: `snapshot_version` from Orders - Checkout and the cancellation and adjustment policy versions the buyer read (FR-23d). An open attempt is first checked with the gateway: still open there, the answer is 200 with `resumed: true` and the same payment (FR-24c). 409 with the first FR-23a reason as code (AWAITING_FARMER_RESPONSE, DELIVERY_PLAN_PENDING, PAYMENT_PERIOD_ENDED, ...), ALREADY_PAID, PAYMENT_IN_PROGRESS, ORDER_TERMS_CHANGED; 422 POLICY_VERSION_MISMATCH; 503 PAYMENT_GATEWAY_OFF, PAYMENT_GATEWAY_UNAVAILABLE. After an approved excess (decision 5) a paid order may pay the difference only. Anyone else gets 404 ORDER_NOT_FOUND. Sets paymentId and merchantRef. FR-23a, FR-23d, FR-23e, FR-24c."
+          },
+          "response": []
+        },
+        {
+          "name": "Fake gateway - Complete payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"succeeded\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/fake-gateway/sessions/{{merchantRef}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "fake-gateway",
+                "sessions",
+                "{{merchantRef}}",
+                "complete"
+              ]
+            },
+            "description": "Development only: 404 unless PAYMENT_GATEWAY=fake (refused in production). Stands in for the buyer on the provider page. `outcome`: succeeded, failed or cancelled. Optional `amount` or `currency` make the fake charge something else, to see the mismatch check refuse it (FR-24a). Only the buyer who started the payment finds it. Changes nothing on the order: call Payments - Verify, or send the returned `webhook.body` to Payments - Webhook (fake). Decision 3."
+          },
+          "response": []
+        },
+        {
+          "name": "Payments - Verify",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/{{paymentId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "{{paymentId}}",
+                "verify"
+              ]
+            },
+            "description": "200 for the payment's buyer (rate limited). Asks the gateway, outside any transaction, and applies the answer once. `outcome`: applied (order confirmed and paid, invoice and receipt issued), pending (with `redirect_url`), closed (failed or cancelled; the order still awaits payment, FR-24f), late (paid after the order ended and the stock is gone: flagged for a refund), duplicate. 409 PAYMENT_MISMATCH when the gateway reports another amount, currency or reference: the attempt is closed and reconciliation staff are told. 503 PAYMENT_GATEWAY_OFF, PAYMENT_GATEWAY_UNAVAILABLE. Anyone else gets 404 PAYMENT_NOT_FOUND. FR-24a to FR-24d, FR-24f."
+          },
+          "response": []
+        },
+        {
+          "name": "Payments - Webhook (fake)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt_example_0001\",\n  \"merchant_ref\": \"{{merchantRef}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhooks/fake",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhooks",
+                "fake"
+              ]
+            },
+            "description": "Public: the provider calls it. The body only names the payment (`event_id`, `merchant_ref`); the gateway is asked what happened and the answer must match reference, amount and currency. Each event is stored once (unique event id) and applied once; a resend answers `outcome: duplicate`. Callbacks about payments this server never started are not stored (`ignored`). 404 PAYMENT_PROVIDER_NOT_FOUND for another provider or while the gateway is off; 422 for a malformed body; 503 when the gateway cannot be asked (send again later). FR-24a, FR-24b, FR-24d."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - List payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/payments?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Paged, newest attempt first. The order's buyer sees no raw gateway data; administrators with `reconciliation` also see `raw_verification`. Anyone else, the farmer included, gets 404 ORDER_NOT_FOUND. FR-21b, FR-35b, FR-40g."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - List invoices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.items[0] && payload.items[0].id) pm.environment.set('invoiceId', payload.items[0] && payload.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/invoices?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "invoices"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Paged. An invoice (INV-<order number>-<attempt>) and a receipt (RCT-...) for each payment applied to the order; `amounts` are BDT text copied when the payment was applied. The order's buyer and administrators with `reconciliation`; anyone else gets 404 ORDER_NOT_FOUND. Sets invoiceId. FR-24e, decision 7."
+          },
+          "response": []
+        },
+        {
+          "name": "Invoices - Download",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "{{invoiceId}}",
+                "download"
+              ]
+            },
+            "description": "Printable HTML sent as a file (Content-Disposition: attachment), generated on demand with every value escaped; amounts in BDT, times in Asia/Dhaka. The order's buyer and administrators with `reconciliation`; anyone else gets 404 INVOICE_NOT_FOUND. FR-24e, FR-39b, decision 7."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Late payments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.items[0] && payload.items[0].id) pm.environment.set('paymentId', payload.items[0] && payload.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/late-payments?late_resolution=refund_required&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "late-payments"
+              ],
+              "query": [
+                {
+                  "key": "late_resolution",
+                  "value": "refund_required"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Administrators with `refunds`. Paged, newest first. Payments that arrived after their order ended, with the order status, the quantity it needs and what its listing has now. `late_resolution` filter: refund_required, reinstated, refunded. 403 for anyone else. FR-24d, FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Reinstate late payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Stock was restocked by the farmer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payments/{{paymentId}}/reinstate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payments",
+                "{{paymentId}}",
+                "reinstate"
+              ]
+            },
+            "description": "Administrators with `refunds`. Brings an expired order back for a late payment waiting for a decision: takes the stock again (409 STOCK_UNAVAILABLE when short), confirms the order, issues the invoice and receipt, and writes an audit entry. `reason` required. 409 PAYMENT_NOT_REINSTATABLE, ORDER_NOT_REINSTATABLE, REFUND_IN_PROGRESS; 404 PAYMENT_NOT_FOUND. FR-24d, FR-36h."
           },
           "response": []
         }

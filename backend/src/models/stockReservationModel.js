@@ -96,3 +96,47 @@ export const syncReservationExpiry = async (client, scope, orderId) => {
     [orderId, scopeValue(scope)],
   );
 };
+
+// FR-24d: a late payment takes the stock again. The same conditional statement as
+// reserveOrderStock, for staff and the gateway (STAFF_SCOPE, no acting user) or a party. The hold
+// is consumed in the same transaction, so it has no expiry.
+export const reserveOrderStockInScope = async (client, scope, orderId, { actorId }) => {
+  const { rows } = await client.query(
+    `WITH taken AS (
+       UPDATE listings l
+          SET available_quantity = l.available_quantity - s.quantity
+         FROM orders o
+         JOIN order_snapshots s ON s.id = o.current_snapshot_id
+        WHERE o.id = $1 AND ${scopeFilter(2)}
+          AND l.id = o.listing_id AND l.farmer_id = o.farmer_id
+          AND l.status NOT IN ('archived', 'removed')
+          AND l.available_quantity >= s.quantity
+       RETURNING l.id AS listing_id, o.id AS order_id, s.quantity, s.quantity_kg
+     ),
+     reserved AS (
+       INSERT INTO stock_reservations (order_id, listing_id, quantity, quantity_kg)
+       SELECT order_id, listing_id, quantity, quantity_kg FROM taken
+       RETURNING id
+     ),
+     moved AS (
+       INSERT INTO listing_stock_movements (listing_id, delta, reason, order_id, actor_id)
+       SELECT listing_id, -quantity, 'reserve', order_id, $3::uuid FROM taken
+     )
+     SELECT id FROM reserved`,
+    [orderId, scopeValue(scope), actorId],
+  );
+  return rows[0]?.id ?? null;
+};
+
+// FR-20e, FR-23a: once paid, the held stock is the buyer's. It stays off the listing and no job
+// releases it any more.
+export const consumeOrderReservation = async (client, scope, orderId) => {
+  const { rowCount } = await client.query(
+    `UPDATE stock_reservations r
+        SET status = 'consumed', expires_at = NULL
+       FROM orders o
+      WHERE r.order_id = $1 AND o.id = r.order_id AND ${scopeFilter(2)} AND r.status = 'active'`,
+    [orderId, scopeValue(scope)],
+  );
+  return rowCount > 0;
+};

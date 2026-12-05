@@ -27,6 +27,15 @@ export const requireAnyPermission =
     next(allowed ? undefined : forbidden());
   };
 
+// One path that a party and staff both use (API_PLAN Module 7). Staff holding `permission` stay on
+// this route, which has its own handler and query; everyone else goes on to the party route
+// registered after it for the same path.
+export const staffRouteFor = (permission) => (req, res, next) => {
+  const allowed =
+    STAFF_ROLES.includes(req.user.role) && req.user.permissions.includes(permission);
+  next(allowed ? undefined : 'route');
+};
+
 // FR-2e: a suspended account may log in and read, but not start new commercial activity.
 export const requireActiveAccount = (req, res, next) => {
   next(

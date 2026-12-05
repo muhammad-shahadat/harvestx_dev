@@ -3,15 +3,12 @@
 // always agree on one recorded version.
 import createHttpError from 'http-errors';
 import { PRE_PAYMENT_STATUSES } from '../config/orders.js';
+import { BUYER_POLICY_KINDS, PAYMENT_CURRENCY } from '../config/payments.js';
 import { findBuyerCheckout } from '../models/orderModel.js';
 import { findPoliciesByVersions } from '../models/policyModel.js';
 
 // FR-39b: every amount is BDT; the client formats it with ৳.
-const CURRENCY = 'BDT';
-
-// The policies a buyer confirms before paying (FR-23d, FR-28g). The settlement policy is the
-// farmer's (FR-31e).
-const BUYER_POLICY_KINDS = ['cancellation', 'adjustment'];
+const CURRENCY = PAYMENT_CURRENCY;
 
 const PAID_STATUSES = ['paid', 'partially_refunded', 'refunded'];
 
@@ -42,6 +39,8 @@ const STATUS_BLOCKS = {
 };
 
 const reason = ([code, message]) => ({ code, message });
+
+const hasPlanOf = (row) => row.has_delivery_plan && row.delivery_charge !== null;
 
 // FR-23a: every condition must hold. A paid or closed order has one reason only; otherwise every
 // missing condition is listed, so the buyer sees all that is still to come.
@@ -99,13 +98,17 @@ const policiesOf = async (client, row) => {
   return Object.fromEntries(BUYER_POLICY_KINDS.map((kind) => [kind, found.get(kind) ?? null]));
 };
 
+// FR-23a, for POST /orders/:id/payments: the same conditions the checkout page shows. `row` is
+// a findBuyerCheckout row.
+export const findPaymentBlocks = (row) => blockedReasons(row, hasPlanOf(row));
+
 // The order's buyer only (FR-40g): the farmer and anyone else get 404.
 export const getCheckout = async (client, buyerId, orderId) => {
   const row = await findBuyerCheckout(client, buyerId, orderId);
   if (!row) {
     throw createHttpError(404, 'Order not found', { code: 'ORDER_NOT_FOUND' });
   }
-  const hasPlan = row.has_delivery_plan && row.delivery_charge !== null;
+  const hasPlan = hasPlanOf(row);
   const blocked = blockedReasons(row, hasPlan);
   return {
     order_id: row.id,

@@ -121,4 +121,16 @@ describe('parseEnv', () => {
     assert.throws(() => parseEnv({ ...valid, CORS_ORIGINS: '*' }), /CORS_ORIGINS/);
     assert.throws(() => parseEnv({ ...valid, CORS_ORIGINS: 'https://a.test/path' }), /CORS_ORIGINS/);
   });
+
+  it('decision 3: the payment gateway is off unless the fake is asked for, never in production', () => {
+    assert.equal(parseEnv(valid).paymentGateway, 'off');
+    assert.equal(parseEnv({ ...valid, PAYMENT_GATEWAY: 'off' }).paymentGateway, 'off');
+    assert.equal(parseEnv({ ...valid, PAYMENT_GATEWAY: 'fake' }).paymentGateway, 'fake');
+    assert.throws(() => parseEnv({ ...valid, PAYMENT_GATEWAY: 'sslcommerz' }), /PAYMENT_GATEWAY/);
+    assert.throws(
+      () => parseEnv({ ...valid, NODE_ENV: 'production', PAYMENT_GATEWAY: 'fake' }),
+      /PAYMENT_GATEWAY=fake is not allowed/,
+    );
+    assert.equal(parseEnv({ ...valid, NODE_ENV: 'production' }).paymentGateway, 'off');
+  });
 });

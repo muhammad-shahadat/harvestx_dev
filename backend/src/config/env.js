@@ -3,6 +3,9 @@ import dotenv from 'dotenv';
 
 const NODE_ENVS = ['development', 'test', 'production'];
 const SAME_SITE_VALUES = ['strict', 'lax', 'none'];
+// API_PLAN decision 3: no provider is chosen yet. `off` refuses every payment; `fake` is an
+// in-process stand-in that takes no money and calls nothing outside this server.
+const PAYMENT_GATEWAYS = ['off', 'fake'];
 const REQUIRED_MAIL = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM'];
 const MIN_SECRET_LENGTH = 32;
 const ENCRYPTION_KEY_BYTES = 32;
@@ -138,6 +141,14 @@ export const parseEnv = (source) => {
     errors.push(`FIELD_ENCRYPTION_KEY is required: ${ENCRYPTION_KEY_BYTES} random bytes in base64`);
   }
 
+  const paymentGateway = source.PAYMENT_GATEWAY || 'off';
+  if (!PAYMENT_GATEWAYS.includes(paymentGateway)) {
+    errors.push(`PAYMENT_GATEWAY must be one of: ${PAYMENT_GATEWAYS.join(', ')}`);
+  } else if (paymentGateway === 'fake' && nodeEnv === 'production') {
+    // The fake marks orders paid without any money changing hands.
+    errors.push('PAYMENT_GATEWAY=fake is not allowed when NODE_ENV=production');
+  }
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment:\n- ${errors.join('\n- ')}`);
   }
@@ -163,6 +174,7 @@ export const parseEnv = (source) => {
     mailFrom: source.MAIL_FROM,
     cloudinary: Object.freeze({ ...cloudinary, folder: cloudinaryFolder }),
     fieldEncryptionKey,
+    paymentGateway,
   });
 };
 

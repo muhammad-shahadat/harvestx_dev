@@ -20,6 +20,8 @@ export const AGGREGATION_STAFF_PERMISSION = 'logistics';
 export const AGGREGATION_STAFF_NOTIFICATIONS = {
   reached: 'aggregation.threshold_reached',
   reduced: 'aggregation.pool_reduced',
+  // FR-24d: a late payment brought an expired order of the pool back.
+  restored: 'aggregation.pool_restored',
 };
 
 // Why a pooled order's held stock went back to the listing (stock_reservations.release_reason).
