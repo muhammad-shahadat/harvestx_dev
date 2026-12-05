@@ -281,7 +281,7 @@ const lockProposalToAnswer = async (client, buyerId, orderId, proposalId) => {
 export const confirmChanges = async (client, buyerId, orderId, { proposalId }) => {
   const { order, proposal } = await lockProposalToAnswer(client, buyerId, orderId, proposalId);
 
-  await retireCurrentSnapshot(client, buyerId, order.id);
+  await retireCurrentSnapshot(client, party(buyerId), order.id);
   const snapshot = await insertNextSnapshot(client, buyerId, order.id, {
     quantity: proposal.quantity,
     unitPrice: proposal.unit_price,
@@ -291,7 +291,7 @@ export const confirmChanges = async (client, buyerId, orderId, { proposalId }) =
   if (!snapshot) {
     throw refuse('ORDER_TOO_LARGE', 'The order total would be too large', 'proposal_id');
   }
-  await pointToSnapshot(client, buyerId, order.id, snapshot.id);
+  await pointToSnapshot(client, party(buyerId), order.id, snapshot.id);
   await closeChangeProposal(client, party(buyerId), proposal.id, 'confirmed');
   const outcome = await settleAgreedOrder(client, party(buyerId), order, {
     from: 'changes_proposed',

@@ -191,7 +191,9 @@ export const scopeFilter = (index) =>
 
 // The deadline checks use the database clock, the one the expiry jobs use.
 const LOCK_COLUMNS = `o.id, o.order_number, o.buyer_id, o.farmer_id, o.listing_id, o.order_status,
-         o.payment_status, o.acceptance_deadline_at > now() AS within_acceptance_period,
+         o.payment_status, o.delivery_status,
+         o.acceptance_deadline_at > now() AS within_acceptance_period,
+         o.payment_deadline_at <= now() AS payment_period_ended,
          o.aggregation_pool_id, o.shortfall_choice,
          o.aggregation_deadline_at <= now() AS aggregation_deadline_passed,
          o.aggregation_deadline_at + make_interval(
@@ -453,6 +455,45 @@ export const expireDueRequestedOrders = async (client, limit) => {
     [limit],
   );
   return rows;
+};
+
+// FR-26c, FR-27e: the first delivery plan schedules the order; pickup readiness and the shipment
+// stages follow. Conditional, so replacing a plan changes nothing here. Staff only (the route
+// requires `logistics`).
+export const markDeliveryScheduled = async (client, orderId) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders SET delivery_status = 'scheduled'
+      WHERE id = $1 AND delivery_status = 'not_scheduled'`,
+    [orderId],
+  );
+  return rowCount > 0;
+};
+
+// FR-23a, FR-23b, FR-26d: what the order's buyer needs to decide whether, and how much, to pay.
+// The buyer only: a farmer or anyone else gets nothing.
+export const findBuyerCheckout = async (client, buyerId, orderId) => {
+  const { rows } = await client.query(
+    `SELECT o.id, o.order_number, o.order_status, o.payment_status, o.delivery_status,
+            o.payment_deadline_at, o.payment_deadline_at > now() AS within_payment_period,
+            EXISTS (SELECT 1 FROM payments p
+                     WHERE p.order_id = o.id AND p.status IN ('initiated', 'pending'))
+              AS has_open_payment,
+            s.version AS snapshot_version, s.crop_id, s.crop_name_bn, s.crop_name_en, s.variety,
+            s.unit_code, s.quantity, s.unit_price, s.subtotal, s.delivery_charge,
+            s.platform_charge, s.discount, s.promotion_id, pr.name AS promotion_name,
+            pr.kind AS promotion_kind, pr.value AS promotion_value, s.total_payable,
+            s.requested_delivery_date, s.delivery_address, s.cancellation_policy_version,
+            s.adjustment_policy_version,
+            dp.order_id IS NOT NULL AS has_delivery_plan, dp.delivery_window_start,
+            dp.delivery_window_end, dp.set_at AS delivery_plan_set_at
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+       LEFT JOIN order_delivery_plans dp ON dp.order_id = o.id
+       LEFT JOIN promotions pr ON pr.id = s.promotion_id
+      WHERE o.id = $2 AND o.buyer_id = $1`,
+    [buyerId, orderId],
+  );
+  return rows[0] ?? null;
 };
 
 // Staff may see contact details (FR-1f).

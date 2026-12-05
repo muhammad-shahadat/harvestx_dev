@@ -2,6 +2,7 @@ import { matchedData } from 'express-validator';
 import { withTx } from '../config/db.js';
 import { countPartyOrders, findPartyOrders } from '../models/orderModel.js';
 import { findPartyHistory } from '../models/orderStatusHistoryModel.js';
+import { getCheckout } from '../services/checkoutService.js';
 import {
   checkDelivery,
   createOrder,
@@ -136,6 +137,13 @@ export const handleCancelOrder = async (req, res) => {
     cancelOrder(client, req.user.id, id, { reason }),
   );
   successResponse(res, { message: maskedMessage('Order cancelled', wasMasked), payload: order });
+};
+
+// FR-23a to FR-23d.
+export const handleGetCheckout = async (req, res) => {
+  const { id } = matchedData(req);
+  const payload = await withTx((client) => getCheckout(client, req.user.id, id));
+  successResponse(res, { payload });
 };
 
 export const handleGetOrderPolicies = async (req, res) => {

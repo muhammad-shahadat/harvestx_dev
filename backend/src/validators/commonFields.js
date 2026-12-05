@@ -11,7 +11,7 @@ const NO_CONTROL_CHARS = /^[^\p{Cc}]+$/u;
 const NO_CONTROL_CHARS_EXCEPT_LINES = /^(?:[^\p{Cc}]|[\t\n\r])+$/u;
 const MOBILE_NUMBER = /^(\+?88)?01[3-9]\d{8}$/;
 // An instant must say which time zone it is in; a bare local time would be read as UTC.
-const ZONED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
+export const ZONED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:\d{2})$/;
 const EARLIEST_INSTANT = Date.UTC(2000, 0, 1);
 const LATEST_INSTANT = Date.UTC(2100, 0, 1);
 

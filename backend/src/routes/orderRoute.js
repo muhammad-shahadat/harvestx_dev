@@ -9,6 +9,7 @@ import {
   handleConfirmChanges,
   handleCreateOrder,
   handleDeclineChanges,
+  handleGetCheckout,
   handleGetOrder,
   handleGetOrderHistory,
   handleGetOrderPolicies,
@@ -58,6 +59,9 @@ orderRoute.get('/:id/history', orderHistoryValidator, validate, handleGetOrderHi
 orderRoute.get('/:id/policies', orderIdValidator, validate, handleGetOrderPolicies);
 // FR-18a: the order's buyer only; the model matches the buyer.
 orderRoute.get('/:id/aggregation', orderIdValidator, validate, handleGetOrderAggregation);
+// FR-23a to FR-23d: the order's buyer only; the model matches the buyer. Reading it starts nothing,
+// so a suspended buyer may still look.
+orderRoute.get('/:id/checkout', orderIdValidator, validate, handleGetCheckout);
 
 // FR-20b, decision 15, decision 19. A `requested` order is not in progress, so agreeing to it
 // needs a current, active farmer. Turning it down does not: a withdrawn or suspended farmer may

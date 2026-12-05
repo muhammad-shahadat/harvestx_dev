@@ -51,6 +51,20 @@ export const ORDER_NOTIFICATIONS = {
   changesExpired: 'order.changes_expired',
 };
 
+// FR-26c, FR-26d, FR-37a. To the buyer (charge, total and delivery window) and to the farmer
+// (pickup window only).
+export const DELIVERY_PLAN_NOTIFICATIONS = {
+  set: 'order.delivery_plan_set',
+  updated: 'order.delivery_plan_updated',
+};
+
+// FR-26c: operations plan an order once both sides have agreed to it (FR-19e), while it waits for
+// its district total or for payment. Earlier, the terms may still change; later, it is paid.
+export const PLANNABLE_STATUSES = ['awaiting_aggregation', 'awaiting_payment'];
+
+// FR-35d: the operations queues of GET /logistics/orders (logisticsOrderModel.js).
+export const LOGISTICS_STAGES = ['awaiting_plan', 'awaiting_assignment'];
+
 // FR-22b: before payment an order can be cancelled directly. After payment it takes a
 // cancellation request (step 17).
 export const PRE_PAYMENT_STATUSES = [

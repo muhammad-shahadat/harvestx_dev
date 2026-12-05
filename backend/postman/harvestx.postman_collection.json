@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 14. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 15. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4757,6 +4757,105 @@
               ]
             },
             "description": "200. is_active and base_fee (null clears it). Audited."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Checkout and delivery plans",
+      "item": [
+        {
+          "name": "Orders - Checkout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "checkout"
+              ]
+            },
+            "description": "200 for the order's buyer; anyone else gets 404 ORDER_NOT_FOUND. `enabled` is true only when every FR-23a condition holds; otherwise `blocked_reasons` lists codes: AWAITING_FARMER_RESPONSE, CHANGES_AWAITING_CONFIRMATION, AGGREGATION_THRESHOLD_NOT_REACHED, PAYMENT_PERIOD_ENDED, DELIVERY_PLAN_PENDING, ALREADY_PAID, ORDER_CLOSED. `lines` holds subtotal, delivery_charge (null until set), platform_charge and, only when a promotion applied, discount. Amounts are BDT text from the current snapshot; `snapshot_version` is what a payment will name. Includes the cancellation and adjustment policies the buyer confirms. FR-23a to FR-23d, FR-28g, FR-26d."
+          },
+          "response": []
+        },
+        {
+          "name": "Logistics orders - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/orders?stage=awaiting_plan&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "stage",
+                  "value": "awaiting_plan"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200 for an admin or logistics operator holding logistics. Paged. stage = awaiting_plan (default: agreed, unpaid, no plan; soonest payment deadline first) or awaiting_assignment (paid, no shipment yet; oldest payment first). Each row has origin, destination address, the route base_fee as a fee guide, the plan and the pickup preparation. No phone numbers. FR-35d, FR-26c, FR-27a."
+          },
+          "response": []
+        },
+        {
+          "name": "Logistics orders - Set delivery plan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delivery_charge\": \"150.00\",\n  \"pickup_window_start\": \"2027-02-01T03:00:00Z\",\n  \"pickup_window_end\": \"2027-02-01T07:00:00Z\",\n  \"delivery_window_start\": \"2027-02-01T05:00:00Z\",\n  \"delivery_window_end\": \"2027-02-01T12:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/orders/{{orderId}}/delivery-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "orders",
+                "{{orderId}}",
+                "delivery-plan"
+              ]
+            },
+            "description": "200 for an admin or logistics operator holding logistics. Sets or replaces the charge and windows of an order in awaiting_aggregation or awaiting_payment. Writes a new snapshot with the server-computed total; the best matching promotion is fixed now (decision 13). The first plan moves delivery_status to scheduled. Audited; the buyer and the farmer are notified. 409 ORDER_NOT_PLANNABLE, PAYMENT_IN_PROGRESS, ORDER_ALREADY_PAID, PAYMENT_PERIOD_ENDED; 404 ORDER_NOT_FOUND; 422 for a bad charge or windows in the wrong order. FR-26c, FR-26d, FR-23a."
           },
           "response": []
         }
