@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 17 and Step 18 part A. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 18. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -6305,6 +6305,173 @@
               ]
             },
             "description": "The order's buyer or farmer. Timeline and the caller's own side of the schedule; no partner or counterpart contacts. 404 for anyone else. FR-26d, FR-29c."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pickup records and quantity adjustments",
+      "item": [
+        {
+          "name": "Shipments - Record pickup",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "package_count",
+                  "value": "4",
+                  "type": "text"
+                },
+                {
+                  "key": "actual_quantity",
+                  "value": "20",
+                  "type": "text"
+                },
+                {
+                  "key": "operator_grade",
+                  "value": "A",
+                  "type": "text"
+                },
+                {
+                  "key": "farmer_acknowledged",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "notes",
+                  "value": "Four sacks, dry",
+                  "type": "text"
+                },
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}/pickup-record",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}",
+                "pickup-record"
+              ]
+            },
+            "description": "Staff holding `logistics`. Rate limited. Multipart: package_count, actual_quantity (text, the order's unit, above 0), operator_grade (A, B or C), farmer_acknowledged (true or false), optional picked_up_at (ISO 8601, not in the future) and notes, and up to 3 evidence photos. A photo or farmer_acknowledged=true is required (422 HANDOVER_EVIDENCE_REQUIRED). The weight in kg is worked out by the server. The shipment must be scheduled on a dispatched run. Tolerance comes from the order's snapshot: within it the order stands as agreed (a small excess ships at no charge); beyond it a shortage creates a requested refund (capped at what the payment still holds) and an excess waits for the buyer. 422 QUANTITY_TOO_LARGE. 409 INVALID_SHIPMENT_STATUS, DELIVERY_RUN_NOT_DISPATCHED, ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-28a to FR-28f."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Pickup record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/pickup-record",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "pickup-record"
+              ]
+            },
+            "description": "The order's buyer or farmer. What was collected and any quantity adjustment; pickup_record and quantity_adjustment are null before pickup. No operator and no photos. 404 for anyone else. FR-28a, FR-28b, FR-28c."
+          },
+          "response": []
+        },
+        {
+          "name": "Quantity adjustments - Approve excess",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/quantity-adjustments/{{quantityAdjustmentId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "quantity-adjustments",
+                "{{quantityAdjustmentId}}",
+                "approve"
+              ]
+            },
+            "description": "The order's buyer, for an excess beyond the tolerance. Writes a new snapshot for the collected quantity and answers amount_due and snapshot_version; then pay the difference with Orders - Start payment. The shipment waits at pickup until that payment succeeds (decision 5). 404 for anyone else. 409 QUANTITY_ADJUSTMENT_DECIDED, QUANTITY_ADJUSTMENT_NOT_DECIDABLE, SHIPMENT_ALREADY_LEFT. FR-28e."
+          },
+          "response": []
+        },
+        {
+          "name": "Quantity adjustments - Decline excess",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/quantity-adjustments/{{quantityAdjustmentId}}/decline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "quantity-adjustments",
+                "{{quantityAdjustmentId}}",
+                "decline"
+              ]
+            },
+            "description": "The order's buyer. Only the ordered quantity ships; logistics staff are told. 404 for anyone else. 409 QUANTITY_ADJUSTMENT_DECIDED, QUANTITY_ADJUSTMENT_NOT_DECIDABLE. FR-28e."
+          },
+          "response": []
+        },
+        {
+          "name": "Shipments - Resolve exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"reschedule\",\n  \"reason\": \"Buyer is back on Sunday\",\n  \"rescheduled_to\": \"2027-02-07T04:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}/resolve-exception",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}",
+                "resolve-exception"
+              ]
+            },
+            "description": "Administrators holding `logistics`. For a shipment in delivery_exception. resolution reschedule (rescheduled_to in the future): back to in_transit with failed attempts reset; a completed run reopens. resolution cancel (refund_amount, \"0\" for none; optional affects_product_value, default true): the order is cancelled and a requested refund created. reason always; optional notes. 422 REFUND_ABOVE_PAID. 409 INVALID_SHIPMENT_STATUS, ORDER_CANCELLATION_PENDING. FR-22c, FR-22e, FR-29a."
           },
           "response": []
         }

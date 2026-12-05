@@ -18,13 +18,19 @@ import {
   handleListShipments,
   handleRecordFailedAttempt,
   handleRecordReceiptProof,
+  handleResolveShipmentException,
   handleUpdateShipmentStatus,
 } from '../controllers/shipmentController.js';
-import { EVIDENCE_FIELD, PROOF_FIELD } from '../config/delivery.js';
+import { handleRecordPickup } from '../controllers/pickupRecordController.js';
+import { EVIDENCE_FIELD, MAX_PICKUP_PHOTOS, PROOF_FIELD } from '../config/delivery.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requirePermission, requireRole } from '../middlewares/authorize.js';
 import { noStore } from '../middlewares/noStore.js';
-import { failedAttemptLimiter, receiptProofLimiter } from '../middlewares/rateLimit.js';
+import {
+  failedAttemptLimiter,
+  pickupRecordLimiter,
+  receiptProofLimiter,
+} from '../middlewares/rateLimit.js';
 import { uploadImages } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
 import {
@@ -42,9 +48,11 @@ import {
   failedAttemptValidator,
   listShipmentsValidator,
   receiptProofValidator,
+  resolveExceptionValidator,
   shipmentIdValidator,
   statusUpdateValidator,
 } from '../validators/shipmentValidator.js';
+import { pickupRecordValidator } from '../validators/pickupRecordValidator.js';
 
 // FR-22d to FR-22f, FR-27a, FR-27b, FR-29, FR-35d: operations staff (an administrator or logistics
 // operator holding `logistics`). The answers hold addresses and partner numbers, so they are never
@@ -92,6 +100,28 @@ logisticsDeliveryRoute.post(
   failedAttemptValidator,
   validate,
   handleRecordFailedAttempt,
+);
+// FR-28a to FR-28f: the goods are collected; handover photos are optional when the farmer
+// acknowledged the handover (pickupRecordController).
+logisticsDeliveryRoute.post(
+  '/shipments/:id/pickup-record',
+  staff,
+  pickupRecordLimiter,
+  uploadImages([{ name: EVIDENCE_FIELD, maxCount: MAX_PICKUP_PHOTOS }]),
+  pickupRecordValidator,
+  validate,
+  handleRecordPickup,
+);
+// FR-22c, FR-22e, FR-29a: leaving a delivery exception is an administrator's decision.
+logisticsDeliveryRoute.post(
+  '/shipments/:id/resolve-exception',
+  noStore,
+  authenticate,
+  requireRole('admin'),
+  requirePermission('logistics'),
+  resolveExceptionValidator,
+  validate,
+  handleResolveShipmentException,
 );
 logisticsDeliveryRoute.post(
   '/shipments/:id/receipt-proofs',

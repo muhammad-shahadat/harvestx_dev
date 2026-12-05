@@ -54,6 +54,7 @@ export const fakePaymentCompleteLimiter = createLimiter({ windowMs: HOUR, limit:
 export const receiptCodeLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
 export const failedAttemptLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 export const receiptProofLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+export const pickupRecordLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

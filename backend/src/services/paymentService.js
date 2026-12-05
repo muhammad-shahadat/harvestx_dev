@@ -9,6 +9,7 @@ import {
   AGGREGATION_STAFF_NOTIFICATIONS,
   AGGREGATION_STAFF_PERMISSION,
 } from '../config/aggregation.js';
+import { DELIVERY_STAFF_NOTIFICATIONS, LOGISTICS_PERMISSION } from '../config/delivery.js';
 import {
   BUYER_POLICY_KINDS,
   DISCREPANCY_STAFF_PERMISSION,
@@ -400,6 +401,14 @@ const applySuccess = async (client, scope, order, payment, answer) => {
       amount: payment.amount,
       extra: true,
     });
+    // FR-28e: the shipment waiting at pickup may now leave with the extra quantity.
+    await notifyPaymentStaff(
+      client,
+      LOGISTICS_PERMISSION,
+      DELIVERY_STAFF_NOTIFICATIONS.excessPaid,
+      order,
+      payment,
+    );
     return OUTCOMES.applied;
   }
 

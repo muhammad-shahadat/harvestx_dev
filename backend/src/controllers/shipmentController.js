@@ -15,6 +15,7 @@ import {
   prepareReceiptProof,
   recordFailedAttempt,
   recordReceiptProof,
+  resolveShipmentException,
   updateShipmentStatus,
 } from '../services/shipmentService.js';
 import { checkDocuments, withUploadedImages } from '../services/uploadService.js';
@@ -62,6 +63,26 @@ export const handleUpdateShipmentStatus = async (req, res) => {
   successResponse(res, {
     status: 201,
     message: withMaskNote('Shipment status recorded', wasMasked),
+    payload: { shipment, reason_masked: wasMasked },
+  });
+};
+
+// FR-22c, FR-22e, FR-29a: an administrator decides a shipment in exception.
+export const handleResolveShipmentException = async (req, res) => {
+  const data = matchedData(req);
+  const isCancel = data.resolution === 'cancel';
+  const { shipment, wasMasked } = await withTx((client) =>
+    resolveShipmentException(client, actorOf(req), data.id, {
+      resolution: data.resolution,
+      reason: data.reason,
+      notes: data.notes ?? null,
+      rescheduledTo: isCancel ? null : data.rescheduled_to,
+      refundAmount: isCancel ? data.refund_amount : null,
+      affectsProductValue: data.affects_product_value ?? true,
+    }),
+  );
+  successResponse(res, {
+    message: withMaskNote(isCancel ? 'Order cancelled' : 'Shipment rescheduled', wasMasked),
     payload: { shipment, reason_masked: wasMasked },
   });
 };

@@ -180,6 +180,27 @@ export const createCancellationRefund = async (
   );
 };
 
+// FR-28f, FR-25c: the buyer gets back the value of what was not collected. It goes against the
+// payment that still holds the most, and never more than that payment can still refund: an
+// earlier refund may already have used part of it. Call with the order locked. Returns null when
+// nothing is left to refund.
+export const createShortageRefund = async (client, actor, order, { amount, reason }) => {
+  const [payment] = await findRefundablePayments(client, order.id, { keptOnly: true });
+  if (!payment || compareDecimal(payment.refundable, '0') <= 0) {
+    return null;
+  }
+  const capped = compareDecimal(amount, payment.refundable) > 0 ? payment.refundable : amount;
+  const id = await writeRefund(
+    client,
+    actor,
+    order,
+    payment,
+    { amount: capped, reason, category: 'shortage', affectsProductValue: true },
+    'actual_quantity',
+  );
+  return { id, amount: capped };
+};
+
 const lockStaffRefund = async (client, refundId) => {
   const orderId = await findRefundOrderId(client, refundId);
   if (!orderId) {

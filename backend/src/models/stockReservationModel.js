@@ -167,3 +167,34 @@ export const consumeOrderReservation = async (client, scope, orderId) => {
   );
   return rowCount > 0;
 };
+
+// FR-28e: goods beyond the order left the farm with the operator and ship to the buyer, so they
+// come off the listing. The farmer handed them over, but the listing may show less than that, so
+// at most what it shows is taken: stock never goes below zero. Two statements, so the amount taken
+// is the one read under the lock. Call with the order locked (lock order: order, then listing).
+// Returns the quantity taken, or null when there was nothing to take.
+export const takeExcessStock = async (client, scope, orderId, { quantity, reason, actorId }) => {
+  const { rows } = await client.query(
+    `SELECT l.id, least($3::numeric, l.available_quantity)::text AS take
+       FROM orders o
+       JOIN listings l ON l.id = o.listing_id AND l.farmer_id = o.farmer_id
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND l.available_quantity > 0
+        FOR UPDATE OF l`,
+    [orderId, scopeValue(scope), quantity],
+  );
+  const target = rows[0];
+  if (!target) {
+    return null;
+  }
+  await client.query(
+    `WITH taken AS (
+       UPDATE listings SET available_quantity = available_quantity - $2::numeric
+        WHERE id = $1
+       RETURNING id
+     )
+     INSERT INTO listing_stock_movements (listing_id, delta, reason, order_id, actor_id)
+     SELECT id, -$2::numeric, $3, $4, $5::uuid FROM taken`,
+    [target.id, target.take, reason, orderId, actorId],
+  );
+  return target.take;
+};

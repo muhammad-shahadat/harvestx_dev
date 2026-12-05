@@ -2,6 +2,7 @@ import { body, query } from 'express-validator';
 import {
   ATTEMPT_KINDS,
   CONFIRMATION_CODE_DIGITS,
+  EXCEPTION_RESOLUTIONS,
   PROOF_METHODS,
   SHIPMENT_NOTES_MAX,
   SHIPMENT_REASON_MAX,
@@ -10,8 +11,10 @@ import {
   STATUS_UPDATE_TARGETS,
 } from '../config/delivery.js';
 import { ORDER_STATUSES } from '../config/orders.js';
+import { MONEY_MAX } from '../utils/decimalText.js';
 import {
   clearableLongText,
+  decimalText,
   endsInFuture,
   isoInstant,
   longText,
@@ -64,6 +67,33 @@ export const failedAttemptValidator = [
   oneOf(body('kind'), 'kind', ATTEMPT_KINDS),
   longText(body('reason'), 'Reason', SHIPMENT_REASON_MAX),
   rescheduledTo(),
+];
+
+// FR-22c, FR-22e, FR-29a. Rescheduling needs the new time; cancelling needs the refund the
+// administrator decided (decision 14), "0" for none.
+const resolving = (resolution) => (value, { req }) => req.body?.resolution === resolution;
+
+export const resolveExceptionValidator = [
+  paramUuid(),
+  oneOf(body('resolution'), 'resolution', EXCEPTION_RESOLUTIONS),
+  longText(body('reason'), 'Reason', SHIPMENT_REASON_MAX),
+  clearableLongText('notes', 'Notes', SHIPMENT_NOTES_MAX),
+  isoInstant(body('rescheduled_to').if(resolving('reschedule')), 'Rescheduled time')
+    .bail()
+    .custom(endsInFuture)
+    .withMessage('The rescheduled time must be in the future'),
+  decimalText(body('refund_amount').if(resolving('cancel')), 'Refund amount', {
+    scale: 2,
+    min: '0',
+    max: MONEY_MAX,
+  }),
+  body('affects_product_value')
+    .if(resolving('cancel'))
+    .optional()
+    .isBoolean({ strict: true })
+    .withMessage('affects_product_value must be true or false')
+    .bail()
+    .toBoolean(true),
 ];
 
 // FR-29d. Multipart when there is a file.

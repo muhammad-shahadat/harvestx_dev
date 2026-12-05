@@ -17,6 +17,16 @@ export const findShipmentOrderId = async (client, shipmentId) => {
   return rows[0]?.order_id ?? null;
 };
 
+// The order and run of a shipment, read before anything is locked, so the run can be locked first
+// (lock order: run, then order). Only a `scheduled` shipment ever changes run, and the callers act
+// on shipments past that, which they check again under the locks.
+export const findShipmentRef = async (client, shipmentId) => {
+  const { rows } = await client.query('SELECT order_id, run_id FROM shipments WHERE id = $1', [
+    shipmentId,
+  ]);
+  return rows[0] ?? null;
+};
+
 export const lockOrderShipment = async (client, scope, orderId) => {
   const { rows } = await client.query(
     `SELECT ${LOCK_COLUMNS}
@@ -98,6 +108,12 @@ export const countFailedDelivery = async (client, shipmentId) => {
     [shipmentId],
   );
   return rows[0];
+};
+
+// FR-22e: an administrator rescheduled a shipment in exception, so it gets a fresh set of attempts.
+// The attempts already made stay in delivery_attempts. Staff only; call with the shipment locked.
+export const resetFailedAttempts = async (client, shipmentId) => {
+  await client.query('UPDATE shipments SET failed_attempts = 0 WHERE id = $1', [shipmentId]);
 };
 
 const ATTEMPT_COLUMNS = `id, shipment_id, kind, attempted_at, reason, parties_notified,

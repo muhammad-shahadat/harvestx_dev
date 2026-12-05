@@ -65,6 +65,24 @@ export const SHIPMENT_NOTES_MAX = 1000;
 
 export const LOGISTICS_PERMISSION = 'logistics';
 
+// FR-28b: the operator's grade, the values of the grade enum.
+export const GRADES = ['A', 'B', 'C'];
+// FR-28c: handover photos sent with the pickup record (field EVIDENCE_FIELD).
+export const MAX_PICKUP_PHOTOS = 3;
+// How far ahead of the server clock a pickup time may be, for an operator's phone that runs fast.
+export const PICKUP_CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+// FR-22c, FR-22e, FR-29a: what an administrator does with a shipment in delivery exception.
+export const EXCEPTION_RESOLUTIONS = ['reschedule', 'cancel'];
+// The shipment event written when the order of a shipment in exception is cancelled.
+export const EXCEPTION_CANCEL_REASON = 'order_cancelled';
+
+// FR-28e, decision 5: quantity_adjustments.buyer_decision.
+export const BUYER_DECISIONS = ['approved', 'declined'];
+
+// listing_stock_movements.reason for goods that left the farm beyond the order (FR-28e).
+export const PICKUP_STOCK_REASON = 'pickup_adjustment';
+
 // FR-22f, FR-27f, FR-37a. To the parties of the order.
 export const DELIVERY_NOTIFICATIONS = {
   readyForPickup: 'order.ready_for_pickup',
@@ -75,10 +93,24 @@ export const DELIVERY_NOTIFICATIONS = {
   delivery_attempted: 'shipment.delivery_attempted',
   delivered: 'shipment.delivered',
   delivery_exception: 'shipment.exception',
+  picked_up: 'shipment.picked_up',
+  rescheduled: 'shipment.rescheduled',
+};
+
+// FR-28d to FR-28f. To the parties of the order, except decisionNeeded, which is the buyer's.
+export const ADJUSTMENT_NOTIFICATIONS = {
+  recorded: 'quantity_adjustment.recorded',
+  decisionNeeded: 'quantity_adjustment.decision_needed',
+  approved: 'quantity_adjustment.approved',
+  declined: 'quantity_adjustment.declined',
 };
 
 // To staff holding `logistics`.
 export const DELIVERY_STAFF_NOTIFICATIONS = {
   readyForPickup: 'order.ready_for_pickup',
   exception: 'shipment.exception',
+  // FR-28e: the extra quantity stays with the farmer; the ordered quantity may leave.
+  excessDeclined: 'quantity_adjustment.declined',
+  // Decision 5: the difference is paid; the shipment may leave with the extra quantity.
+  excessPaid: 'quantity_adjustment.extra_paid',
 };

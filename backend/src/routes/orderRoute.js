@@ -38,6 +38,7 @@ import {
   handleGetOrderShipment,
   handleIssueReceiptCode,
 } from '../controllers/shipmentController.js';
+import { handleGetOrderPickupRecord } from '../controllers/pickupRecordController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole, staffRouteFor } from '../middlewares/authorize.js';
 import { noStore } from '../middlewares/noStore.js';
@@ -208,5 +209,9 @@ orderRoute.post(
 
 // FR-26d, FR-29c: either party; neither sees the other's or the partner's contact details.
 orderRoute.get('/:id/shipment', orderIdValidator, validate, handleGetOrderShipment);
+
+// FR-28a to FR-28c, decision 19: either party, the farmer whatever their current role; the model
+// matches the party. The operator and the handover photos stay with staff.
+orderRoute.get('/:id/pickup-record', orderIdValidator, validate, handleGetOrderPickupRecord);
 
 export default orderRoute;

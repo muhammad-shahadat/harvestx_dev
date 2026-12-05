@@ -29,7 +29,7 @@
 
 **Step 18 – Pickup & Delivery Operations**
 ```bash
-git commit -m "feat(logistics): implement pickup preparation, delivery runs, shipment tracking, delivery proofs, and quantity adjustments"
+
 ```
 
 **Step 19 – Delivery Acceptance & Complaints**

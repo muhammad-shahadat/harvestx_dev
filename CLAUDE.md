@@ -3,7 +3,7 @@
 District-based farm-to-buyer marketplace for Bangladesh. `old_backend/` is an unrelated shop API: do not copy from it.
 
 ## Sources of truth
-- `SRS.md`: requirements. Cite the FR number in commits and tests.
+- `SRS.md`: requirements. Never read it whole: grep it for one FR number when you need that requirement's text. Cite the FR number in commits and tests.
 - `schema.sql`, `schema_extras.sql`, `seed.sql` (run in this order): the database. `SCHEMA_PLAN.md` explains it.
 - If code and schema disagree, the schema wins. Ask before changing schema files.
 - Never read or print `backend/.env` or any other `.env` file. Never commit secrets.
@@ -11,6 +11,8 @@ District-based farm-to-buyer marketplace for Bangladesh. `old_backend/` is an un
 ## Working rules
 - Do not ask me small questions. Use the recommended default and list the defaults you chose at the end of your reply.
 - Ask me only before: changing the database schema, deleting data, adding a package outside the approved list, or real payment-gateway credentials or other secrets. Building the money endpoints described in API_PLAN.md needs no question.
+- Read only what the step needs: the step file named in the prompt, not `API_PLAN.md` or `SRS.md` whole. Find code with grep; do not read whole folders. Keep the final report under 40 lines.
+
 ## Stack
 - Node.js 20+, ESM, Express 5, JavaScript, MVC, PostgreSQL 16 with raw SQL through `pg`. No ORM.
 - `jsonwebtoken`, `passport`, `passport-jwt`, `bcrypt`, `express-validator`, `http-errors`, `multer`, `cloudinary`,

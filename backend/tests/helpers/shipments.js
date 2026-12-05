@@ -83,7 +83,8 @@ export const deliveryState = async (orderId) => {
   return row;
 };
 
-// The pickup record is part B of step 18; until then a test collects the goods itself.
+// For tests that are not about the pickup record (part B, pickupRecords.test.js): the goods are
+// collected without one, so no quantity adjustment holds the shipment.
 export const markPickedUp = async (orderId) => {
   await query(`UPDATE shipments SET status = 'picked_up' WHERE order_id = $1`, [orderId]);
   await query(`UPDATE orders SET delivery_status = 'picked_up' WHERE id = $1`, [orderId]);
@@ -166,4 +167,118 @@ export const rejectCancel = async (admin, requestId) => {
 export const cancelAfterPayment = async (world, admin, orderId) => {
   const request = await askToCancel(world, orderId);
   await approveCancel(admin, request.id);
+};
+
+// --- Step 18, part B: pickup records, quantity adjustments, delivery exceptions ------------------
+
+export const pickupBody = (overrides = {}) => ({
+  package_count: 2,
+  actual_quantity: '20',
+  operator_grade: 'B',
+  farmer_acknowledged: true,
+  ...overrides,
+});
+
+// JSON without a photo; multipart, every value as text, with one.
+export const recordPickup = (user, shipmentId, fields = pickupBody(), file = null) => {
+  const path = `/logistics/shipments/${shipmentId}/pickup-record`;
+  if (!file) {
+    return as(user, 'post', path).send(fields);
+  }
+  const text = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, String(value)]));
+  return as(user, 'post', path).field(text).attach('evidence', file, 'evidence.png');
+};
+
+// Records the pickup and fails the test setup if it was refused.
+export const pickedUp = async (operator, shipmentId, overrides) => {
+  const res = await recordPickup(operator, shipmentId, pickupBody(overrides));
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body.payload;
+};
+
+export const orderPickupRecord = (user, orderId) =>
+  as(user, 'get', `/orders/${orderId}/pickup-record`);
+
+export const decideAdjustment = (user, adjustmentId, action) =>
+  as(user, 'post', `/quantity-adjustments/${adjustmentId}/${action}`).send({});
+
+export const resolveException = (user, shipmentId, body) =>
+  as(user, 'post', `/logistics/shipments/${shipmentId}/resolve-exception`).send(body);
+
+export const pickupRecordOf = async (shipmentId) => {
+  const [row] = await query(
+    `SELECT id, package_count, actual_quantity, actual_kg, operator_grade, farmer_acknowledged,
+            recorded_by, picked_up_at
+       FROM pickup_records WHERE shipment_id = $1`,
+    [shipmentId],
+  );
+  return row ?? null;
+};
+
+export const pickupEvidenceOf = (pickupRecordId) =>
+  query(
+    `SELECT a.bucket, a.storage_key, a.uploaded_by
+       FROM pickup_record_attachments pa JOIN attachments a ON a.id = pa.attachment_id
+      WHERE pa.pickup_record_id = $1`,
+    [pickupRecordId],
+  );
+
+export const adjustmentOf = async (orderId) => {
+  const [row] = await query(
+    `SELECT id, kind, ordered_qty, actual_qty, within_tolerance, extra_charge, buyer_decision,
+            price_adjustment, refund_id
+       FROM quantity_adjustments WHERE order_id = $1`,
+    [orderId],
+  );
+  return row ?? null;
+};
+
+export const snapshotOf = async (orderId) => {
+  const [row] = await query(
+    `SELECT s.version, s.quantity, s.unit_price, s.subtotal, s.total_payable,
+            s.quantity_tolerance_pct
+       FROM orders o JOIN order_snapshots s ON s.id = o.current_snapshot_id
+      WHERE o.id = $1`,
+    [orderId],
+  );
+  return row;
+};
+
+// Money worked out in SQL, as text, so the test never does float arithmetic on it.
+export const money = async (expression, params = []) => {
+  const [row] = await query(`SELECT (${expression})::numeric(14,2)::text AS value`, params);
+  return row.value;
+};
+
+// quantity_tolerance_pct is append-only: each change is a new version. `restore` puts back the
+// value the test file found.
+export const toleranceSetting = async () => {
+  const [row] = await query(
+    `SELECT version, value::text AS json FROM current_business_settings
+      WHERE key = 'quantity_tolerance_pct'`,
+  );
+  return row;
+};
+
+export const setTolerance = async (json, adminId, label = 'tolerance') => {
+  const current = await toleranceSetting();
+  if (current.json === json) {
+    return;
+  }
+  await query(
+    `INSERT INTO business_settings (key, value, version, set_by, reason)
+     VALUES ('quantity_tolerance_pct', $1::jsonb, $2, $3, $4)`,
+    [json, current.version + 1, adminId, `test_reason ${label}`],
+  );
+};
+
+// A shipment that failed: collected, then reported as an exception.
+export const exceptionShipment = async (world, listing, operator, partner) => {
+  const collected = await collectedOrder(world, listing, operator, partner);
+  const res = await updateStatus(operator, collected.shipmentId, {
+    status: 'delivery_exception',
+    reason: 'test_reason address not found',
+  });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return collected;
 };

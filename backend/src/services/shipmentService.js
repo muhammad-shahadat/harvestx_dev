@@ -9,12 +9,14 @@ import {
   CONFIRMATION_CODE_DIGITS,
   DELIVERY_NOTIFICATIONS,
   DELIVERY_STAFF_NOTIFICATIONS,
+  EXCEPTION_CANCEL_REASON,
   LOGISTICS_PERMISSION,
   ON_THE_WAY_STATUSES,
   STATUS_TRANSITIONS,
 } from '../config/delivery.js';
 import { insertPrivateAttachment } from '../models/attachmentModel.js';
 import { findUploadLimits } from '../models/businessSettingModel.js';
+import { lockDeliveryRun, setDeliveryRunStatus } from '../models/deliveryRunModel.js';
 import {
   STAFF_SCOPE,
   lockBuyerOrder,
@@ -22,6 +24,9 @@ import {
   markOrderDelivered,
   setOrderDeliveryStatus,
 } from '../models/orderModel.js';
+import { findAmountDue } from '../models/paymentModel.js';
+import { findPickupRecordAttachments } from '../models/pickupRecordModel.js';
+import { findExcessDecision } from '../models/quantityAdjustmentModel.js';
 import {
   countFailedDelivery,
   findDeliveryAttempts,
@@ -32,12 +37,14 @@ import {
   findShipmentEvents,
   findShipmentOrderId,
   findShipmentPickupRecord,
+  findShipmentRef,
   hasReceiptProof,
   insertDeliveryAttempt,
   insertReceiptProof,
   insertShipmentEvent,
   lockOrderShipment,
   matchesConfirmationCode,
+  resetFailedAttempts,
   setConfirmationCodeHash,
   setShipmentStatus,
 } from '../models/shipmentModel.js';
@@ -51,6 +58,9 @@ import {
   recordDeliveryStatus,
   refuse,
 } from './deliveryRules.js';
+import { lockOrderWithPool } from './aggregationService.js';
+import { auditChange } from './auditService.js';
+import { cancelPaidOrderAsStaff } from './cancellationRequestService.js';
 import { notifyStaff } from './notificationService.js';
 import { maskOrderReason } from './orderNoteService.js';
 import { createSignedImageUrl } from './uploadService.js';
@@ -62,7 +72,7 @@ const shipmentNotFound = () =>
 const hashCode = (shipmentId, code) => hashToken(`${shipmentId}:${code}`);
 
 // Staff only (the routes require `logistics`).
-const lockShipmentForStaff = async (client, shipmentId) => {
+export const lockShipmentForStaff = async (client, shipmentId) => {
   const orderId = await findShipmentOrderId(client, shipmentId);
   if (!orderId) {
     throw shipmentNotFound();
@@ -73,21 +83,49 @@ const lockShipmentForStaff = async (client, shipmentId) => {
 };
 
 // The partner acts only on a run that has left, for an order that is still wanted.
-const assertOnDispatchedRun = ({ order, shipment }) => {
+export const assertOnDispatchedRun = ({ order, shipment }) => {
   assertDeliverable(order);
   if (shipment.run_status !== 'dispatched') {
     throw conflict('DELIVERY_RUN_NOT_DISPATCHED', 'This shipment is not on a dispatched run');
   }
 };
 
-const assertShipmentIn = (shipment, statuses) => {
+export const assertShipmentIn = (shipment, statuses) => {
   if (!statuses.includes(shipment.status)) {
     throw conflict('INVALID_SHIPMENT_STATUS', `This shipment is ${shipment.status}`);
   }
 };
 
+// FR-28e, decision 5: goods collected with an excess beyond tolerance wait at pickup until the
+// buyer declines it, or approves it and has paid the difference. Reporting a problem
+// (delivery_exception) stays open. Call with the order and shipment locked.
+export const assertMayLeavePickup = async (client, { order, shipment }) => {
+  if (shipment.status !== 'picked_up') {
+    return;
+  }
+  const decision = await findExcessDecision(client, order.id);
+  if (decision === 'pending') {
+    throw conflict(
+      'EXCESS_DECISION_PENDING',
+      'The buyer has not decided yet whether to take the extra quantity',
+    );
+  }
+  if (decision === 'approved' && (await findAmountDue(client, STAFF_SCOPE, order.id)).is_due) {
+    throw conflict(
+      'EXTRA_PAYMENT_PENDING',
+      'The buyer has not paid for the extra quantity yet',
+    );
+  }
+};
+
 // Moves the shipment, mirrors it on the order (FR-21b) and writes the timeline and history.
-const moveShipment = async (client, actor, { order, shipment }, to, { reason, notes = null }) => {
+export const moveShipment = async (
+  client,
+  actor,
+  { order, shipment },
+  to,
+  { reason, notes = null },
+) => {
   if (shipment.status !== to) {
     await setShipmentStatus(client, shipment.id, { from: shipment.status, to });
   }
@@ -126,7 +164,7 @@ const moveShipment = async (client, actor, { order, shipment }, to, { reason, no
   return inspectionEndsAt;
 };
 
-const tellStaffOfException = (client, { order, shipment }) =>
+export const tellStaffOfException = (client, { order, shipment }) =>
   notifyStaff(client, LOGISTICS_PERMISSION, {
     type: DELIVERY_STAFF_NOTIFICATIONS.exception,
     params: { shipment_id: shipment.id, order_id: order.id, order_number: order.order_number },
@@ -195,6 +233,9 @@ export const updateShipmentStatus = async (client, actor, shipmentId, update) =>
   assertOnDispatchedRun(locked);
   const { order, shipment } = locked;
   assertShipmentIn(shipment, STATUS_TRANSITIONS[update.status]);
+  if (update.status !== 'delivery_exception') {
+    await assertMayLeavePickup(client, locked);
+  }
 
   let wasMasked = false;
   if (update.status === 'delivery_attempted') {
@@ -230,15 +271,21 @@ export const prepareFailedAttempt = async (client, shipmentId, { kind }) => {
   const locked = await lockShipmentForStaff(client, shipmentId);
   assertOnDispatchedRun(locked);
   assertShipmentIn(locked.shipment, kind === 'delivery' ? ON_THE_WAY_STATUSES : ['scheduled']);
+  if (kind === 'delivery') {
+    await assertMayLeavePickup(client, locked);
+  }
   return findUploadLimits(client);
 };
 
-const saveAsset = async (client, actor, asset) =>
+export const saveAsset = async (client, actor, asset) =>
   asset ? insertPrivateAttachment(client, { ...asset, uploadedBy: actor.actorId }) : null;
 
 export const recordFailedAttempt = async (client, actor, shipmentId, attempt, asset) => {
   const locked = await lockShipmentForStaff(client, shipmentId);
   assertOnDispatchedRun(locked);
+  if (attempt.kind === 'delivery') {
+    await assertMayLeavePickup(client, locked);
+  }
   const { attempt: saved, wasMasked } = await recordAttempt(client, actor, locked, {
     ...attempt,
     evidenceAttachmentId: await saveAsset(client, actor, asset),
@@ -337,7 +384,7 @@ export const getPartyShipment = async (client, userId, orderId) => {
 };
 
 // FR-40d: evidence and proofs are private; staff who may see the shipment get a short-lived link.
-const withFileLink = ({ storage_key: storageKey, mime_type: mimeType, ...row }) => ({
+export const withFileLink = ({ storage_key: storageKey, mime_type: mimeType, ...row }) => ({
   ...row,
   file: storageKey ? createSignedImageUrl(storageKey, formatOfMimeType(mimeType)) : null,
 });
@@ -355,7 +402,95 @@ export const getShipmentForStaff = async (client, shipmentId) => {
     ...shipment,
     events,
     delivery_attempts: attempts.map(withFileLink),
-    pickup_record: pickupRecord,
+    pickup_record: pickupRecord && {
+      ...pickupRecord,
+      evidence: (await findPickupRecordAttachments(client, pickupRecord.id)).map(withFileLink),
+    },
     receipt_proofs: proofs.map(withFileLink),
   };
+};
+
+// --- Delivery exception (FR-22c, FR-22e, FR-29a) ---------------------------------------------------
+
+// Lock order: the run, then the order after its aggregation pool (a cancellation leaves the pool),
+// then the shipment. The run is read first without a lock; a shipment past `scheduled` never
+// changes run, and the status is checked again under the locks.
+const lockShipmentForResolution = async (client, shipmentId) => {
+  const ref = await findShipmentRef(client, shipmentId);
+  if (!ref) {
+    throw shipmentNotFound();
+  }
+  const run = ref.run_id ? await lockDeliveryRun(client, ref.run_id) : null;
+  const order = await lockOrderWithPool(client, STAFF_SCOPE, ref.order_id, () =>
+    lockOrderInScope(client, STAFF_SCOPE, ref.order_id),
+  );
+  const shipment = await lockOrderShipment(client, STAFF_SCOPE, ref.order_id);
+  return { run, order, shipment };
+};
+
+// FR-22e: another round of delivery attempts, with the goods still with the partner. A completed
+// run has no shipment left that needs the partner; this one needs it again, so its run reopens.
+const rescheduleShipment = async (client, actor, locked, { rescheduledTo, reason, notes }) => {
+  const { run, order, shipment } = locked;
+  const masked = await maskOrderReason(client, actor.actorId, order.id, reason);
+  await resetFailedAttempts(client, shipment.id);
+  const reopened =
+    run?.status === 'completed' &&
+    (await setDeliveryRunStatus(client, run.id, { from: 'completed', to: 'dispatched' }));
+  await moveShipment(client, actor, locked, 'in_transit', { reason: masked.text, notes });
+  await notifyOrderParties(client, order, DELIVERY_NOTIFICATIONS.rescheduled, {
+    reason: masked.text,
+    rescheduled_to: rescheduledTo,
+  });
+  await auditChange(client, actor, {
+    action: 'shipment.reschedule',
+    entityType: 'shipment',
+    entityId: shipment.id,
+    reason: masked.text,
+    oldValues: { status: 'delivery_exception', failed_attempts: shipment.failed_attempts },
+    newValues: {
+      status: 'in_transit',
+      failed_attempts: 0,
+      rescheduled_to: rescheduledTo,
+      run_reopened: reopened,
+    },
+  });
+  return masked.wasMasked;
+};
+
+// FR-22c, FR-25a, decision 14: the order ends with the refund the administrator entered, through
+// the same path as any staff cancellation of a paid order. The goods are on the way, so they do
+// not go back on the listing; operations are told to return them (cancellationRequestService).
+const cancelExceptionOrder = async (client, actor, locked, data) => {
+  const { order, shipment } = locked;
+  await cancelPaidOrderAsStaff(client, actor, order, {
+    reason: data.reason,
+    refundAmount: data.refundAmount,
+    affectsProductValue: data.affectsProductValue,
+  });
+  await insertShipmentEvent(client, {
+    shipmentId: shipment.id,
+    status: shipment.status,
+    reason: EXCEPTION_CANCEL_REASON,
+    notes: data.notes,
+    recordedBy: actor.actorId,
+  });
+};
+
+// FR-22c, FR-22e, FR-29a: an administrator holding `logistics` decides a shipment in exception.
+export const resolveShipmentException = async (client, actor, shipmentId, data) => {
+  const locked = await lockShipmentForResolution(client, shipmentId);
+  if (!locked.order || !locked.shipment) {
+    throw shipmentNotFound();
+  }
+  assertShipmentIn(locked.shipment, ['delivery_exception']);
+  assertDeliverable(locked.order);
+
+  let wasMasked = false;
+  if (data.resolution === 'reschedule') {
+    wasMasked = await rescheduleShipment(client, actor, locked, data);
+  } else {
+    await cancelExceptionOrder(client, actor, locked, data);
+  }
+  return { shipment: await findShipmentById(client, locked.shipment.id), wasMasked };
 };
