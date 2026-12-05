@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 17. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 17 and Step 18 part A. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -5579,6 +5579,732 @@
               ]
             },
             "description": "The order's buyer only. Paged, newest first: amount, reason, category, status, the provider's reference and when it was processed. 404 for anyone else, the farmer included. FR-25d, FR-40g."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pickup preparation",
+      "item": [
+        {
+          "name": "Orders - Save pickup preparation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup_location\": \"North field, beside the primary school\",\n  \"pickup_window_start\": \"2027-02-01T03:00:00Z\",\n  \"pickup_window_end\": \"2027-02-01T07:00:00Z\",\n  \"packaging_details\": \"Jute sacks, 50 kg each\",\n  \"package_count\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/pickup-preparation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "pickup-preparation"
+              ]
+            },
+            "description": "The order's farmer, whatever their current role (decision 19). Allowed while the order is agreed (awaiting_aggregation, awaiting_payment, confirmed) and not yet collected. Not masked (FR-14f). A second call replaces it. 409 ORDER_NOT_PREPARABLE, ALREADY_PICKED_UP. 404 for anyone else. FR-27c, FR-27d."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Get pickup preparation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/pickup-preparation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "pickup-preparation"
+              ]
+            },
+            "description": "The order's farmer, or staff holding `logistics`. 404 PICKUP_PREPARATION_NOT_FOUND before it is saved; 404 ORDER_NOT_FOUND for anyone else. FR-27c."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Ready for pickup",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/ready-for-pickup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "ready-for-pickup"
+              ]
+            },
+            "description": "The order's farmer. Paid orders with a saved preparation only. Tells the buyer and operations. 409 PICKUP_PREPARATION_MISSING, ALREADY_READY, ALREADY_PICKED_UP. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-27e."
+          },
+          "response": []
+        },
+        {
+          "name": "Logistics orders - Contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/orders/{{orderId}}/contacts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "orders",
+                "{{orderId}}",
+                "contacts"
+              ]
+            },
+            "description": "Staff holding `logistics`. Buyer and farmer mobile numbers, the delivery address and the pickup location. Never cached. FR-1f, FR-27a, FR-29c."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logistics - Delivery partners",
+      "item": [
+        {
+          "name": "Delivery partners - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-partners?is_active=true&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-partners"
+              ],
+              "query": [
+                {
+                  "key": "is_active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Staff holding `logistics`. Paged, by name. FR-27b."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery partners - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  const value = payload.id;",
+                  "  if (value) pm.environment.set('deliveryPartnerId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Example Transport\",\n  \"contact_phone\": \"01700000000\",\n  \"vehicle_type\": \"pickup van\",\n  \"vehicle_reg\": \"DHA-11-0000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-partners",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-partners"
+              ]
+            },
+            "description": "Staff holding `logistics`. `name` and `contact_phone` (Bangladesh mobile) required; vehicle_type, vehicle_reg, notes optional. FR-27b."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery partners - Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-partners/{{deliveryPartnerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-partners",
+                "{{deliveryPartnerId}}"
+              ]
+            },
+            "description": "Staff holding `logistics`. Any of name, contact_phone, vehicle_type, vehicle_reg, notes, is_active. A switched-off partner gets no run. 404 DELIVERY_PARTNER_NOT_FOUND. FR-27b."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logistics - Delivery runs",
+      "item": [
+        {
+          "name": "Delivery runs - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs?status=planned&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "planned"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Staff holding `logistics`. Paged. Filters: status, run_date, district_id, partner_id. FR-27a."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  const value = payload.id;",
+                  "  if (value) pm.environment.set('deliveryRunId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partner_id\": \"{{deliveryPartnerId}}\",\n  \"run_date\": \"2027-02-01\",\n  \"district_id\": 18,\n  \"order_ids\": [\n    \"{{orderId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs"
+              ]
+            },
+            "description": "Staff holding `logistics`. 1 to 50 paid orders; all are assigned or none. Both parties are told. 422 RUN_DATE_PASSED, DELIVERY_PARTNER_NOT_FOUND, ORDER_NOT_FOUND. 409 DELIVERY_PARTNER_INACTIVE, ORDER_ALREADY_ASSIGNED. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-23f, FR-27a, FR-27f, FR-37a."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Get",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  const value = payload.shipments[0] && payload.shipments[0].id;",
+                  "  if (value) pm.environment.set('shipmentId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs/{{deliveryRunId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs",
+                "{{deliveryRunId}}"
+              ]
+            },
+            "description": "Staff holding `logistics`. The run, its partner and its shipments. FR-27a."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Add order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{orderId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs/{{deliveryRunId}}/shipments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs",
+                "{{deliveryRunId}}",
+                "shipments"
+              ]
+            },
+            "description": "Staff holding `logistics`. Planned runs only. 409 DELIVERY_RUN_WRONG_STATUS, ORDER_ALREADY_ASSIGNED. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-27a, FR-27f."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Dispatch",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs/{{deliveryRunId}}/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs",
+                "{{deliveryRunId}}",
+                "dispatch"
+              ]
+            },
+            "description": "Staff holding `logistics`. Cancelled orders are left out and listed in excluded_order_ids: do not load them. An undecided cancellation holds the whole run. 409 DELIVERY_RUN_EMPTY, DELIVERY_RUN_WRONG_STATUS. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-22c, FR-27a."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Complete",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs/{{deliveryRunId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs",
+                "{{deliveryRunId}}",
+                "complete"
+              ]
+            },
+            "description": "Staff holding `logistics`. Dispatched runs whose live shipments are all delivered or in delivery exception. 409 DELIVERY_RUN_HAS_OPEN_SHIPMENTS. FR-27a."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery runs - Cancel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/delivery-runs/{{deliveryRunId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "delivery-runs",
+                "{{deliveryRunId}}",
+                "cancel"
+              ]
+            },
+            "description": "Staff holding `logistics`. Only before pickup. Orders go back to the awaiting_assignment queue; both parties are told. 409 DELIVERY_RUN_PICKED_UP, DELIVERY_RUN_WRONG_STATUS. FR-22f, FR-27a."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shipments and proof of receipt",
+      "item": [
+        {
+          "name": "Shipments - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  const value = payload.items[0] && payload.items[0].id;",
+                  "  if (value) pm.environment.set('shipmentId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments?status=delivery_exception&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "delivery_exception"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Staff holding `logistics`. Paged, latest change first. Filters: status, run_id, order_status. FR-29a, FR-35d."
+          },
+          "response": []
+        },
+        {
+          "name": "Shipments - Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}"
+              ]
+            },
+            "description": "Staff holding `logistics`. Events, failed attempts, pickup record and receipt proofs. Files come as short-lived signed links. FR-29a, FR-40d."
+          },
+          "response": []
+        },
+        {
+          "name": "Shipments - Status update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_transit\",\n  \"notes\": \"Left the collection point\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}/status-updates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}",
+                "status-updates"
+              ]
+            },
+            "description": "Staff holding `logistics`. status: in_transit, delivery_attempted, delivered or delivery_exception, on a dispatched run with the goods collected. reason required for attempted and exception. delivery_attempted counts as a failed attempt (rescheduled_to required below the maximum). delivered needs a receipt proof and starts the inspection period. 409 RECEIPT_PROOF_REQUIRED, INVALID_SHIPMENT_STATUS, DELIVERY_RUN_NOT_DISPATCHED. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-29a, FR-29b, FR-29e, FR-30a."
+          },
+          "response": []
+        },
+        {
+          "name": "Shipments - Failed attempt",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "delivery",
+                  "type": "text"
+                },
+                {
+                  "key": "reason",
+                  "value": "The shop was closed",
+                  "type": "text"
+                },
+                {
+                  "key": "rescheduled_to",
+                  "value": "2027-02-02T04:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}/failed-attempts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}",
+                "failed-attempts"
+              ]
+            },
+            "description": "Staff holding `logistics`. Rate limited. Multipart: kind (pickup or delivery), reason, rescheduled_to, optional image evidence. Failed deliveries count towards the maximum, then the shipment moves to delivery_exception and rescheduled_to is not needed. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-22d, FR-22e, FR-22f."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Receipt code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  const value = payload.code;",
+                  "  if (value) pm.environment.set('receiptCode', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/receipt-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "receipt-code"
+              ]
+            },
+            "description": "The order's buyer. Rate limited. Returns a 6-digit code once; a new call replaces it. 409 NO_SHIPMENT, ALREADY_DELIVERED. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-29d."
+          },
+          "response": []
+        },
+        {
+          "name": "Shipments - Receipt proof",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "method",
+                  "value": "confirmation_code",
+                  "type": "text"
+                },
+                {
+                  "key": "code",
+                  "value": "{{receiptCode}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/shipments/{{shipmentId}}/receipt-proofs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "shipments",
+                "{{shipmentId}}",
+                "receipt-proofs"
+              ]
+            },
+            "description": "Staff holding `logistics`. Rate limited. method: confirmation_code (with code), signature or photo (with the proof file), or recipient_confirmation. 422 INVALID_CONFIRMATION_CODE. 409 ORDER_CANCELLED, ORDER_CANCELLATION_PENDING, ORDER_NOT_PAID or ORDER_NOT_DELIVERABLE. FR-29d, FR-29e."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Shipment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/shipment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "shipment"
+              ]
+            },
+            "description": "The order's buyer or farmer. Timeline and the caller's own side of the schedule; no partner or counterpart contacts. 404 for anyone else. FR-26d, FR-29c."
           },
           "response": []
         }

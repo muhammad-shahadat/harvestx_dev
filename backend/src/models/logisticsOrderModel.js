@@ -1,10 +1,11 @@
 // FR-35d, FR-26c, FR-27a: the orders operations staff act on. No owner filter: the route requires
-// `logistics`. Contact numbers are not here; they have their own audited screen (step 18).
+// `logistics`. Contact numbers are not in the queues; findOrderContacts serves them (FR-1f).
 
 // Each stage is a fixed filter and order, chosen by name from this list, never built from input.
 // awaiting_plan: agreed and unpaid, with no charge or schedule yet (FR-26c). Orders whose payment
 // period is about to end come first; an order already past it is about to expire, so it is left
-// out. awaiting_assignment: paid and not yet on a run (FR-23f, FR-27a), oldest payment first.
+// out. awaiting_assignment: paid and not on a run (FR-23f, FR-27a), oldest payment first. A
+// shipment released by a cancelled run waits here again.
 const STAGES = {
   awaiting_plan: {
     filter: `o.order_status IN ('awaiting_aggregation', 'awaiting_payment')
@@ -14,7 +15,9 @@ const STAGES = {
   },
   awaiting_assignment: {
     filter: `o.order_status = 'confirmed' AND o.payment_status = 'paid'
-        AND NOT EXISTS (SELECT 1 FROM shipments sh WHERE sh.order_id = o.id)`,
+        AND NOT EXISTS (SELECT 1 FROM shipments sh
+                         WHERE sh.order_id = o.id
+                           AND (sh.run_id IS NOT NULL OR sh.status <> 'scheduled'))`,
     orderBy: 'o.paid_at, o.id',
   },
 };
@@ -93,5 +96,30 @@ export const findLogisticsOrders = async (client, stage, { limit, offset }) => {
 
 export const findLogisticsOrderById = async (client, orderId) => {
   const { rows } = await client.query(`${SELECT} ${FROM} WHERE o.id = $1`, [orderId]);
+  return rows[0] ?? null;
+};
+
+// FR-1f, FR-27a, FR-29c: the numbers operations may pass to the assigned delivery partner. Staff
+// only (the route requires `logistics`); no party query selects another user's number.
+export const findOrderContacts = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT o.id AS order_id, o.order_number, o.order_status, o.delivery_status,
+            json_build_object('id', b.id, 'full_name', b.full_name,
+                              'mobile_number', b.mobile_number,
+                              'business_name', bp.business_name,
+                              'contact_person', bp.contact_person,
+                              'business_mobile', bp.business_mobile) AS buyer,
+            json_build_object('id', f.id, 'full_name', f.full_name,
+                              'mobile_number', f.mobile_number) AS farmer,
+            s.delivery_address, pp.pickup_location, pp.pickup_window_start, pp.pickup_window_end
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+       JOIN users b           ON b.id = o.buyer_id
+       JOIN buyer_profiles bp ON bp.user_id = o.buyer_id
+       JOIN users f           ON f.id = o.farmer_id
+       LEFT JOIN pickup_preparations pp ON pp.order_id = o.id
+      WHERE o.id = $1`,
+    [orderId],
+  );
   return rows[0] ?? null;
 };

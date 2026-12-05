@@ -1,7 +1,12 @@
 import { matchedData } from 'express-validator';
 import { withTx } from '../config/db.js';
-import { countLogisticsOrders, findLogisticsOrders } from '../models/logisticsOrderModel.js';
+import {
+  countLogisticsOrders,
+  findLogisticsOrders,
+  findOrderContacts,
+} from '../models/logisticsOrderModel.js';
 import { presentLogisticsOrder, setDeliveryPlan } from '../services/deliveryPlanService.js';
+import { orderNotFound } from '../services/deliveryRules.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
 
@@ -17,6 +22,16 @@ export const handleListLogisticsOrders = async (req, res) => {
     const rows = await findLogisticsOrders(client, stage, page);
     return pagedPayload(rows.map(presentLogisticsOrder), total, page);
   });
+  successResponse(res, { payload });
+};
+
+// FR-1f, FR-27a, FR-29c.
+export const handleGetOrderContacts = async (req, res) => {
+  const { id } = matchedData(req);
+  const payload = await withTx((client) => findOrderContacts(client, id));
+  if (!payload) {
+    throw orderNotFound();
+  }
   successResponse(res, { payload });
 };
 

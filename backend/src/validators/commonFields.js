@@ -85,6 +85,30 @@ export const isoInstant = (chain, label) =>
     })
     .withMessage(`${label} must be between the years 2000 and 2099`);
 
+// Date.parse alone would read zoneless text as local time and roll a day that does not exist, such
+// as 30 February, into the next month.
+const isRealDay = (value) => {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
+
+export const timeOf = (value) =>
+  typeof value === 'string' && ZONED_TIME.test(value) && isRealDay(value)
+    ? Date.parse(value)
+    : Number.NaN;
+
+// Compares a body instant with another one. A field that failed its own checks reports itself; the
+// comparison then passes, so one mistake gives one error.
+export const compareInstant = (otherField, test) => (value, { req }) => {
+  const other = timeOf(req.body?.[otherField]);
+  return Number.isNaN(other) || test(timeOf(value), other);
+};
+
+export const laterThan = (otherField) => compareInstant(otherField, (end, start) => end > start);
+
+export const endsInFuture = (value) => timeOf(value) > Date.now();
+
 export const isActive = () =>
   body('is_active')
     .optional()

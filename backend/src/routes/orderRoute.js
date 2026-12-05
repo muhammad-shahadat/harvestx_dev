@@ -28,10 +28,24 @@ import {
   handleListOrderPayments,
   handleListOrderPaymentsForStaff,
 } from '../controllers/paymentController.js';
+import {
+  handleGetPickupPreparation,
+  handleGetPickupPreparationForStaff,
+  handleReadyForPickup,
+  handleSavePickupPreparation,
+} from '../controllers/pickupPreparationController.js';
+import {
+  handleGetOrderShipment,
+  handleIssueReceiptCode,
+} from '../controllers/shipmentController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole, staffRouteFor } from '../middlewares/authorize.js';
 import { noStore } from '../middlewares/noStore.js';
-import { orderCreateLimiter, paymentCreateLimiter } from '../middlewares/rateLimit.js';
+import {
+  orderCreateLimiter,
+  paymentCreateLimiter,
+  receiptCodeLimiter,
+} from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 import {
   acceptOrderValidator,
@@ -46,6 +60,7 @@ import {
   rejectOrderValidator,
 } from '../validators/orderValidator.js';
 import { shortfallChoiceValidator } from '../validators/aggregationValidator.js';
+import { savePickupPreparationValidator } from '../validators/pickupPreparationValidator.js';
 import { createPaymentValidator, orderPaymentsValidator } from '../validators/paymentValidator.js';
 import {
   createCancellationRequestValidator,
@@ -163,5 +178,35 @@ orderRoute.get(
   handleListOrderInvoicesForStaff,
 );
 orderRoute.get('/:id/invoices', orderPaymentsValidator, validate, handleListOrderInvoices);
+
+// FR-27c to FR-27e, decision 19: the order's farmer, whatever their current role or account status;
+// the model matches the farmer. Operations staff read the preparation through their own query.
+orderRoute.put(
+  '/:id/pickup-preparation',
+  savePickupPreparationValidator,
+  validate,
+  handleSavePickupPreparation,
+);
+orderRoute.get(
+  '/:id/pickup-preparation',
+  staffRouteFor('logistics'),
+  orderIdValidator,
+  validate,
+  handleGetPickupPreparationForStaff,
+);
+orderRoute.get('/:id/pickup-preparation', orderIdValidator, validate, handleGetPickupPreparation);
+orderRoute.post('/:id/ready-for-pickup', orderIdValidator, validate, handleReadyForPickup);
+
+// FR-29d: the order's buyer only; the model matches the buyer.
+orderRoute.post(
+  '/:id/receipt-code',
+  receiptCodeLimiter,
+  orderIdValidator,
+  validate,
+  handleIssueReceiptCode,
+);
+
+// FR-26d, FR-29c: either party; neither sees the other's or the partner's contact details.
+orderRoute.get('/:id/shipment', orderIdValidator, validate, handleGetOrderShipment);
 
 export default orderRoute;

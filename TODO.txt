@@ -25,10 +25,7 @@
 
 
 
-**Step 17 – Refunds & Cancellation Requests**
-```bash
-git commit -m "feat(payments): implement cancellation requests, refund management, approval, and processing workflows"
-```
+
 
 **Step 18 – Pickup & Delivery Operations**
 ```bash
@@ -72,7 +69,6 @@ Step	Module / Feature	API count
 
 
 
-17	Refunds	9
 18	Logistics & Delivery	26
 19	Complaints	8
 20	Payouts & Settlements	15

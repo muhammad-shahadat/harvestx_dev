@@ -49,5 +49,11 @@ export const paymentVerifyLimiter = createLimiter({ windowMs: HOUR, limit: 60, b
 // The fake gateway's page can run on a deployed server (ALLOW_FAKE_PAYMENTS).
 export const fakePaymentCompleteLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 
+// Delivery (FR-40c). Operators work through many shipments, so their limits are wide; they still
+// bound uploads and guesses at a confirmation code.
+export const receiptCodeLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
+export const failedAttemptLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+export const receiptProofLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

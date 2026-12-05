@@ -469,6 +469,32 @@ export const markDeliveryScheduled = async (client, orderId) => {
   return rowCount > 0;
 };
 
+// FR-21b, FR-29a: the delivery lifecycle on the order. Conditional on the value the caller saw.
+export const setOrderDeliveryStatus = async (client, scope, orderId, { from, to }) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o SET delivery_status = $4
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.delivery_status = $3`,
+    [orderId, scopeValue(scope), from, to],
+  );
+  return rowCount > 0;
+};
+
+// FR-30a, FR-30g: delivery is recorded apart from acceptance, and the inspection period (the
+// snapshot's copy of the setting, FR-38b) starts now. Staff only; call with the order locked.
+export const markOrderDelivered = async (client, orderId) => {
+  const { rows } = await client.query(
+    `UPDATE orders o
+        SET delivery_status = 'delivered', delivered_at = now(), acceptance_status = 'pending',
+            inspection_ends_at = now() + make_interval(
+              hours => (s.settings_used #>> '{inspection_period_hours,value}')::int)
+       FROM order_snapshots s
+      WHERE o.id = $1 AND s.id = o.current_snapshot_id AND o.order_status = 'confirmed'
+     RETURNING o.inspection_ends_at`,
+    [orderId],
+  );
+  return rows[0]?.inspection_ends_at ?? null;
+};
+
 // FR-23a, FR-23b, FR-26d: what the order's buyer needs to decide whether, and how much, to pay.
 // The buyer only: a farmer or anyone else gets nothing.
 export const findBuyerCheckout = async (client, buyerId, orderId) => {
@@ -554,6 +580,15 @@ export const findBuyerOrderRef = async (client, buyerId, orderId) => {
   const { rows } = await client.query(
     'SELECT id, order_number FROM orders WHERE id = $2 AND buyer_id = $1',
     [buyerId, orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-27c, decision 19: the order's farmer, whatever their current role.
+export const findFarmerOrderRef = async (client, farmerId, orderId) => {
+  const { rows } = await client.query(
+    'SELECT id, order_number FROM orders WHERE id = $2 AND farmer_id = $1',
+    [farmerId, orderId],
   );
   return rows[0] ?? null;
 };
