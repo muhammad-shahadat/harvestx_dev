@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 11. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 12. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -3623,6 +3623,559 @@
               ]
             },
             "description": "200 with messages oldest first and next_cursor (send back as cursor). Needs exactly one open case about this chat: report_id (a reported message in it), complaint_id or support_request_id; otherwise 422. Every call writes a chat.read audit entry."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Orders - Delivery check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/delivery-check?address_id={{addressId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "delivery-check"
+              ],
+              "query": [
+                {
+                  "key": "address_id",
+                  "value": "{{addressId}}"
+                }
+              ]
+            },
+            "description": "200 for a buyer. { supported, reasons, delivery_fee_guide, origin, destination }. Reasons: PICKUP_AREA_NOT_COVERED, DELIVERY_AREA_NOT_COVERED, ROUTE_NOT_SUPPORTED. 404 for a listing that is not live or an address that is not yours. FR-26a, FR-26b."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('orderId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"{{listingId}}\",\n  \"quantity\": \"20\",\n  \"proposed_price\": \"50.00\",\n  \"address_id\": \"{{addressId}}\",\n  \"requested_delivery_date\": \"2027-02-01\",\n  \"note\": \"Please pack in jute sacks\",\n  \"conversation_id\": \"{{conversationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "201 for an active, approved buyer (rate limited). proposed_price defaults to the asking price; note and conversation_id are optional. The server computes every amount; totals sent by the client are ignored. 422 ROUTE_NOT_SUPPORTED, QUANTITY_BELOW_MINIMUM, QUANTITY_ABOVE_STOCK, PROPOSED_PRICE_REQUIRED, DELIVERY_DATE_TOO_EARLY; 409 POLICIES_NOT_PUBLISHED. Sets orderId. FR-19, FR-20a, FR-21a."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - List own",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('orderId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders?status=requested&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "requested"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200, paginated, newest first. Orders where you are the buyer or the farmer; my_role says which. status is optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "200 for the buyer or the farmer, 404 for anyone else. The buyer sees the address and charges; the farmer sees the delivery area, subtotal and commission. No contact details."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/history?limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "200, oldest first. Pass next_cursor as cursor for more. actor_role is buyer, farmer or staff. FR-21c."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Policies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/policies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "policies"
+              ]
+            },
+            "description": "200. The cancellation, adjustment and settlement texts this order was placed under, in bn and en. FR-22a."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Orders",
+      "item": [
+        {
+          "name": "Admin orders - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('orderId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders?order_status=requested&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "order_status",
+                  "value": "requested"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200 for an admin with user_management, refunds, payouts, reconciliation or reports. Filters: order_status, payment_status, user_id (buyer or farmer), order_number."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin orders - Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "200. The whole order with buyer and farmer contacts, every snapshot and the full history. FR-2f, FR-1f."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin - Delivery coverage",
+      "item": [
+        {
+          "name": "Service areas - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('serviceAreaId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/service-areas?district_id={{districtId}}&is_active=true&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "service-areas"
+              ],
+              "query": [
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}"
+                },
+                {
+                  "key": "is_active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200 for logistics staff with logistics or settings, and admins with either. Filters district_id and is_active."
+          },
+          "response": []
+        },
+        {
+          "name": "Service areas - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('serviceAreaId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"district_id\": {{districtId}},\n  \"upazila_id\": {{upazilaId}},\n  \"supports_pickup\": true,\n  \"supports_delivery\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/service-areas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "service-areas"
+              ]
+            },
+            "description": "201 for an admin with settings. Leave out upazila_id for the whole district; an upazila row overrides its district row. 409 SERVICE_AREA_EXISTS. Sets serviceAreaId. FR-26a."
+          },
+          "response": []
+        },
+        {
+          "name": "Service areas - Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/service-areas/{{serviceAreaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "service-areas",
+                "{{serviceAreaId}}"
+              ]
+            },
+            "description": "200. supports_pickup, supports_delivery and is_active only. Audited."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery routes - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('deliveryRouteId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/delivery-routes?origin_district_id={{districtId}}&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "delivery-routes"
+              ],
+              "query": [
+                {
+                  "key": "origin_district_id",
+                  "value": "{{districtId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200. Filters origin_district_id, destination_district_id and is_active. Same access as service areas."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery routes - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('deliveryRouteId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin_district_id\": {{districtId}},\n  \"destination_district_id\": 18,\n  \"base_fee\": \"150.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/delivery-routes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "delivery-routes"
+              ]
+            },
+            "description": "201 for an admin with settings. base_fee is the fee guide shown in the delivery check (optional). 409 DELIVERY_ROUTE_EXISTS. Sets deliveryRouteId. FR-26b."
+          },
+          "response": []
+        },
+        {
+          "name": "Delivery routes - Update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"base_fee\": null,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/delivery-routes/{{deliveryRouteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "delivery-routes",
+                "{{deliveryRouteId}}"
+              ]
+            },
+            "description": "200. is_active and base_fee (null clears it). Audited."
           },
           "response": []
         }

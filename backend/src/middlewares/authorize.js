@@ -17,6 +17,16 @@ export const requirePermission = (permission) => (req, res, next) => {
   next(allowed ? undefined : forbidden());
 };
 
+// For staff screens that several duties need, such as order oversight (API_PLAN Module 6).
+export const requireAnyPermission =
+  (...permissions) =>
+  (req, res, next) => {
+    const allowed =
+      STAFF_ROLES.includes(req.user.role) &&
+      permissions.some((permission) => req.user.permissions.includes(permission));
+    next(allowed ? undefined : forbidden());
+  };
+
 // FR-2e: a suspended account may log in and read, but not start new commercial activity.
 export const requireActiveAccount = (req, res, next) => {
   next(

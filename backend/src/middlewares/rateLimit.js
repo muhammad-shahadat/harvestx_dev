@@ -42,6 +42,7 @@ export const photoRecheckLimiter = createLimiter({ windowMs: HOUR, limit: 30 });
 export const conversationStartLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
 export const chatMessageLimiter = createLimiter({ windowMs: MINUTE, limit: 30, byUser: true });
 export const reportLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
+export const orderCreateLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
 
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

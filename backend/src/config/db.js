@@ -4,7 +4,8 @@ import { env } from './env.js';
 // `date` columns stay YYYY-MM-DD strings; a JS Date would shift the day across time zones.
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
-const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+// '[::1]' is how a URL's hostname spells it; '::1' is how a `host` parameter does.
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]'];
 
 const buildConnectionConfig = (databaseUrl) => {
   const url = new URL(databaseUrl);
@@ -15,9 +16,12 @@ const buildConnectionConfig = (databaseUrl) => {
   url.searchParams.delete('sslmode');
   url.searchParams.delete('channel_binding');
 
+  // pg connects to a `host` query parameter instead of the URL's host when there is one.
+  const host = url.searchParams.get('host') || url.hostname;
+
   return {
     connectionString: url.toString(),
-    ssl: LOCAL_HOSTS.includes(url.hostname) ? false : { rejectUnauthorized: true },
+    ssl: LOCAL_HOSTS.includes(host) ? false : { rejectUnauthorized: true },
     enableChannelBinding: wantsChannelBinding,
   };
 };

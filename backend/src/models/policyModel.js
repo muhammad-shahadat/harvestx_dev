@@ -19,6 +19,18 @@ export const findPolicy = async (client, kind, version) => {
   return rows[0] ?? null;
 };
 
+// The texts an order was placed under (FR-22a). `versions` is [{ kind, version }].
+export const findPoliciesByVersions = async (client, versions) => {
+  const { rows } = await client.query(
+    `SELECT p.kind, p.version, p.body_bn, p.body_en, p.effective_from
+       FROM policy_documents p
+       JOIN unnest($1::text[], $2::int[]) AS v(kind, version)
+         ON v.kind = p.kind AND v.version = p.version`,
+    [versions.map((item) => item.kind), versions.map((item) => item.version)],
+  );
+  return rows;
+};
+
 // One lock per kind makes "highest version + 1" safe; UNIQUE (kind, version) is the backstop.
 export const lockPolicyKind = async (client, kind) => {
   await client.query("SELECT pg_advisory_xact_lock(hashtext('policy_document:' || $1))", [kind]);

@@ -86,6 +86,28 @@ describe('parseEnv', () => {
     assert.throws(() => parseEnv({}), /DATABASE_URL is required/);
   });
 
+  it('uses only TEST_DATABASE_URL under test', () => {
+    const testUrl = 'postgresql://user:pass@localhost:5432/harvestx_test';
+    const source = { ...valid, NODE_ENV: 'test', TEST_DATABASE_URL: testUrl };
+
+    assert.equal(parseEnv(source).databaseUrl, testUrl);
+    assert.equal(parseEnv({ ...source, DATABASE_URL: '' }).databaseUrl, testUrl);
+    assert.equal(parseEnv({ ...valid, TEST_DATABASE_URL: testUrl }).databaseUrl, valid.DATABASE_URL);
+  });
+
+  it('refuses a missing TEST_DATABASE_URL, or one naming the DATABASE_URL database', () => {
+    const source = { ...valid, NODE_ENV: 'test' };
+
+    assert.throws(() => parseEnv(source), /TEST_DATABASE_URL is required/);
+    for (const url of [valid.DATABASE_URL, 'postgres://other:topsecret@DB.invalid:5432/name?a=b']) {
+      assert.throws(
+        () => parseEnv({ ...source, TEST_DATABASE_URL: url }),
+        (error) =>
+          error.message.includes('TEST_DATABASE_URL must not') && !error.message.includes(url),
+      );
+    }
+  });
+
   it('does not echo a bad value', () => {
     assert.throws(
       () => parseEnv({ DATABASE_URL: 'mysql://user:topsecret@host/db' }),

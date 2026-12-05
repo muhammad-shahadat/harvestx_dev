@@ -1,6 +1,6 @@
 // Import before anything that loads src/config/env.js. dotenv does not override variables that
 // are already set, so tests never see the real mail or token settings in .env.
-// DATABASE_URL is the one value still taken from .env.
+// NODE_ENV=test makes env.js use TEST_DATABASE_URL, the one value still taken from .env.
 import { randomBytes } from 'node:crypto';
 
 Object.assign(process.env, {

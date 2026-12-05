@@ -21,6 +21,7 @@ import {
   handleSendPhotoToReview,
   handleUploadPhoto,
 } from '../controllers/listingPhotoController.js';
+import { handleCheckDelivery } from '../controllers/orderController.js';
 import { LISTING_PHOTO_FIELDS } from '../config/listings.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole } from '../middlewares/authorize.js';
@@ -29,6 +30,7 @@ import { photoRecheckLimiter, photoUploadLimiter } from '../middlewares/rateLimi
 import { uploadImages } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
 import { searchListingsValidator } from '../validators/listingBrowseValidator.js';
+import { deliveryCheckValidator } from '../validators/orderValidator.js';
 import {
   listingPhotoIdValidator,
   photoOrderValidator,
@@ -54,6 +56,16 @@ const asOwner = [noStore, authenticate];
 // FR-5e, FR-6, FR-7: any logged-in role.
 listingRoute.get('/', authenticate, searchListingsValidator, validate, handleSearchListings);
 listingRoute.get('/:id', authenticate, listingIdValidator, validate, handleGetLiveListing);
+// FR-26b: a buyer learns before ordering whether this listing reaches one of their addresses.
+listingRoute.get(
+  '/:id/delivery-check',
+  noStore,
+  authenticate,
+  requireRole('buyer'),
+  deliveryCheckValidator,
+  validate,
+  handleCheckDelivery,
+);
 
 listingRoute.post('/', asActiveFarmer, createListingValidator, validate, handleCreateListing);
 listingRoute.patch('/:id', asActiveFarmer, updateListingValidator, validate, handleUpdateListing);

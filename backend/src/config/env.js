@@ -16,6 +16,17 @@ const parseUrl = (value) => {
   }
 };
 
+const isPostgresUrl = (value) => ['postgres:', 'postgresql:'].includes(parseUrl(value)?.protocol);
+
+// Different user names or query strings can still reach the same database.
+const isSameDatabase = (first, second) => {
+  const target = (value) => {
+    const url = parseUrl(value);
+    return url ? `${url.hostname.toLowerCase()}:${url.port || '5432'}${url.pathname}` : value;
+  };
+  return target(first) === target(second);
+};
+
 // cloudinary://<api_key>:<api_secret>@<cloud_name>
 const parseCloudinaryUrl = (value) => {
   const url = parseUrl(value);
@@ -45,11 +56,19 @@ export const parseEnv = (source) => {
     errors.push('PORT must be a whole number from 1 to 65535');
   }
 
-  const databaseUrl = source.DATABASE_URL;
+  // Tests write rows that can never be deleted, so under test DATABASE_URL is never connected to.
+  const databaseName = nodeEnv === 'test' ? 'TEST_DATABASE_URL' : 'DATABASE_URL';
+  const databaseUrl = source[databaseName];
   if (!databaseUrl) {
-    errors.push('DATABASE_URL is required');
-  } else if (!['postgres:', 'postgresql:'].includes(parseUrl(databaseUrl)?.protocol)) {
-    errors.push('DATABASE_URL must be a postgresql:// connection string');
+    errors.push(`${databaseName} is required`);
+  } else if (!isPostgresUrl(databaseUrl)) {
+    errors.push(`${databaseName} must be a postgresql:// connection string`);
+  } else if (
+    nodeEnv === 'test' &&
+    source.DATABASE_URL &&
+    isSameDatabase(databaseUrl, source.DATABASE_URL)
+  ) {
+    errors.push('TEST_DATABASE_URL must not point to the same database as DATABASE_URL');
   }
 
   const corsOrigins = (source.CORS_ORIGINS || '')

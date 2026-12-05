@@ -74,6 +74,33 @@ export const findLiveListingTerms = async (client, listingId) => {
   return rows[0] ?? null;
 };
 
+// Everything an order copies from a live listing (FR-21a), in one statement so the copy is
+// consistent: terms, live revision content, packaging, cover photo and the unit's kg factor.
+export const findLiveListingForOrder = async (client, listingId) => {
+  const { rows } = await client.query(
+    `SELECT l.id, l.farmer_id, l.crop_id, c.name_bn AS crop_name_bn, c.name_en AS crop_name_en,
+            l.variety, l.description, l.farmer_grade, l.district_id, l.upazila_id,
+            d.name_bn AS district_name_bn, d.name_en AS district_name_en,
+            u.name_bn AS upazila_name_bn, u.name_en AS upazila_name_en,
+            l.unit_id, un.code AS unit_code, un.kg_equivalent AS unit_kg_equivalent,
+            l.available_quantity, l.min_purchase_quantity, l.availability_date, l.asking_price,
+            (SELECT jsonb_agg(jsonb_build_object('packaging_type', k.packaging_type,
+                                                 'weight_kg', k.weight_kg::text) ORDER BY k.id)
+               FROM revision_packaging k
+              WHERE k.revision_id = l.live_revision_id) AS packaging,
+            (SELECT ph.storage_key
+               FROM revision_photos rp
+               JOIN listing_photos ph ON ph.id = rp.photo_id
+              WHERE rp.revision_id = l.live_revision_id
+              ORDER BY rp.position
+              LIMIT 1) AS cover_storage_key
+       ${JOINS}
+      WHERE l.id = $1`,
+    [listingId],
+  );
+  return rows[0] ?? null;
+};
+
 // Only public columns of the farmer: no email or mobile number (FR-1f, FR-7d). Photo capture data,
 // GPS included, stays with the farmer and staff.
 export const findLiveListingById = async (client, listingId) => {

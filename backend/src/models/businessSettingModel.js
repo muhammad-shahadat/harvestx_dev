@@ -16,7 +16,7 @@ export const findUploadLimits = async (client) => {
 
 // Numbers are stored as jsonb numbers. For staff screens they are read back as text, converted
 // here in SQL, so money and rates never become JS floats. Settings nest at most one level.
-const valueAsText = (column) => `CASE jsonb_typeof(${column})
+export const valueAsText = (column) => `CASE jsonb_typeof(${column})
            WHEN 'number' THEN to_jsonb(${column} #>> '{}')
            WHEN 'object' THEN (
              SELECT jsonb_object_agg(
