@@ -110,10 +110,22 @@ export const declineChangesValidator = [
 // FR-22b.
 export const cancelOrderValidator = [paramUuid(), reason()];
 
-// FR-36e: staff always say why.
+// FR-36e: staff always say why. A paid order also needs the refund amount the administrator
+// decided, "0" for none (decision 14); the server checks it against what was paid (FR-25c).
 export const adminCancelOrderValidator = [
   paramUuid(),
   requiredText(body('reason'), 'Reason', REASON_MAX),
+  decimalText(body('refund_amount').optional(), 'Refund amount', {
+    scale: 2,
+    min: '0',
+    max: MONEY_MAX,
+  }),
+  body('affects_product_value')
+    .optional()
+    .isBoolean({ strict: true })
+    .withMessage('affects_product_value must be true or false')
+    .bail()
+    .toBoolean(true),
 ];
 
 export const listAdminOrdersValidator = [

@@ -161,6 +161,28 @@ export const setLateResolution = async (client, orderId, paymentId, { from, to }
   return rowCount > 0;
 };
 
+// FR-25c: what can still be refunded on each successful payment of the order, largest first.
+// Every refund is written under the order lock, so call with the order locked: the sums then
+// cannot change before the refund row is written. A late payment waiting for its refund counts
+// too; only `keptOnly` leaves out the ones that never stayed with the order.
+export const findRefundablePayments = async (client, orderId, { paymentId = null, keptOnly }) => {
+  const { rows } = await client.query(
+    `SELECT p.id, p.attempt_no, p.amount::text AS amount, p.is_late, p.late_resolution,
+            (p.amount - coalesce(sum(r.amount) FILTER (WHERE r.status <> 'failed'), 0))
+              ::numeric(14,2)::text AS refundable
+       FROM payments p
+       LEFT JOIN refunds r ON r.payment_id = p.id
+      WHERE p.order_id = $1 AND p.status = 'succeeded'
+        AND ($2::uuid IS NULL OR p.id = $2)
+        AND (NOT $3::boolean OR p.late_resolution IS NULL OR p.late_resolution = 'reinstated')
+      GROUP BY p.id
+      ORDER BY p.amount - coalesce(sum(r.amount) FILTER (WHERE r.status <> 'failed'), 0) DESC,
+               p.attempt_no`,
+    [orderId, paymentId, keptOnly],
+  );
+  return rows;
+};
+
 // FR-25c: a refund against this payment that is not failed (step 17).
 export const hasLiveRefund = async (client, paymentId) => {
   const { rows } = await client.query(

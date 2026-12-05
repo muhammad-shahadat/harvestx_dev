@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 16. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 17. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4458,7 +4458,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reason\": \"Farmer suspended for repeated no-shows\"\n}",
+              "raw": "{\n  \"reason\": \"Farmer suspended for repeated no-shows\",\n  \"refund_amount\": \"0\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4479,7 +4479,7 @@
                 "cancel"
               ]
             },
-            "description": "200 for an admin with user_management. Only for an order whose buyer or farmer is suspended or banned (409 PARTY_NOT_RESTRICTED), and only before payment. Releases stock, writes an audit entry, notifies both parties. FR-2f, FR-36e, FR-22f."
+            "description": "200 for an admin with user_management. Only for an order whose buyer or farmer is suspended or banned (409 PARTY_NOT_RESTRICTED). Before payment it releases stock. A paid, confirmed order also needs `refund_amount` (money text, \"0\" for none; 422 REFUND_AMOUNT_REQUIRED, REFUND_ABOVE_PAID) and optional `affects_product_value` (default true): it is cancelled with an approved cancellation request and a `requested` refund, and its stock returns if not yet picked up. Writes an audit entry, notifies both parties. FR-2f, FR-36e, FR-22c, FR-22f, FR-25a."
           },
           "response": []
         }
@@ -5197,6 +5197,388 @@
               ]
             },
             "description": "Administrators with `refunds`. Brings an expired order back for a late payment waiting for a decision: takes the stock again (409 STOCK_UNAVAILABLE when short), confirms the order, issues the invoice and receipt, and writes an audit entry. `reason` required. 409 PAYMENT_NOT_REINSTATABLE, ORDER_NOT_REINSTATABLE, REFUND_IN_PROGRESS; 404 PAYMENT_NOT_FOUND. FR-24d, FR-36h."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Refunds and cancellation requests",
+      "item": [
+        {
+          "name": "Orders - Request cancellation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.cancellation_request && payload.cancellation_request.id) pm.environment.set('cancellationRequestId', payload.cancellation_request && payload.cancellation_request.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The buyer’s shop is closed that week\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancellation-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "cancellation-requests"
+              ]
+            },
+            "description": "Either party of a paid, confirmed order that is not delivered yet, whatever their current role or account status (decision 19, FR-2f). `reason` required; phone numbers, links and emails in it are hidden (FR-14). The order goes to `cancellation_requested`; the other party and administrators holding `refunds` are told. 201. 409 USE_CANCEL (unpaid: use POST /orders/:id/cancel), CANCELLATION_ALREADY_REQUESTED, ORDER_DELIVERED (raise a complaint), ORDER_NOT_CANCELLABLE, PAYMENT_IN_PROGRESS. 404 for anyone else's order. FR-22b."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Cancellation requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.items[0] && payload.items[0].id) pm.environment.set('cancellationRequestId', payload.items[0] && payload.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cancellation-requests?status=pending&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cancellation-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Administrators with `refunds`. Paged, oldest first. `status` pending (default), approved or rejected. Each row has who asked (`requested_by_role`), the order and its delivery status, `paid_total` and `refund_total`. 403 for anyone else. FR-22c."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Approve cancellation request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.cancellation_request && payload.cancellation_request.refund_id) pm.environment.set('refundId', payload.cancellation_request && payload.cancellation_request.refund_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refund_amount\": \"1500.00\",\n  \"affects_product_value\": true,\n  \"note\": \"Within the free cancellation period\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cancellation-requests/{{cancellationRequestId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cancellation-requests",
+                "{{cancellationRequestId}}",
+                "approve"
+              ]
+            },
+            "description": "Administrators with `refunds`. Cancels the order. `refund_amount` is money text the administrator decides (decision 14); \"0\" cancels without a refund. Otherwise a `requested` refund of category `cancellation` is created against the payment that holds the most (422 REFUND_ABOVE_PAID if it does not fit, FR-25c). `affects_product_value` defaults to true. `note` required, kept in the audit entry. Before pickup the stock goes back to the listing; operations are told to stop a planned delivery. 409 CANCELLATION_REQUEST_DECIDED. FR-22c, FR-22f, FR-25a, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Reject cancellation request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"The goods are already packed for pickup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cancellation-requests/{{cancellationRequestId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cancellation-requests",
+                "{{cancellationRequestId}}",
+                "reject"
+              ]
+            },
+            "description": "Administrators with `refunds`. The order returns to the status it had (`order_stage`); both parties are told. `note` required. 409 CANCELLATION_REQUEST_DECIDED. FR-22c, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Refunds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.items[0] && payload.items[0].id) pm.environment.set('refundId', payload.items[0] && payload.items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/refunds?status=approved&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "refunds"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "approved"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Administrators with `refunds`. Paged, newest first. Filters: `status` (requested, approved, processed, failed), `category` (cancellation, shortage, complaint, late_payment, other), `order_id`. FR-25d, FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Create refund",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const payload = pm.response.json().payload;",
+                  "  if (payload.id) pm.environment.set('refundId', payload.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_id\": \"{{paymentId}}\",\n  \"amount\": \"200.00\",\n  \"reason\": \"Late delivery goodwill refund\",\n  \"category\": \"other\",\n  \"affects_product_value\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/refunds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "refunds"
+              ]
+            },
+            "description": "Administrators with `refunds`. A `requested` refund against one successful payment. `amount` is money text; the server checks it against what is left on the payment, requested and approved refunds included (422 REFUND_ABOVE_PAID, FR-25c). `category`: shortage, late_payment (only for a late payment waiting for its refund, else 422 NOT_A_LATE_PAYMENT) or other. `affects_product_value` true lowers the farmer's net payable when processed (FR-25e). 201. 409 PAYMENT_NOT_REFUNDABLE; 404 PAYMENT_NOT_FOUND. FR-25a, FR-25b, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Approve refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Checked against the delivery record\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/refunds/{{refundId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "refunds",
+                "{{refundId}}",
+                "approve"
+              ]
+            },
+            "description": "Administrators with `refunds`. `requested` to `approved`. `reason` optional, kept in the audit entry. The buyer is told. 409 REFUND_NOT_REQUESTED. FR-25a, FR-25d."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin - Process refund",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/refunds/{{refundId}}/process",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "refunds",
+                "{{refundId}}",
+                "process"
+              ]
+            },
+            "description": "Administrators with `refunds`. Asks the payment gateway (the fake one until a provider is chosen, decision 3) to pay the refund back, with the refund id as its reference, so asking again never refunds twice. `outcome`: processed (order `partially_refunded` or `refunded`, `refund_total` raised, a late payment settled, a new settlement version for a product-value refund, payout staff told if the farmer was paid more than the new net), failed (with `failure_reason`; the amount is free again) or pending (nothing changes; process again later). 503 PAYMENT_GATEWAY_UNAVAILABLE leaves the refund approved. 409 REFUND_NOT_APPROVED, PAYMENT_GATEWAY_CHANGED. FR-25b, FR-25d, FR-25e, FR-31d, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - List refunds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/refunds?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "refunds"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "The order's buyer only. Paged, newest first: amount, reason, category, status, the provider's reference and when it was processed. 404 for anyone else, the farmer included. FR-25d, FR-40g."
           },
           "response": []
         }

@@ -11,6 +11,8 @@
 //   startPayment({ merchantRef, amount, currency, customerRef }) -> { redirectUrl }
 //   lookupPayment(merchantRef) -> { status, merchantRef, providerTxnId, amount, currency, raw }
 //   parseWebhook({ body }) -> { eventId, merchantRef, payload }
+//   refundPayment({ refundRef, merchantRef, providerTxnId, amount, currency })
+//     -> { status: 'processed' | 'failed' | 'pending', providerRefundRef, failureReason }
 // The webhook only says which payment changed. What happened is always read back with
 // lookupPayment, so a forged callback can make the server ask, but never decide (FR-24a).
 //
@@ -21,8 +23,12 @@ import { withTx } from '../config/db.js';
 import {
   FAKE_OUTCOME_ACTION,
   findFakeOutcome,
+  findFakeRefund,
   findFakeSession,
+  fitsFakeCapture,
+  insertFakeRefund,
   lockBuyerFakeSession,
+  lockFakeSession,
 } from '../models/fakeGatewayModel.js';
 import { compareDecimal } from '../utils/decimalText.js';
 import { auditChange } from './auditService.js';
@@ -38,8 +44,9 @@ export const FAKE_OUTCOMES = Object.freeze({
 
 const TEXT_ID = /^[A-Za-z0-9_-]{1,100}$/;
 
-// Only a test switch; it is not state a restart has to keep.
+// Only test switches; they are not state a restart has to keep.
 let unavailable = false;
+let refundsDeclined = false;
 
 const assertAvailable = () => {
   if (unavailable) {
@@ -61,6 +68,44 @@ const providerStatus = (session, outcome) => {
     return outcome.status;
   }
   return session.status === 'pending' ? 'pending' : 'not_found';
+};
+
+const newProviderRefundRef = () => `RF${randomBytes(8).toString('hex').toUpperCase()}`;
+
+const refundAnswer = (outcome) => ({
+  status: outcome.status,
+  providerRefundRef: outcome.provider_refund_ref,
+  failureReason: outcome.failure_reason,
+});
+
+// A refund goes back on the money the provider took for this payment, and never beyond it.
+const decideFakeRefund = async (client, session, { merchantRef, amount, currency }) => {
+  const captured = await findFakeOutcome(client, session.id);
+  const refuse = (reason) => ({
+    status: 'failed',
+    provider_refund_ref: null,
+    failure_reason: reason,
+    merchant_ref: merchantRef,
+    amount,
+    currency,
+  });
+  if (refundsDeclined) {
+    return refuse('declined_by_provider');
+  }
+  if (captured?.status !== 'succeeded' || captured.currency !== currency) {
+    return refuse('payment_not_captured');
+  }
+  if (!(await fitsFakeCapture(client, merchantRef, captured.amount, amount))) {
+    return refuse('amount_above_captured');
+  }
+  return {
+    status: 'processed',
+    provider_refund_ref: newProviderRefundRef(),
+    failure_reason: null,
+    merchant_ref: merchantRef,
+    amount,
+    currency,
+  };
 };
 
 export const createFakeGateway = ({ appUrl }) => ({
@@ -116,6 +161,25 @@ export const createFakeGateway = ({ appUrl }) => ({
         currency: charged.currency,
       },
     };
+  },
+
+  // FR-25a. Idempotent on `refundRef`, as providers are: the first answer for a reference is
+  // kept and repeated, so a retry or a parallel request never refunds twice.
+  async refundPayment({ refundRef, merchantRef, amount, currency }) {
+    assertAvailable();
+    return withTx(async (client) => {
+      const session = await lockFakeSession(client, FAKE_GATEWAY_NAME, merchantRef);
+      if (!session) {
+        throw new Error('The fake gateway was asked to refund a payment it never took');
+      }
+      const earlier = await findFakeRefund(client, refundRef);
+      if (earlier) {
+        return refundAnswer(earlier);
+      }
+      const outcome = await decideFakeRefund(client, session, { merchantRef, amount, currency });
+      await insertFakeRefund(client, refundRef, outcome);
+      return refundAnswer(outcome);
+    });
   },
 
   // Returns null when the body is not one of this gateway's callbacks.
@@ -189,6 +253,12 @@ export const setFakeGatewayUnavailable = (value) => {
   unavailable = value;
 };
 
+// Every new refund is turned down by the provider.
+export const setFakeRefundsDeclined = (value) => {
+  refundsDeclined = value;
+};
+
 export const resetFakeGateway = () => {
   unavailable = false;
+  refundsDeclined = false;
 };

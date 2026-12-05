@@ -588,6 +588,25 @@ export const markOrderPaid = async (client, scope, orderId, { from, to }) => {
   return rowCount > 0;
 };
 
+// FR-25d, FR-21b: money went back to the buyer. The order is refunded once its processed refunds
+// cover everything it was paid, partially refunded before that. Staff only (the routes require
+// `refunds`); call with the order locked.
+export const addOrderRefund = async (client, orderId, amount) => {
+  const { rows } = await client.query(
+    `UPDATE orders o
+        SET refund_total = o.refund_total + $2::numeric,
+            payment_status = CASE WHEN o.refund_total + $2::numeric >= paid.total
+                                  THEN 'refunded' ELSE 'partially_refunded' END::payment_status
+       FROM (SELECT coalesce(sum(p.amount), 0) AS total
+               FROM payments p
+              WHERE p.order_id = $1 AND p.status = 'succeeded') paid
+      WHERE o.id = $1
+     RETURNING o.payment_status, o.refund_total`,
+    [orderId, amount],
+  );
+  return rows[0] ?? null;
+};
+
 // FR-23g job. Ids only, without a lock: each order is then locked after its pool, one transaction
 // each (lockDueUnpaidOrder). Keyset paging on id, so a run always ends.
 export const findDueUnpaidOrderIds = async (client, { afterId, limit }) => {

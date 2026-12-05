@@ -5,6 +5,7 @@
 import createHttpError from 'http-errors';
 import { env } from '../config/env.js';
 import { GATEWAY_TIMEOUT_MS, PROVIDER_STATUSES } from '../config/payments.js';
+import { FAILURE_REASON_MAX, REFUND_PROVIDER_STATUSES } from '../config/refunds.js';
 import { isDecimalText } from '../utils/decimalText.js';
 import { FAKE_GATEWAY_NAME, createFakeGateway } from './fakePaymentGateway.js';
 
@@ -104,6 +105,31 @@ export const lookupGatewayPayment = async (gateway, merchantRef) => {
     currency: textOrNull(answer.currency),
     redirectUrl: textOrNull(answer.redirectUrl),
     raw: answer.raw && typeof answer.raw === 'object' ? answer.raw : null,
+  };
+};
+
+// FR-25a, FR-25b. `refundRef` is the refund's own id: a provider refunds once per reference, so
+// asking again after a timeout, or from two requests at once, never pays the buyer twice. The
+// answer in one shape; a processed refund without the provider's reference cannot be recorded
+// (FR-25b), so it counts as no answer.
+export const refundGatewayPayment = async (gateway, refund) => {
+  const answer = await callGateway('refund', () => gateway.refundPayment(refund));
+  if (!REFUND_PROVIDER_STATUSES.includes(answer?.status)) {
+    console.error('Payment gateway refund gave an unknown status');
+    throw unavailable();
+  }
+  const providerRefundRef = textOrNull(answer.providerRefundRef);
+  if (answer.status === 'processed' && !providerRefundRef) {
+    console.error('Payment gateway refund gave no reference');
+    throw unavailable();
+  }
+  return {
+    status: answer.status,
+    providerRefundRef,
+    failureReason:
+      answer.status === 'failed'
+        ? (textOrNull(answer.failureReason) ?? 'refused_by_provider').slice(0, FAILURE_REASON_MAX)
+        : null,
   };
 };
 

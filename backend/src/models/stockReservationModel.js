@@ -77,6 +77,33 @@ export const releaseOrderReservation = async (client, scope, orderId, { reason, 
   return rows[0] ?? null;
 };
 
+// FR-22c: a paid order cancelled before pickup gives its stock back. Its hold was consumed at
+// payment, so this releases a consumed hold as well as an active one. Staff only (the routes
+// require a permission); call with the order locked.
+export const releasePaidOrderReservation = async (client, orderId, { reason, actorId }) => {
+  const { rows } = await client.query(
+    `WITH released AS (
+       UPDATE stock_reservations r
+          SET status = 'released', released_at = now(), release_reason = $2, expires_at = NULL
+        WHERE r.order_id = $1 AND r.status IN ('active', 'consumed')
+       RETURNING r.order_id, r.listing_id, r.quantity
+     ),
+     restored AS (
+       UPDATE listings l
+          SET available_quantity = l.available_quantity + rel.quantity
+         FROM released rel
+        WHERE l.id = rel.listing_id
+     ),
+     moved AS (
+       INSERT INTO listing_stock_movements (listing_id, delta, reason, order_id, actor_id)
+       SELECT listing_id, quantity, 'release', order_id, $3::uuid FROM released
+     )
+     SELECT listing_id, quantity FROM released`,
+    [orderId, reason, actorId],
+  );
+  return rows[0] ?? null;
+};
+
 // FR-20e, FR-18c: how long a pooled order's hold lasts follows the order. A waiting buyer's hold
 // lasts until wait_until; after the deadline prompt, until the end of the answer period.
 export const syncReservationExpiry = async (client, scope, orderId) => {

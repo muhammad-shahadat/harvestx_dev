@@ -6,7 +6,6 @@
 // An agreed order waits for its district total or goes to payment (aggregationService.js).
 import createHttpError from 'http-errors';
 import { ORDER_NOTIFICATIONS, POLICY_KINDS, PRE_PAYMENT_STATUSES } from '../config/orders.js';
-import { insertMaskingEvent } from '../models/maskingEventModel.js';
 import {
   closeChangeProposal,
   closePendingProposals,
@@ -35,11 +34,13 @@ import {
   releaseOrderReservation,
   reserveOrderStock,
 } from '../models/stockReservationModel.js';
+import { PAID_PAYMENT_STATUSES } from '../config/refunds.js';
 import { compareDecimal } from '../utils/decimalText.js';
-import { maskText } from '../utils/mask.js';
 import { leavePool, lockOrderWithPool, settleAgreedOrder } from './aggregationService.js';
 import { auditChange } from './auditService.js';
+import { cancelPaidOrderAsStaff } from './cancellationRequestService.js';
 import { notifyUser } from './notificationService.js';
+import { maskOrderReason } from './orderNoteService.js';
 import { getOrder, getOrderForStaff } from './orderService.js';
 
 const UNAVAILABLE_LISTING_STATUSES = ['archived', 'removed'];
@@ -74,24 +75,6 @@ const recordStatus = (client, order, { from, to, actorId, reason = null }) =>
     actorId,
     reason,
   });
-
-// FR-14: the other party reads the reason in the order history, so contact details are hidden
-// before it is stored. The raw text is never written.
-const maskReason = async (client, userId, orderId, reason) => {
-  if (!reason) {
-    return { text: null, wasMasked: false };
-  }
-  const masked = maskText(reason);
-  if (masked.kinds.length > 0) {
-    await insertMaskingEvent(client, {
-      userId,
-      context: 'order_note',
-      sourceId: orderId,
-      kinds: masked.kinds,
-    });
-  }
-  return { text: masked.text, wasMasked: masked.kinds.length > 0 };
-};
 
 // FR-20b, FR-20c: the farmer answers a request only within the acceptance period. The expiry job
 // may not have run yet, so the deadline is checked here too.
@@ -176,7 +159,7 @@ export const rejectOrder = async (client, farmerId, orderId, { reason }) => {
   }
   assertAwaitingResponse(order);
 
-  const masked = await maskReason(client, farmerId, order.id, reason);
+  const masked = await maskOrderReason(client, farmerId, order.id, reason);
   await setOrderStatus(client, party(farmerId), order.id, { from: 'requested', to: 'rejected' });
   await recordStatus(client, order, {
     from: 'requested',
@@ -311,7 +294,7 @@ export const confirmChanges = async (client, buyerId, orderId, { proposalId }) =
 export const declineChanges = async (client, buyerId, orderId, { proposalId, reason }) => {
   const { order, proposal } = await lockProposalToAnswer(client, buyerId, orderId, proposalId);
 
-  const masked = await maskReason(client, buyerId, order.id, reason);
+  const masked = await maskOrderReason(client, buyerId, order.id, reason);
   await closeChangeProposal(client, party(buyerId), proposal.id, 'declined');
   await setOrderStatus(client, party(buyerId), order.id, {
     from: 'changes_proposed',
@@ -367,7 +350,7 @@ export const cancelOrder = async (client, userId, orderId, { reason }) => {
     throw conflict('USE_REJECT', 'Reject this request instead of cancelling it');
   }
 
-  const masked = await maskReason(client, userId, order.id, reason);
+  const masked = await maskOrderReason(client, userId, order.id, reason);
   await endOrder(client, party(userId), order, userId);
   await recordStatus(client, order, {
     from: order.order_status,
@@ -382,16 +365,7 @@ export const cancelOrder = async (client, userId, orderId, { reason }) => {
   return { order: await getOrder(client, userId, order.id), wasMasked: masked.wasMasked };
 };
 
-// FR-2f, FR-36e, FR-22f: staff end an order of a suspended or banned user. Only before payment
-// for now; a paid order needs a refund (step 17).
-export const cancelOrderAsStaff = async (client, actor, orderId, { reason }) => {
-  const order = await lockOrderWithPool(client, STAFF_SCOPE, orderId, () =>
-    lockOrderForStaff(client, orderId),
-  );
-  if (!order) {
-    throw orderNotFound();
-  }
-  assertCancellableBeforePayment(order);
+const assertPartyRestricted = (order) => {
   const restricted = [order.buyer_account_status, order.farmer_account_status].some((status) =>
     RESTRICTED_ACCOUNT_STATUSES.includes(status),
   );
@@ -401,6 +375,33 @@ export const cancelOrderAsStaff = async (client, actor, orderId, { reason }) => 
       'Staff cancel only orders of a suspended or banned buyer or farmer',
     );
   }
+};
+
+// FR-2f, FR-36e, FR-22f, FR-25a: staff end an order of a suspended or banned user. A paid order is
+// cancelled with a refund of the amount the administrator enters (decision 14).
+export const cancelOrderAsStaff = async (
+  client,
+  actor,
+  orderId,
+  { reason, refundAmount = null, affectsProductValue = true },
+) => {
+  const order = await lockOrderWithPool(client, STAFF_SCOPE, orderId, () =>
+    lockOrderForStaff(client, orderId),
+  );
+  if (!order) {
+    throw orderNotFound();
+  }
+  if (order.order_status === 'confirmed' && PAID_PAYMENT_STATUSES.includes(order.payment_status)) {
+    assertPartyRestricted(order);
+    await cancelPaidOrderAsStaff(client, actor, order, {
+      reason,
+      refundAmount,
+      affectsProductValue,
+    });
+    return getOrderForStaff(client, order.id);
+  }
+  assertCancellableBeforePayment(order);
+  assertPartyRestricted(order);
 
   await endOrder(client, STAFF_SCOPE, order, actor.actorId);
   // The parties read the history; the reason may speak of the other party's restriction, so it

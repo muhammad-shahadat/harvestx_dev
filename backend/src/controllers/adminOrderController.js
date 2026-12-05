@@ -23,11 +23,15 @@ export const handleListAdminOrders = async (req, res) => {
   successResponse(res, { payload });
 };
 
-// FR-2f, FR-36e.
+// FR-2f, FR-36e, FR-25a.
 export const handleAdminCancelOrder = async (req, res) => {
-  const { id, reason } = matchedData(req);
+  const data = matchedData(req);
   const payload = await withTx((client) =>
-    cancelOrderAsStaff(client, { actorId: req.user.id, ip: req.ip ?? null }, id, { reason }),
+    cancelOrderAsStaff(client, { actorId: req.user.id, ip: req.ip ?? null }, data.id, {
+      reason: data.reason,
+      refundAmount: data.refund_amount ?? null,
+      affectsProductValue: data.affects_product_value ?? true,
+    }),
   );
   successResponse(res, { message: 'Order cancelled', payload });
 };

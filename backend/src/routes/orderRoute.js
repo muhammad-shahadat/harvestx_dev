@@ -3,6 +3,8 @@ import {
   handleGetOrderAggregation,
   handleShortfallChoice,
 } from '../controllers/aggregationController.js';
+import { handleCreateCancellationRequest } from '../controllers/cancellationRequestController.js';
+import { handleListOrderRefunds } from '../controllers/refundController.js';
 import {
   handleAcceptOrder,
   handleCancelOrder,
@@ -45,6 +47,10 @@ import {
 } from '../validators/orderValidator.js';
 import { shortfallChoiceValidator } from '../validators/aggregationValidator.js';
 import { createPaymentValidator, orderPaymentsValidator } from '../validators/paymentValidator.js';
+import {
+  createCancellationRequestValidator,
+  orderRefundsValidator,
+} from '../validators/refundValidator.js';
 
 // Orders are private (FR-40g). The reads have no role guard on purpose: a farmer whose
 // verification was withdrawn still follows their orders (FR-3h, decision 19). The model queries
@@ -106,6 +112,18 @@ orderRoute.post('/:id/decline-changes', declineChangesValidator, validate, handl
 
 // FR-22b, FR-2f: either party, before payment, whatever their account status.
 orderRoute.post('/:id/cancel', cancelOrderValidator, validate, handleCancelOrder);
+
+// FR-22b, decision 19: after payment either party asks; an administrator decides. Like any order
+// in progress it continues under oversight (FR-2f), so a suspended or withdrawn party may ask.
+orderRoute.post(
+  '/:id/cancellation-requests',
+  createCancellationRequestValidator,
+  validate,
+  handleCreateCancellationRequest,
+);
+
+// FR-25d: the order's buyer only; the model matches the buyer.
+orderRoute.get('/:id/refunds', orderRefundsValidator, validate, handleListOrderRefunds);
 
 // FR-18b, FR-18c: the order's buyer, after the aggregation deadline. Cancelling here costs nothing,
 // so a suspended buyer may still do it, like any cancellation before payment (FR-2f).
