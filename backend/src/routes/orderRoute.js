@@ -1,10 +1,20 @@
 import { Router } from 'express';
 import {
+  handleGetOrderAggregation,
+  handleShortfallChoice,
+} from '../controllers/aggregationController.js';
+import {
+  handleAcceptOrder,
+  handleCancelOrder,
+  handleConfirmChanges,
   handleCreateOrder,
+  handleDeclineChanges,
   handleGetOrder,
   handleGetOrderHistory,
   handleGetOrderPolicies,
   handleListOrders,
+  handleProposeChanges,
+  handleRejectOrder,
 } from '../controllers/orderController.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole } from '../middlewares/authorize.js';
@@ -12,11 +22,18 @@ import { noStore } from '../middlewares/noStore.js';
 import { orderCreateLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
 import {
+  acceptOrderValidator,
+  cancelOrderValidator,
+  confirmChangesValidator,
   createOrderValidator,
+  declineChangesValidator,
   listOrdersValidator,
   orderHistoryValidator,
   orderIdValidator,
+  proposeChangesValidator,
+  rejectOrderValidator,
 } from '../validators/orderValidator.js';
+import { shortfallChoiceValidator } from '../validators/aggregationValidator.js';
 
 // Orders are private (FR-40g). The reads have no role guard on purpose: a farmer whose
 // verification was withdrawn still follows their orders (FR-3h, decision 19). The model queries
@@ -39,5 +56,50 @@ orderRoute.get('/', listOrdersValidator, validate, handleListOrders);
 orderRoute.get('/:id', orderIdValidator, validate, handleGetOrder);
 orderRoute.get('/:id/history', orderHistoryValidator, validate, handleGetOrderHistory);
 orderRoute.get('/:id/policies', orderIdValidator, validate, handleGetOrderPolicies);
+// FR-18a: the order's buyer only; the model matches the buyer.
+orderRoute.get('/:id/aggregation', orderIdValidator, validate, handleGetOrderAggregation);
+
+// FR-20b, decision 15, decision 19. A `requested` order is not in progress, so agreeing to it
+// needs a current, active farmer. Turning it down does not: a withdrawn or suspended farmer may
+// still reject. The model matches the order's farmer in every case.
+orderRoute.post(
+  '/:id/accept',
+  requireRole('farmer'),
+  requireActiveAccount,
+  acceptOrderValidator,
+  validate,
+  handleAcceptOrder,
+);
+orderRoute.post('/:id/reject', rejectOrderValidator, validate, handleRejectOrder);
+orderRoute.post(
+  '/:id/propose-changes',
+  requireRole('farmer'),
+  requireActiveAccount,
+  proposeChangesValidator,
+  validate,
+  handleProposeChanges,
+);
+
+// FR-20d: the order's buyer answers. Confirming reserves stock, so it needs an active account.
+orderRoute.post(
+  '/:id/confirm-changes',
+  requireActiveAccount,
+  confirmChangesValidator,
+  validate,
+  handleConfirmChanges,
+);
+orderRoute.post('/:id/decline-changes', declineChangesValidator, validate, handleDeclineChanges);
+
+// FR-22b, FR-2f: either party, before payment, whatever their account status.
+orderRoute.post('/:id/cancel', cancelOrderValidator, validate, handleCancelOrder);
+
+// FR-18b, FR-18c: the order's buyer, after the aggregation deadline. Cancelling here costs nothing,
+// so a suspended buyer may still do it, like any cancellation before payment (FR-2f).
+orderRoute.post(
+  '/:id/shortfall-choice',
+  shortfallChoiceValidator,
+  validate,
+  handleShortfallChoice,
+);
 
 export default orderRoute;

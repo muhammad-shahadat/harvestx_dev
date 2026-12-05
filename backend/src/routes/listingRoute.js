@@ -22,6 +22,7 @@ import {
   handleUploadPhoto,
 } from '../controllers/listingPhotoController.js';
 import { handleCheckDelivery } from '../controllers/orderController.js';
+import { handleGetListingAggregation } from '../controllers/aggregationController.js';
 import { LISTING_PHOTO_FIELDS } from '../config/listings.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole } from '../middlewares/authorize.js';
@@ -65,6 +66,16 @@ listingRoute.get(
   deliveryCheckValidator,
   validate,
   handleCheckDelivery,
+);
+
+// FR-18a: the district total this listing's orders count toward. Totals only.
+listingRoute.get(
+  '/:id/aggregation',
+  authenticate,
+  requireRole('buyer'),
+  listingIdValidator,
+  validate,
+  handleGetListingAggregation,
 );
 
 listingRoute.post('/', asActiveFarmer, createListingValidator, validate, handleCreateListing);

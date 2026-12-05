@@ -166,6 +166,295 @@ export const findAdminOrders = async (client, filter, { limit, offset }) => {
   return rows;
 };
 
+// --- State changes (FR-20, FR-22b) -------------------------------------------------------------
+//
+// Every change first locks the order row through one of the lock queries below, which also prove
+// that the caller is the order's farmer, its buyer or one of the two. Locks are always taken
+// orders first, then listings, so two changes never wait on each other in a circle.
+
+// Writes are scoped like reads. A party scope matches the order's buyer or farmer; STAFF_SCOPE is
+// only for the admin route (requirePermission) and jobs, which select rows by verified values.
+export const STAFF_SCOPE = Object.freeze({ staff: true });
+
+export const scopeValue = (scope) => {
+  if (scope.staff === true) {
+    return null;
+  }
+  if (!scope.partyId) {
+    throw new Error('A party scope needs the acting user id');
+  }
+  return scope.partyId;
+};
+
+export const scopeFilter = (index) =>
+  `($${index}::uuid IS NULL OR o.buyer_id = $${index} OR o.farmer_id = $${index})`;
+
+// The deadline checks use the database clock, the one the expiry jobs use.
+const LOCK_COLUMNS = `o.id, o.order_number, o.buyer_id, o.farmer_id, o.listing_id, o.order_status,
+         o.payment_status, o.acceptance_deadline_at > now() AS within_acceptance_period,
+         o.aggregation_pool_id, o.shortfall_choice,
+         o.aggregation_deadline_at <= now() AS aggregation_deadline_passed,
+         o.aggregation_deadline_at + make_interval(
+           hours => (s.settings_used #>> '{aggregation_wait_hours,value}')::int) > now()
+           AS within_shortfall_answer_period,
+         EXISTS (SELECT 1 FROM payments p
+                  WHERE p.order_id = o.id AND p.status IN ('initiated', 'pending'))
+           AS has_open_payment,
+         s.id AS snapshot_id, s.version AS snapshot_version, s.quantity, s.unit_price,
+         s.requested_delivery_date, s.cancellation_policy_version, s.adjustment_policy_version,
+         s.settlement_policy_version`;
+
+// The owner filter is chosen from this fixed list, never built from input.
+const LOCK_FILTERS = {
+  farmer: 'o.farmer_id = $1',
+  buyer: 'o.buyer_id = $1',
+  party: '(o.buyer_id = $1 OR o.farmer_id = $1)',
+};
+
+const lockOrderAs = (side) => async (client, userId, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${LOCK_COLUMNS},
+            CASE WHEN o.buyer_id = $1 THEN 'buyer' ELSE 'farmer' END AS my_role
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+      WHERE o.id = $2 AND ${LOCK_FILTERS[side]}
+        FOR UPDATE OF o`,
+    [userId, orderId],
+  );
+  return rows[0] ?? null;
+};
+
+export const lockFarmerOrder = lockOrderAs('farmer');
+export const lockBuyerOrder = lockOrderAs('buyer');
+export const lockPartyOrder = lockOrderAs('party');
+
+// FR-2f, FR-36e: staff act on any order; the route requires user_management.
+export const lockOrderForStaff = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${LOCK_COLUMNS},
+            b.account_status AS buyer_account_status, f.account_status AS farmer_account_status
+       FROM orders o
+       JOIN order_snapshots s ON s.id = o.current_snapshot_id
+       JOIN users b ON b.id = o.buyer_id
+       JOIN users f ON f.id = o.farmer_id
+      WHERE o.id = $1
+        FOR UPDATE OF o`,
+    [orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// Conditional on the status the caller saw, so a change never lands twice.
+export const setOrderStatus = async (client, scope, orderId, { from, to }) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o SET order_status = $3
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.order_status = $4`,
+    [orderId, scopeValue(scope), to, from],
+  );
+  return rowCount > 0;
+};
+
+// The pool an order counts in, before the order is locked: a pooled order is locked after its pool
+// (see aggregationPoolModel.js).
+export const findOrderPoolId = async (client, scope, orderId) => {
+  const { rows } = await client.query(
+    `SELECT o.aggregation_pool_id FROM orders o WHERE o.id = $1 AND ${scopeFilter(2)}`,
+    [orderId, scopeValue(scope)],
+  );
+  return rows[0]?.aggregation_pool_id ?? null;
+};
+
+// FR-16, FR-17a: an order pools by its listing's district (the progress a buyer sees on the
+// listing page, FR-18a) and its crop, in kg (FR-16b). An order with no listing (step 21) pools by
+// its farmer's district.
+export const findOrderPoolKey = async (client, scope, orderId) => {
+  const { rows } = await client.query(
+    `SELECT coalesce(l.district_id, fp.district_id) AS district_id, s.crop_id, s.quantity_kg
+       FROM orders o
+       JOIN order_snapshots s  ON s.id = o.current_snapshot_id
+       JOIN farmer_profiles fp ON fp.user_id = o.farmer_id
+       LEFT JOIN listings l    ON l.id = o.listing_id
+      WHERE o.id = $1 AND ${scopeFilter(2)}`,
+    [orderId, scopeValue(scope)],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-17a, FR-20e: the agreed order waits for its district total. It counts from now, and waits
+// until its own deadline (the snapshot's copy of the setting, FR-38b).
+export const moveToAwaitingAggregation = async (
+  client,
+  scope,
+  orderId,
+  { from, poolId, acceptedAt = null },
+) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o
+        SET order_status = 'awaiting_aggregation',
+            accepted_by_farmer_at = coalesce($4::timestamptz, now()),
+            aggregation_pool_id = $5, counted_kg = s.quantity_kg, counted_at = now(),
+            aggregation_deadline_at = now() + make_interval(
+              hours => (s.settings_used #>> '{aggregation_deadline_hours,value}')::int)
+       FROM order_snapshots s
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.order_status = $3
+        AND s.id = o.current_snapshot_id AND o.aggregation_pool_id IS NULL`,
+    [orderId, scopeValue(scope), from, acceptedAt, poolId],
+  );
+  return rowCount > 0;
+};
+
+// FR-17e: an order agreed after its pool reached the threshold still counts in it.
+export const markOrderCounted = async (client, scope, orderId, poolId) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o
+        SET aggregation_pool_id = $3, counted_kg = s.quantity_kg, counted_at = now()
+       FROM order_snapshots s
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND s.id = o.current_snapshot_id
+        AND o.aggregation_pool_id IS NULL`,
+    [orderId, scopeValue(scope), poolId],
+  );
+  return rowCount > 0;
+};
+
+// FR-17b, FR-16d: every waiting order of the pool is confirmed, each with its own payment period,
+// and its stock stays held for that period (FR-20e). Call with the pool locked: the status check
+// then confirms each order exactly once (FR-17d).
+export const confirmWaitingPoolOrders = async (client, poolId) => {
+  const { rows } = await client.query(
+    `WITH confirmed AS (
+       UPDATE orders o
+          SET order_status = 'awaiting_payment', confirmed_at = now(),
+              payment_deadline_at = now() + make_interval(
+                hours => (s.settings_used #>> '{payment_period_hours,value}')::int)
+         FROM order_snapshots s
+        WHERE o.aggregation_pool_id = $1 AND o.order_status = 'awaiting_aggregation'
+          AND s.id = o.current_snapshot_id
+       RETURNING o.id, o.order_number, o.buyer_id, o.farmer_id, o.payment_deadline_at
+     ),
+     held AS (
+       UPDATE stock_reservations r
+          SET expires_at = c.payment_deadline_at, updated_at = now()
+         FROM confirmed c
+        WHERE r.order_id = c.id AND r.status = 'active'
+     )
+     SELECT id, order_number, buyer_id, farmer_id, payment_deadline_at
+       FROM confirmed
+      ORDER BY id`,
+    [poolId],
+  );
+  return rows;
+};
+
+// FR-18c: the buyer chose. Waiting keeps the order counted for the waiting period (the snapshot's
+// copy of the setting); cancelling ends it. Conditional on no earlier choice.
+export const setShortfallChoice = async (client, buyerId, orderId, choice) => {
+  const { rows } = await client.query(
+    `UPDATE orders o
+        SET shortfall_choice = $3::text,
+            order_status = CASE WHEN $3::text = 'cancel' THEN 'cancelled'::order_status
+                                ELSE o.order_status END,
+            wait_until = CASE WHEN $3::text = 'wait' THEN now() + make_interval(
+                           hours => (s.settings_used #>> '{aggregation_wait_hours,value}')::int)
+                         END
+       FROM order_snapshots s
+      WHERE o.id = $2 AND o.buyer_id = $1 AND s.id = o.current_snapshot_id
+        AND o.order_status = 'awaiting_aggregation' AND o.shortfall_choice IS NULL
+     RETURNING o.wait_until`,
+    [buyerId, orderId, choice],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-18a: the buyer's own order and the totals of its pool, or of the open pool its district and
+// crop would join. Never another buyer's order.
+export const findBuyerOrderAggregation = async (client, buyerId, orderId) => {
+  const { rows } = await client.query(
+    `SELECT o.id AS order_id, o.order_status, o.aggregation_pool_id IS NOT NULL AS is_counted,
+            o.counted_kg, o.counted_at, o.aggregation_deadline_at,
+            o.aggregation_deadline_at <= now() AS deadline_passed, o.shortfall_choice,
+            o.wait_until,
+            o.aggregation_deadline_at + make_interval(
+              hours => (s.settings_used #>> '{aggregation_wait_hours,value}')::int)
+              AS shortfall_answer_by,
+            (o.order_status = 'awaiting_aggregation' AND o.aggregation_deadline_at <= now()
+              AND o.shortfall_choice IS NULL
+              AND o.aggregation_deadline_at + make_interval(
+                    hours => (s.settings_used #>> '{aggregation_wait_hours,value}')::int) > now())
+              AS can_choose_shortfall,
+            k.district_id, s.crop_id, t.min_kg AS threshold_kg, p.id AS pool_id,
+            p.status AS pool_status, p.total_kg, p.reached_at
+       FROM orders o
+       JOIN order_snapshots s  ON s.id = o.current_snapshot_id
+       JOIN farmer_profiles fp ON fp.user_id = o.farmer_id
+       LEFT JOIN listings l    ON l.id = o.listing_id
+       CROSS JOIN LATERAL (SELECT coalesce(l.district_id, fp.district_id) AS district_id) k
+       LEFT JOIN aggregation_pools p
+              ON (o.aggregation_pool_id IS NOT NULL AND p.id = o.aggregation_pool_id)
+              OR (o.aggregation_pool_id IS NULL AND p.district_id = k.district_id
+                  AND p.crop_id = s.crop_id AND p.status IN ('collecting', 'reached'))
+       LEFT JOIN aggregation_thresholds t
+              ON t.district_id = k.district_id AND t.crop_id = s.crop_id AND t.is_active
+      WHERE o.id = $2 AND o.buyer_id = $1`,
+    [buyerId, orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-17b, FR-19e, FR-16d: with no aggregation threshold the agreed order goes straight to payment,
+// and the payment period starts now. The period is the snapshot's copy of the setting (FR-38b).
+export const moveToAwaitingPayment = async (client, scope, orderId, { from, acceptedAt = null }) => {
+  const { rows } = await client.query(
+    `UPDATE orders o
+        SET order_status = 'awaiting_payment',
+            accepted_by_farmer_at = coalesce($4::timestamptz, now()),
+            confirmed_at = now(),
+            payment_deadline_at = now() + make_interval(
+              hours => (s.settings_used #>> '{payment_period_hours,value}')::int)
+       FROM order_snapshots s
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.order_status = $3
+        AND s.id = o.current_snapshot_id
+     RETURNING o.payment_deadline_at`,
+    [orderId, scopeValue(scope), from, acceptedAt],
+  );
+  return rows[0]?.payment_deadline_at ?? null;
+};
+
+// FR-20d: the order waits for the buyer until the proposal's deadline. Copied in SQL: a JS Date
+// would drop the microseconds.
+export const markChangesProposed = async (client, farmerId, orderId, proposalId) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o
+        SET order_status = 'changes_proposed', change_confirm_deadline_at = p.deadline_at
+       FROM order_change_proposals p
+      WHERE o.id = $1 AND o.farmer_id = $2 AND o.order_status = 'requested'
+        AND p.id = $3 AND p.order_id = o.id`,
+    [orderId, farmerId, proposalId],
+  );
+  return rowCount > 0;
+};
+
+// FR-20c job. Rows another run holds are skipped, and an expired order no longer matches, so two
+// runs never expire an order twice.
+export const expireDueRequestedOrders = async (client, limit) => {
+  const { rows } = await client.query(
+    `WITH due AS (
+       SELECT id
+         FROM orders
+        WHERE order_status = 'requested' AND acceptance_deadline_at <= now()
+        ORDER BY acceptance_deadline_at, id
+        LIMIT $1
+          FOR UPDATE SKIP LOCKED
+     )
+     UPDATE orders o
+        SET order_status = 'expired'
+       FROM due
+      WHERE o.id = due.id AND o.order_status = 'requested'
+     RETURNING o.id, o.order_number, o.buyer_id, o.farmer_id`,
+    [limit],
+  );
+  return rows;
+};
+
 // Staff may see contact details (FR-1f).
 const partyForStaff = (alias) => `json_build_object(
            'id', ${alias}.id, 'full_name', ${alias}.full_name, 'email', ${alias}.email,

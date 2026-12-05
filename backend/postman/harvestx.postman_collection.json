@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 12. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 14. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -3629,6 +3629,320 @@
       ]
     },
     {
+      "name": "Aggregation",
+      "item": [
+        {
+          "name": "Admin thresholds - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('thresholdId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/aggregation-thresholds?district_id={{districtId}}&crop_id={{cropId}}&is_active=true&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "aggregation-thresholds"
+              ],
+              "query": [
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}"
+                },
+                {
+                  "key": "crop_id",
+                  "value": "{{cropId}}"
+                },
+                {
+                  "key": "is_active",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200 for an admin with settings (decision 2). Paged, newest first. Filters: district_id, crop_id, is_active. FR-16a."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin thresholds - Set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.threshold?.id;",
+                  "  if (value) pm.environment.set('thresholdId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"district_id\": {{districtId}},\n  \"crop_id\": {{cropId}},\n  \"min_kg\": \"500\",\n  \"reason\": \"Weekly truck to Dhaka\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/aggregation-thresholds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "aggregation-thresholds"
+              ]
+            },
+            "description": "201 for an admin with settings. Replaces the active threshold of the district and crop (the old row is kept, deactivated) and audits it. min_kg is decimal text in kg (FR-16b). A value at or below the current total confirms the waiting orders and notifies operations. Payload: threshold, replaced_threshold_id, confirmed_order_count. 422 DISTRICT_NOT_FOUND, CROP_NOT_FOUND. FR-16a, FR-16c, FR-17b, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin thresholds - Deactivate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"No longer pooled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/aggregation-thresholds/{{thresholdId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "aggregation-thresholds",
+                "{{thresholdId}}",
+                "deactivate"
+              ]
+            },
+            "description": "200 for an admin with settings. Orders waiting in the open pool move to Awaiting Payment and the pool closes; a reached pool stays for operations. Payload: threshold, closed_pool_id, confirmed_order_count. 404 THRESHOLD_NOT_FOUND; 409 THRESHOLD_NOT_ACTIVE. FR-16c, FR-16d."
+          },
+          "response": []
+        },
+        {
+          "name": "Listings - Aggregation progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/aggregation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "listings",
+                "{{listingId}}",
+                "aggregation"
+              ]
+            },
+            "description": "200 for a buyer, for a live listing. Totals only, in kg, for the listing's district and crop: applies, threshold_kg, total_kg, remaining_kg, status, deadline_at. applies is false when no threshold is set. FR-18a."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Aggregation progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/aggregation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "aggregation"
+              ]
+            },
+            "description": "200 for the order's buyer only (404 for anyone else, the farmer included). Pool totals, own counted_kg, aggregation deadline and shortfall { deadline_passed, can_choose, answer_by, choice, wait_until }. FR-18a."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Shortfall choice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"choice\": \"wait\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/shortfall-choice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "shortfall-choice"
+              ]
+            },
+            "description": "200 for the order's buyer, after the aggregation deadline passed short of the threshold. choice: wait (stays counted for the waiting period; stock stays held) or cancel (no charge; stock released; total lowered). One choice per order, within the waiting period after the deadline. 409 ORDER_NOT_AWAITING_AGGREGATION, AGGREGATION_DEADLINE_NOT_PASSED, SHORTFALL_ALREADY_CHOSEN, SHORTFALL_PERIOD_ENDED. FR-18b, FR-18c, FR-20g."
+          },
+          "response": []
+        },
+        {
+          "name": "Logistics pools - List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.items[0]?.id;",
+                  "  if (value) pm.environment.set('poolId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/aggregation-pools?status=reached&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "aggregation-pools"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "reached"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "200 for an admin or logistics operator holding logistics. Paged. Filters: status (collecting, reached, closed), district_id, crop_id. Each pool: total_kg, threshold_kg, waiting_order_count, confirmed_order_count, released_kg (the reduced total). FR-17c, FR-17f, FR-35c, FR-35d."
+          },
+          "response": []
+        },
+        {
+          "name": "Logistics pools - Close",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Run dispatched\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/logistics/aggregation-pools/{{poolId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "logistics",
+                "aggregation-pools",
+                "{{poolId}}",
+                "close"
+              ]
+            },
+            "description": "200 for an admin or logistics operator holding logistics, when the run is dispatched. Audited. Only a reached pool: 409 POOL_NOT_REACHED, POOL_ALREADY_CLOSED; 404 POOL_NOT_FOUND. The next agreed order of the district and crop opens a new pool. FR-17f."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Orders",
       "item": [
         {
@@ -3825,6 +4139,236 @@
             "description": "200. The cancellation, adjustment and settlement texts this order was placed under, in bn and en. FR-22a."
           },
           "response": []
+        },
+        {
+          "name": "Orders - Accept",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_versions\": {\n    \"cancellation\": 1,\n    \"adjustment\": 1,\n    \"settlement\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "accept"
+              ]
+            },
+            "description": "200 for the order's farmer (role farmer, active). policy_versions must equal the order's versions (GET /orders/:id/policies), else 422 POLICY_VERSION_MISMATCH. Reserves the stock and moves the order to awaiting_payment; the payment period starts. 409 ORDER_NOT_AWAITING_RESPONSE, ORDER_RESPONSE_PERIOD_ENDED, STOCK_UNAVAILABLE, LISTING_UNAVAILABLE. FR-20b, FR-20e, FR-20f, FR-22a."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Not enough stock this week\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "reject"
+              ]
+            },
+            "description": "200 for the order's farmer, also after verification was withdrawn or when suspended (decisions 15, 19). reason is optional; contact details in it are hidden. 409 ORDER_NOT_AWAITING_RESPONSE, ORDER_RESPONSE_PERIOD_ENDED. FR-20b."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Propose changes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const change = pm.response.json().payload.pending_change;",
+                  "  if (change) pm.environment.set('proposalId', change.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": \"15\",\n  \"unit_price\": \"45.00\",\n  \"delivery_date\": \"2027-02-05\",\n  \"policy_versions\": {\n    \"cancellation\": 1,\n    \"adjustment\": 1,\n    \"settlement\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/propose-changes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "propose-changes"
+              ]
+            },
+            "description": "200 for the order's farmer (role farmer, active). At least one of quantity, unit_price, delivery_date; only values that differ are proposed. No stock is held until the buyer confirms. 422 NO_CHANGES, QUANTITY_ABOVE_STOCK, DELIVERY_DATE_TOO_EARLY, POLICY_VERSION_MISMATCH. Sets proposalId. FR-20b, FR-20d."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Confirm changes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposal_id\": \"{{proposalId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/confirm-changes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "confirm-changes"
+              ]
+            },
+            "description": "200 for the order's buyer (active). Writes a new snapshot version with server-computed amounts, reserves the stock and moves the order to awaiting_payment. 409 NO_PENDING_CHANGES, CHANGE_PROPOSAL_MISMATCH, CHANGE_PERIOD_ENDED, STOCK_UNAVAILABLE. FR-20d, FR-20e, FR-21a."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Decline changes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proposal_id\": \"{{proposalId}}\",\n  \"reason\": \"The new price is too high\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/decline-changes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "decline-changes"
+              ]
+            },
+            "description": "200 for the order's buyer. Ends the order as cancelled. reason is optional and masked. 409 NO_PENDING_CHANGES, CHANGE_PROPOSAL_MISMATCH, CHANGE_PERIOD_ENDED. FR-20d."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Plans changed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "200 for the buyer or the farmer, before payment only. Releases reserved stock and closes a pending proposal; the other party is notified. A farmer rejects a request instead (409 USE_REJECT). 409 ORDER_NOT_CANCELLABLE, ORDER_ALREADY_PAID, PAYMENT_IN_PROGRESS. FR-22b, FR-20g, FR-22f."
+          },
+          "response": []
         }
       ]
     },
@@ -3899,6 +4443,43 @@
               ]
             },
             "description": "200. The whole order with buyer and farmer contacts, every snapshot and the full history. FR-2f, FR-1f."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin orders - Cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Farmer suspended for repeated no-shows\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "200 for an admin with user_management. Only for an order whose buyer or farmer is suspended or banned (409 PARTY_NOT_RESTRICTED), and only before payment. Releases stock, writes an audit entry, notifies both parties. FR-2f, FR-36e, FR-22f."
           },
           "response": []
         }

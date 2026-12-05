@@ -1,7 +1,15 @@
 import { body, query } from 'express-validator';
-import { NOTE_MAX, ORDER_STATUSES, PAYMENT_STATUSES, QUANTITY_MAX } from '../config/orders.js';
+import {
+  NOTE_MAX,
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
+  POLICY_KINDS,
+  QUANTITY_MAX,
+  REASON_MAX,
+} from '../config/orders.js';
 import { MONEY_MAX } from '../utils/decimalText.js';
 import {
+  atLeastOneOf,
   bigintCursor,
   calendarDate,
   clearableLongText,
@@ -53,6 +61,59 @@ export const orderHistoryValidator = [
     .withMessage('Limit must be 1 to 100')
     .bail()
     .toInt(),
+];
+
+// FR-22a, FR-28g, FR-31f: the policy versions the farmer read (GET /orders/:id/policies).
+const MAX_INT = 2_147_483_647;
+const policyVersions = POLICY_KINDS.map((kind) =>
+  body(`policy_versions.${kind}`)
+    .isInt({ min: 1, max: MAX_INT })
+    .withMessage(`The ${kind} policy version you read is required`)
+    .bail()
+    .toInt(),
+);
+
+const reason = () => clearableLongText('reason', 'Reason', REASON_MAX);
+
+// FR-20b.
+export const acceptOrderValidator = [paramUuid(), ...policyVersions];
+
+export const rejectOrderValidator = [paramUuid(), reason()];
+
+// FR-20b: quantity, price or date; at least one. The unit stays the listing's (decision 12).
+export const proposeChangesValidator = [
+  paramUuid(),
+  atLeastOneOf(['quantity', 'unit_price', 'delivery_date']),
+  decimalText(body('quantity').optional({ values: 'null' }), 'Quantity', {
+    scale: 3,
+    min: '0.001',
+    max: QUANTITY_MAX,
+  }),
+  decimalText(body('unit_price').optional({ values: 'null' }), 'Unit price', {
+    scale: 2,
+    min: '0.01',
+    max: MONEY_MAX,
+  }),
+  calendarDate(body('delivery_date').optional({ values: 'null' }), 'Delivery date'),
+  ...policyVersions,
+];
+
+// FR-20d: the buyer names the proposal they answer, so a newer one is never confirmed unseen.
+export const confirmChangesValidator = [paramUuid(), uuid(body('proposal_id'), 'Proposal')];
+
+export const declineChangesValidator = [
+  paramUuid(),
+  uuid(body('proposal_id'), 'Proposal'),
+  reason(),
+];
+
+// FR-22b.
+export const cancelOrderValidator = [paramUuid(), reason()];
+
+// FR-36e: staff always say why.
+export const adminCancelOrderValidator = [
+  paramUuid(),
+  requiredText(body('reason'), 'Reason', REASON_MAX),
 ];
 
 export const listAdminOrdersValidator = [

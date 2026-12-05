@@ -32,8 +32,30 @@ export const ORDER_STATUSES = [
 export const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'partially_refunded', 'refunded'];
 
 export const NOTE_MAX = 1000;
+export const REASON_MAX = 500;
 
 // numeric(14,3)
 export const QUANTITY_MAX = '99999999999.999';
 
 export const ORDER_REQUESTED_NOTIFICATION = 'order.requested';
+
+// FR-37a. Stable type codes; the client words them in Bengali or English.
+export const ORDER_NOTIFICATIONS = {
+  accepted: 'order.accepted',
+  rejected: 'order.rejected',
+  changesProposed: 'order.changes_proposed',
+  changesConfirmed: 'order.changes_confirmed',
+  changesDeclined: 'order.changes_declined',
+  cancelled: 'order.cancelled',
+  expired: 'order.expired',
+  changesExpired: 'order.changes_expired',
+};
+
+// FR-22b: before payment an order can be cancelled directly. After payment it takes a
+// cancellation request (step 17).
+export const PRE_PAYMENT_STATUSES = [
+  'requested',
+  'changes_proposed',
+  'awaiting_aggregation',
+  'awaiting_payment',
+];

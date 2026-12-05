@@ -1,6 +1,7 @@
 import { matchedData } from 'express-validator';
 import { withTx } from '../config/db.js';
 import { countAdminOrders, findAdminOrders } from '../models/orderModel.js';
+import { cancelOrderAsStaff } from '../services/orderLifecycleService.js';
 import { getOrderForStaff } from '../services/orderService.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
@@ -20,6 +21,15 @@ export const handleListAdminOrders = async (req, res) => {
     return pagedPayload(await findAdminOrders(client, filter, page), total, page);
   });
   successResponse(res, { payload });
+};
+
+// FR-2f, FR-36e.
+export const handleAdminCancelOrder = async (req, res) => {
+  const { id, reason } = matchedData(req);
+  const payload = await withTx((client) =>
+    cancelOrderAsStaff(client, { actorId: req.user.id, ip: req.ip ?? null }, id, { reason }),
+  );
+  successResponse(res, { message: 'Order cancelled', payload });
 };
 
 export const handleGetAdminOrder = async (req, res) => {

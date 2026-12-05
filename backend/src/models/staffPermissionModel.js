@@ -34,3 +34,17 @@ export const insertAllPermissions = async (client, userId) => {
     [userId],
   );
 };
+
+// FR-37a: the staff who hold a duty and may act on it now, for notices such as FR-17c.
+export const findActiveStaffIdsWithPermission = async (client, permission) => {
+  const { rows } = await client.query(
+    `SELECT u.id
+       FROM staff_permissions sp
+       JOIN users u ON u.id = sp.user_id
+      WHERE sp.permission = $1::staff_permission
+        AND u.role IN ('admin', 'logistics_operator') AND u.account_status = 'active'
+      ORDER BY u.id`,
+    [permission],
+  );
+  return rows.map((row) => row.id);
+};

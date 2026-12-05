@@ -19,6 +19,8 @@ export const testName = (label) => `${TEST_PREFIX}${label}_${randomUUID().slice(
 // Deleting a user also removes their tokens, sessions and permissions.
 const DELETABLE_TABLES = new Set([
   'addresses',
+  // Nothing refers to a threshold by key; audit entries hold its id as text only.
+  'aggregation_thresholds',
   'attachments',
   'buyer_profiles',
   'crops',

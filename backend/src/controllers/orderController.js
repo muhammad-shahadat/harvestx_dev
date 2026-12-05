@@ -9,6 +9,14 @@ import {
   getOrderPolicies,
   presentOrderSummary,
 } from '../services/orderService.js';
+import {
+  acceptOrder,
+  cancelOrder,
+  confirmChanges,
+  declineChanges,
+  proposeChanges,
+  rejectOrder,
+} from '../services/orderLifecycleService.js';
 import { pagedPayload, toPage } from '../utils/pagination.js';
 import { successResponse } from '../utils/response.js';
 
@@ -65,6 +73,69 @@ export const handleGetOrderHistory = async (req, res) => {
   successResponse(res, {
     payload: { items, next_cursor: rows.length > limit ? items.at(-1).id : null },
   });
+};
+
+// FR-14d: the sender is told when contact details in their reason were hidden.
+const maskedMessage = (message, wasMasked) =>
+  wasMasked ? `${message}; contact details or links in the reason were hidden` : message;
+
+// FR-20b, FR-20e.
+export const handleAcceptOrder = async (req, res) => {
+  const { id, policy_versions: policyVersions } = matchedData(req);
+  const payload = await withTx((client) =>
+    acceptOrder(client, req.user.id, id, { policyVersions }),
+  );
+  successResponse(res, { message: 'Order accepted; stock reserved', payload });
+};
+
+export const handleRejectOrder = async (req, res) => {
+  const { id, reason = null } = matchedData(req);
+  const { order, wasMasked } = await withTx((client) =>
+    rejectOrder(client, req.user.id, id, { reason }),
+  );
+  successResponse(res, { message: maskedMessage('Order rejected', wasMasked), payload: order });
+};
+
+// FR-20b, FR-20d.
+export const handleProposeChanges = async (req, res) => {
+  const data = matchedData(req);
+  const payload = await withTx((client) =>
+    proposeChanges(client, req.user.id, data.id, {
+      quantity: data.quantity,
+      unit_price: data.unit_price,
+      delivery_date: data.delivery_date,
+      policyVersions: data.policy_versions,
+    }),
+  );
+  successResponse(res, { message: 'Changes proposed', payload });
+};
+
+export const handleConfirmChanges = async (req, res) => {
+  const { id, proposal_id: proposalId } = matchedData(req);
+  const payload = await withTx((client) =>
+    confirmChanges(client, req.user.id, id, { proposalId }),
+  );
+  successResponse(res, { message: 'Changes confirmed; stock reserved', payload });
+};
+
+export const handleDeclineChanges = async (req, res) => {
+  const { id, proposal_id: proposalId, reason = null } = matchedData(req);
+  const { order, wasMasked } = await withTx((client) =>
+    declineChanges(client, req.user.id, id, { proposalId, reason }),
+  );
+  successResponse(res, {
+    message: maskedMessage('Changes declined; the order is cancelled', wasMasked),
+    payload: order,
+  });
+};
+
+// FR-22b.
+export const handleCancelOrder = async (req, res) => {
+  const { id, reason = null } = matchedData(req);
+  const { order, wasMasked } = await withTx((client) =>
+    cancelOrder(client, req.user.id, id, { reason }),
+  );
+  successResponse(res, { message: maskedMessage('Order cancelled', wasMasked), payload: order });
 };
 
 export const handleGetOrderPolicies = async (req, res) => {

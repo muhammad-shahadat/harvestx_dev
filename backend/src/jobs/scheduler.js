@@ -1,10 +1,22 @@
 import cron from 'node-cron';
+import { runAggregationShortfallJob } from './aggregationShortfallJob.js';
 import { runExpirePricesJob } from './expirePricesJob.js';
+import { runExpireUnansweredOrdersJob } from './expireUnansweredOrdersJob.js';
+import { runExpireUnconfirmedChangesJob } from './expireUnconfirmedChangesJob.js';
 import { runPurgeTokensJob } from './purgeTokensJob.js';
 
+// Order deadlines are hours long; checking every five minutes keeps an expiry at most five
+// minutes late, and the endpoints check the deadline themselves meanwhile.
 const JOBS = [
   { name: 'Purge tokens', schedule: '0 * * * *', run: runPurgeTokensJob },
   { name: 'Auto-expire prices', schedule: '15 * * * *', run: runExpirePricesJob },
+  { name: 'Expire unanswered orders', schedule: '*/5 * * * *', run: runExpireUnansweredOrdersJob },
+  {
+    name: 'Expire unconfirmed changes',
+    schedule: '*/5 * * * *',
+    run: runExpireUnconfirmedChangesJob,
+  },
+  { name: 'Aggregation shortfall', schedule: '*/5 * * * *', run: runAggregationShortfallJob },
 ];
 
 let tasks = [];
