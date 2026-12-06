@@ -9,7 +9,7 @@ const MAX_FIELD_BYTES = 2 * 1024;
 const MAX_TEXT_FIELDS = 12;
 
 // `fields` is multer's list: [{ name, maxCount }]. Nothing is written to disk.
-export const uploadImages = (fields) => {
+export const uploadImages = (fields, { fieldSize = MAX_FIELD_BYTES } = {}) => {
   const files = fields.reduce((total, field) => total + field.maxCount, 0);
   const parse = multer({
     storage: multer.memoryStorage(),
@@ -17,7 +17,7 @@ export const uploadImages = (fields) => {
       fileSize: HARD_MAX_FILE_BYTES,
       files,
       fields: MAX_TEXT_FIELDS,
-      fieldSize: MAX_FIELD_BYTES,
+      fieldSize,
       parts: files + MAX_TEXT_FIELDS,
     },
   }).fields(fields);

@@ -28,15 +28,26 @@ export const insertRefund = async (
     category,
     affectsProductValue,
     cancellationRequestId = null,
+    complaintId = null,
     requestedBy,
   },
 ) => {
   const { rows } = await client.query(
     `INSERT INTO refunds (payment_id, order_id, amount, reason, category, affects_product_value,
-                          cancellation_request_id, requested_by)
-     VALUES ($1, $2, $3::numeric, $4, $5, $6, $7, $8)
+                          cancellation_request_id, requested_by, complaint_id)
+     VALUES ($1, $2, $3::numeric, $4, $5, $6, $7, $8, $9)
      RETURNING id`,
-    [paymentId, orderId, amount, reason, category, affectsProductValue, cancellationRequestId, requestedBy],
+    [
+      paymentId,
+      orderId,
+      amount,
+      reason,
+      category,
+      affectsProductValue,
+      cancellationRequestId,
+      requestedBy,
+      complaintId,
+    ],
   );
   return rows[0];
 };
@@ -172,6 +183,33 @@ export const findBuyerOrderRefunds = async (client, buyerId, orderId, { limit, o
       ORDER BY r.created_at DESC, r.id
       LIMIT $3 OFFSET $4`,
     [buyerId, orderId, limit, offset],
+  );
+  return rows;
+};
+
+// FR-30f: a full refund of what each payment still holds. Up to `productCap` of it, taken from
+// the largest payment first, counts against the product value; the rest (delivery and platform
+// charges, and the commission) is not deducted from the farmer (FR-31e).
+export const splitFullRefund = async (client, payments, productCap) => {
+  const { rows } = await client.query(
+    `WITH held AS (
+       SELECT t.payment_id, t.refundable, t.ord,
+              coalesce(sum(t.refundable) OVER (ORDER BY t.ord
+                         ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS before
+         FROM unnest($1::uuid[], $2::numeric[]) WITH ORDINALITY AS t(payment_id, refundable, ord)
+     ),
+     parts AS (
+       SELECT payment_id, refundable, ord,
+              least(refundable, greatest($3::numeric - before, 0)) AS product
+         FROM held
+     )
+     SELECT p.payment_id, x.amount::numeric(14,2)::text AS amount, x.affects_product_value
+       FROM parts p
+      CROSS JOIN LATERAL (VALUES (p.product, true), (p.refundable - p.product, false))
+              AS x(amount, affects_product_value)
+      WHERE x.amount > 0
+      ORDER BY p.ord, x.affects_product_value DESC`,
+    [payments.map((p) => p.id), payments.map((p) => p.refundable), productCap],
   );
   return rows;
 };

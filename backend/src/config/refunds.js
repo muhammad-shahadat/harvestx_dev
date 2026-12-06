@@ -7,7 +7,7 @@ export const REFUND_STATUSES = ['requested', 'approved', 'processed', 'failed'];
 export const REFUND_CATEGORIES = ['cancellation', 'shortage', 'complaint', 'late_payment', 'other'];
 
 // What POST /admin/refunds may record. A cancellation refund comes only from an approved
-// cancellation request, and a complaint refund from a complaint resolution (step 19): both need
+// cancellation request, and a complaint refund from a complaint resolution: both need
 // the row they belong to (CHECK constraints on refunds).
 export const DIRECT_REFUND_CATEGORIES = ['shortage', 'late_payment', 'other'];
 

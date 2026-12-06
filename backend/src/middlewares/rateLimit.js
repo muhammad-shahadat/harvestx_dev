@@ -56,5 +56,9 @@ export const failedAttemptLimiter = createLimiter({ windowMs: HOUR, limit: 60, b
 export const receiptProofLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 export const pickupRecordLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 
+// Complaints and their responses may carry photos (FR-40c).
+export const complaintLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
+export const complaintResponseLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));

@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import { runAggregationShortfallJob } from './aggregationShortfallJob.js';
+import { runAutoAcceptDeliveryJob } from './autoAcceptDeliveryJob.js';
 import { runExpirePricesJob } from './expirePricesJob.js';
 import { runExpireUnansweredOrdersJob } from './expireUnansweredOrdersJob.js';
 import { runExpireUnconfirmedChangesJob } from './expireUnconfirmedChangesJob.js';
@@ -19,6 +20,7 @@ const JOBS = [
   },
   { name: 'Aggregation shortfall', schedule: '*/5 * * * *', run: runAggregationShortfallJob },
   { name: 'Expire unpaid orders', schedule: '*/5 * * * *', run: runExpireUnpaidOrdersJob },
+  { name: 'Auto-accept delivery', schedule: '*/5 * * * *', run: runAutoAcceptDeliveryJob },
 ];
 
 let tasks = [];

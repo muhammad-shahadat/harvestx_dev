@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 18. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 19. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -6472,6 +6472,260 @@
               ]
             },
             "description": "Administrators holding `logistics`. For a shipment in delivery_exception. resolution reschedule (rescheduled_to in the future): back to in_transit with failed attempts reset; a completed run reopens. resolution cancel (refund_amount, \"0\" for none; optional affects_product_value, default true): the order is cancelled and a requested refund created. reason always; optional notes. 422 REFUND_ABOVE_PAID. 409 INVALID_SHIPMENT_STATUS, ORDER_CANCELLATION_PENDING. FR-22c, FR-22e, FR-29a."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Acceptance and Complaints",
+      "description": "FR-30. A delivered order is accepted or complained about within its inspection period; afterwards the Auto-accept delivery job accepts it.",
+      "item": [
+        {
+          "name": "Orders - Accept delivery",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/accept-delivery",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "accept-delivery"
+              ]
+            },
+            "description": "The order's buyer, within the inspection period. Completes the order and writes the farmer's settlement. 404 for anyone else. 409 INSPECTION_PERIOD_ENDED, DELIVERY_ALREADY_ACCEPTED, COMPLAINT_ALREADY_RAISED, DELIVERY_NOT_AWAITING_ACCEPTANCE. FR-30b, FR-30g, FR-31h."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Raise complaint",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "damage",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Two sacks were torn",
+                  "type": "text"
+                },
+                {
+                  "key": "affected_quantity",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/complaints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "complaints"
+              ]
+            },
+            "description": "The order's buyer, within the inspection period, once per order. Multipart; up to 5 photos in evidence (or send JSON without them). type: missing_quantity, wrong_crop, damage, spoilage or spec_mismatch. 201. 422 AFFECTED_QUANTITY_TOO_LARGE; 409 as for accept delivery. Rate limited. FR-30c, FR-30h."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - List mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/complaints?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Complaints on your own orders, as buyer or farmer. Optional status: open, farmer_responded, resolved. FR-30f."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - Get",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/complaints/{{complaintId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints",
+                "{{complaintId}}"
+              ]
+            },
+            "description": "The buyer, the farmer, or an administrator holding `refunds`: the complaint, its responses and evidence ids. 404 for anyone else. FR-30e, FR-30f."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - Evidence link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/complaints/{{complaintId}}/evidence/{{attachmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints",
+                "{{complaintId}}",
+                "evidence",
+                "{{attachmentId}}"
+              ]
+            },
+            "description": "A signed link that expires after five minutes. Same callers as Get. FR-30c, FR-40d."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - Respond",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "body",
+                  "value": "The sacks were sound at pickup",
+                  "type": "text"
+                },
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/complaints/{{complaintId}}/responses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "complaints",
+                "{{complaintId}}",
+                "responses"
+              ]
+            },
+            "description": "A party (the farmer even after verification was withdrawn) or an administrator holding `refunds`. Multipart or JSON; optional photos in evidence. The farmer's reply sets farmer_responded. 201. 409 COMPLAINT_ALREADY_RESOLVED. Rate limited. FR-30e."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - Admin queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/complaints?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "complaints"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Administrators holding `refunds`. Unresolved first, oldest first. Optional status and order_id. FR-30f, FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Complaints - Resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"partial_refund\",\n  \"amount\": \"100.00\",\n  \"reason\": \"Photos show the damage\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/complaints/{{complaintId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "complaints",
+                "{{complaintId}}",
+                "resolve"
+              ]
+            },
+            "description": "Administrators holding `refunds`. outcome rejected, adjustment (amount: taken from the farmer only), partial_refund (amount; optional affects_product_value, default true) or full_refund. reason always. Refunds are created as requested: approve and process them under Refunds. 422 AMOUNT_REQUIRED, AMOUNT_NOT_ALLOWED, AMOUNT_ABOVE_FARMER_SHARE, REFUND_ABOVE_PAID. 409 COMPLAINT_ALREADY_RESOLVED, PAYMENT_NOT_REFUNDABLE. FR-30f, FR-31d, FR-36h."
           },
           "response": []
         }

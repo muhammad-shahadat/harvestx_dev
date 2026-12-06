@@ -191,7 +191,8 @@ export const scopeFilter = (index) =>
 
 // The deadline checks use the database clock, the one the expiry jobs use.
 const LOCK_COLUMNS = `o.id, o.order_number, o.buyer_id, o.farmer_id, o.listing_id, o.order_status,
-         o.payment_status, o.delivery_status,
+         o.payment_status, o.delivery_status, o.acceptance_status,
+         o.inspection_ends_at > now() AS within_inspection_period,
          o.acceptance_deadline_at > now() AS within_acceptance_period,
          o.payment_deadline_at <= now() AS payment_period_ended,
          o.aggregation_pool_id, o.shortfall_choice,
@@ -665,6 +666,72 @@ export const lockDueUnpaidOrder = async (client, orderId) => {
        FROM orders o
        JOIN order_snapshots s ON s.id = o.current_snapshot_id
       WHERE o.id = $1 AND o.order_status = 'awaiting_payment' AND o.payment_deadline_at <= now()
+        FOR UPDATE OF o SKIP LOCKED`,
+    [orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// --- Acceptance and complaints (FR-30) -----------------------------------------------------------
+
+// FR-30b, FR-30d, FR-30g: acceptance completes the order. `buyer_accepted_at` records only the
+// buyer's own acceptance; an automatic one is timed by its history row. Call with the order locked.
+export const markDeliveryAccepted = async (client, scope, orderId, status) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders o
+        SET acceptance_status = $3::text::acceptance_status, order_status = 'completed',
+            buyer_accepted_at = CASE WHEN $3::text = 'accepted' THEN now() END
+      WHERE o.id = $1 AND ${scopeFilter(2)} AND o.order_status = 'confirmed'
+        AND o.acceptance_status = 'pending'`,
+    [orderId, scopeValue(scope), status],
+  );
+  return rowCount > 0;
+};
+
+// FR-30c: the order's buyer only.
+export const markOrderComplained = async (client, buyerId, orderId) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders SET acceptance_status = 'complained'
+      WHERE id = $2 AND buyer_id = $1 AND acceptance_status = 'pending'`,
+    [buyerId, orderId],
+  );
+  return rowCount > 0;
+};
+
+// FR-30f: the resolution closes the order. Staff only (the route requires `refunds`).
+export const completeComplainedOrder = async (client, orderId) => {
+  const { rowCount } = await client.query(
+    `UPDATE orders SET order_status = 'completed'
+      WHERE id = $1 AND order_status = 'confirmed' AND acceptance_status = 'complained'`,
+    [orderId],
+  );
+  return rowCount > 0;
+};
+
+// FR-30d: what the auto-accept job may act on, by the database clock.
+const INSPECTION_OVER = `o.acceptance_status = 'pending' AND o.inspection_ends_at <= now()
+        AND o.order_status = 'confirmed' AND o.delivery_status = 'delivered'
+        AND NOT EXISTS (SELECT 1 FROM complaints c
+                         WHERE c.order_id = o.id AND c.status <> 'resolved')`;
+
+export const findDueInspectionOrderIds = async (client, { afterId, limit }) => {
+  const { rows } = await client.query(
+    `SELECT o.id
+       FROM orders o
+      WHERE ${INSPECTION_OVER} AND ($1::uuid IS NULL OR o.id > $1::uuid)
+      ORDER BY o.id
+      LIMIT $2`,
+    [afterId, limit],
+  );
+  return rows.map((row) => row.id);
+};
+
+// Rechecked under the lock; a row another transaction holds is skipped until the next run.
+export const lockDueInspectionOrder = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT o.id, o.order_number, o.buyer_id, o.farmer_id
+       FROM orders o
+      WHERE o.id = $1 AND ${INSPECTION_OVER}
         FOR UPDATE OF o SKIP LOCKED`,
     [orderId],
   );

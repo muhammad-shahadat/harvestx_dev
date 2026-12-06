@@ -5,6 +5,12 @@ import {
 } from '../controllers/aggregationController.js';
 import { handleCreateCancellationRequest } from '../controllers/cancellationRequestController.js';
 import { handleListOrderRefunds } from '../controllers/refundController.js';
+import { handleAcceptDelivery, handleCreateComplaint } from '../controllers/complaintController.js';
+import {
+  COMPLAINT_EVIDENCE_FIELD,
+  COMPLAINT_FIELD_BYTES,
+  MAX_COMPLAINT_PHOTOS,
+} from '../config/complaints.js';
 import {
   handleAcceptOrder,
   handleCancelOrder,
@@ -43,11 +49,14 @@ import { authenticate } from '../middlewares/authenticate.js';
 import { requireActiveAccount, requireRole, staffRouteFor } from '../middlewares/authorize.js';
 import { noStore } from '../middlewares/noStore.js';
 import {
+  complaintLimiter,
   orderCreateLimiter,
   paymentCreateLimiter,
   receiptCodeLimiter,
 } from '../middlewares/rateLimit.js';
+import { uploadImages } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
+import { complaintIdValidator, createComplaintValidator } from '../validators/complaintValidator.js';
 import {
   acceptOrderValidator,
   cancelOrderValidator,
@@ -213,5 +222,19 @@ orderRoute.get('/:id/shipment', orderIdValidator, validate, handleGetOrderShipme
 // FR-28a to FR-28c, decision 19: either party, the farmer whatever their current role; the model
 // matches the party. The operator and the handover photos stay with staff.
 orderRoute.get('/:id/pickup-record', orderIdValidator, validate, handleGetOrderPickupRecord);
+
+// FR-30b, FR-30c, FR-30g: the order's buyer only, within the inspection period; the model matches
+// the buyer. Like any order in progress it continues for a suspended account (FR-2f).
+orderRoute.post('/:id/accept-delivery', complaintIdValidator, validate, handleAcceptDelivery);
+orderRoute.post(
+  '/:id/complaints',
+  complaintLimiter,
+  uploadImages([{ name: COMPLAINT_EVIDENCE_FIELD, maxCount: MAX_COMPLAINT_PHOTOS }], {
+    fieldSize: COMPLAINT_FIELD_BYTES,
+  }),
+  createComplaintValidator,
+  validate,
+  handleCreateComplaint,
+);
 
 export default orderRoute;

@@ -27,11 +27,6 @@
 
 
 
-**Step 18 – Pickup & Delivery Operations**
-```bash
-
-```
-
 **Step 19 – Delivery Acceptance & Complaints**
 ```bash
 git commit -m "feat(logistics): implement delivery acceptance, complaint management, evidence handling, and auto-acceptance"

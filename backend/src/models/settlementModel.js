@@ -1,10 +1,10 @@
-// FR-31d, FR-31h, FR-25e. Settlements are written by step 20; a refund that relates to product
-// value only adds a new version with the refund deducted. Staff only (the routes require a
-// permission); call with the order locked. Lock order: order, refund, settlement.
+// FR-31d, FR-31h, FR-25e, FR-30h. The first version is written when the delivery is accepted or
+// its complaint resolved; a later refund of product value adds a version with it deducted. Rows
+// belong to an order the caller has verified and locked. Lock order: order, refund, settlement.
 
 export const lockCurrentSettlement = async (client, orderId) => {
   const { rows } = await client.query(
-    `SELECT id, version, net_payable::text AS net_payable
+    `SELECT id, version, quantity_basis, net_payable::text AS net_payable
        FROM settlements
       WHERE order_id = $1 AND is_current
         FOR UPDATE`,
@@ -47,4 +47,115 @@ export const findOverpayment = async (client, orderId, netPayable) => {
     [orderId, netPayable],
   );
   return rows[0];
+};
+
+// A pickup shortage lowers the product value itself, so its refund is never deducted as well.
+const NOT_PICKUP_SHORTAGE = `NOT EXISTS (SELECT 1 FROM quantity_adjustments qa
+                         WHERE qa.refund_id = r.id AND qa.kind = 'shortage')`;
+
+// FR-31d, FR-31e: the statement of an order, from its own snapshot (FR-38b). The quantity is the
+// agreed one, unless pickup changed what the buyer pays for: a shortage beyond tolerance, or an
+// approved excess (already in the snapshot). No delivery or platform charge enters it.
+const DRAFT = `WITH base AS (
+       SELECT o.id AS order_id, s.unit_price, s.commission_rate,
+              coalesce(sh.actual_qty, s.quantity) AS quantity,
+              greatest(s.subtotal + coalesce(sh.price_adjustment, 0), 0)::numeric(14,2)
+                AS product_value,
+              CASE WHEN sh.id IS NOT NULL
+                     OR EXISTS (SELECT 1 FROM quantity_adjustments qa
+                                 WHERE qa.order_id = o.id AND qa.kind = 'excess'
+                                   AND qa.buyer_decision = 'approved')
+                   THEN 'actual' ELSE 'accepted' END AS quantity_basis
+         FROM orders o
+         JOIN order_snapshots s ON s.id = o.current_snapshot_id
+         LEFT JOIN quantity_adjustments sh
+                ON sh.order_id = o.id AND sh.kind = 'shortage' AND NOT sh.within_tolerance
+        WHERE o.id = $1
+     ),
+     draft AS (
+       SELECT b.*, round(b.product_value * b.commission_rate, 2)::numeric(14,2)
+                AS commission_amount,
+              f.processed AS refunds_deducted, f.pending AS refunds_pending
+         FROM base b
+        CROSS JOIN LATERAL (
+          SELECT coalesce(sum(r.amount) FILTER (WHERE r.status = 'processed'), 0)::numeric(14,2)
+                   AS processed,
+                 coalesce(sum(r.amount) FILTER (WHERE r.status IN ('requested', 'approved')), 0)
+                   ::numeric(14,2) AS pending
+            FROM refunds r
+           WHERE r.order_id = b.order_id AND r.affects_product_value AND ${NOT_PICKUP_SHORTAGE}
+        ) f
+     )`;
+
+// What can still be taken from the farmer's share before it would fall below zero, counting
+// refunds that are decided but not yet paid back.
+export const findFarmerShare = async (client, orderId) => {
+  const { rows } = await client.query(
+    `${DRAFT}
+     SELECT greatest(product_value - commission_amount - refunds_deducted - refunds_pending, 0)
+              ::numeric(14,2)::text AS available
+       FROM draft`,
+    [orderId],
+  );
+  return rows[0].available;
+};
+
+// FR-31h: the first version. UNIQUE (order_id, version) refuses a second one.
+export const insertFirstSettlement = async (client, orderId, adjustment) => {
+  await client.query(
+    `${DRAFT}
+     INSERT INTO settlements (order_id, version, quantity_basis, quantity, unit_price,
+                              product_value, commission_rate, commission_amount,
+                              refunds_deducted, adjustments_deducted, eligibility)
+     SELECT order_id, 1, quantity_basis, quantity, unit_price, product_value, commission_rate,
+            commission_amount, refunds_deducted, $2::numeric, 'eligible'
+       FROM draft`,
+    [orderId, adjustment],
+  );
+};
+
+export const findCurrentSettlement = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT id, order_id, version, quantity_basis, quantity, unit_price, product_value,
+            commission_rate, commission_amount, refunds_deducted, adjustments_deducted,
+            net_payable, eligibility, hold_reason
+       FROM settlements
+      WHERE order_id = $1 AND is_current`,
+    [orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// FR-30h, FR-31g, FR-25e: the current version waits while a complaint is open or a refund of
+// product value is still to be paid back. Only these two holds are set or lifted here.
+export const syncSettlementHold = async (client, orderId) => {
+  await client.query(
+    `UPDATE settlements st
+        SET eligibility = CASE WHEN h.reason IS NULL THEN 'eligible' ELSE 'held' END,
+            hold_reason = h.reason
+       FROM (SELECT CASE
+               WHEN EXISTS (SELECT 1 FROM complaints c
+                             WHERE c.order_id = $1 AND c.status <> 'resolved')
+                 THEN 'open_complaint'
+               WHEN EXISTS (SELECT 1 FROM refunds r
+                             WHERE r.order_id = $1 AND r.affects_product_value
+                               AND r.status IN ('requested', 'approved')
+                               AND ${NOT_PICKUP_SHORTAGE})
+                 THEN 'refund_pending'
+             END AS reason) h
+      WHERE st.order_id = $1 AND st.is_current
+        AND (st.eligibility = 'eligible'
+             OR st.hold_reason IN ('open_complaint', 'refund_pending'))
+        AND st.hold_reason IS DISTINCT FROM h.reason`,
+    [orderId],
+  );
+};
+
+export const isPickupShortageRefund = async (client, refundId) => {
+  const { rows } = await client.query(
+    `SELECT EXISTS (SELECT 1 FROM quantity_adjustments
+                     WHERE refund_id = $1 AND kind = 'shortage') AS found`,
+    [refundId],
+  );
+  return rows[0].found;
 };

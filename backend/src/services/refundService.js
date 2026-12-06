@@ -33,7 +33,9 @@ import {
 import {
   findOverpayment,
   insertSettlementWithRefund,
+  isPickupShortageRefund,
   lockCurrentSettlement,
+  syncSettlementHold,
 } from '../models/settlementModel.js';
 import { compareDecimal } from '../utils/decimalText.js';
 import { auditChange } from './auditService.js';
@@ -95,8 +97,12 @@ const writeRefund = async (client, actor, order, payment, data, field) => {
     category: data.category,
     affectsProductValue: data.affectsProductValue,
     cancellationRequestId: data.cancellationRequestId ?? null,
+    complaintId: data.complaintId ?? null,
     requestedBy: actor.actorId,
   });
+  if (data.affectsProductValue) {
+    await syncSettlementHold(client, order.id);
+  }
   await recordChange(client, order, 'refund', {
     from: null,
     to: 'requested',
@@ -116,6 +122,7 @@ const writeRefund = async (client, actor, order, payment, data, field) => {
       category: data.category,
       affects_product_value: data.affectsProductValue,
       cancellation_request_id: data.cancellationRequestId ?? null,
+      complaint_id: data.complaintId ?? null,
     },
   });
   await notifyBuyer(client, order, REFUND_NOTIFICATIONS.requested, { id, amount: data.amount });
@@ -201,6 +208,24 @@ export const createShortageRefund = async (client, actor, order, { amount, reaso
   return { id, amount: capped };
 };
 
+// FR-30f, FR-25c: one refund decided by a complaint resolution. Call with the order locked and a
+// payment from findRefundablePayments. Returns the refund id.
+export const createComplaintRefund = (
+  client,
+  actor,
+  order,
+  payment,
+  { complaintId, amount, affectsProductValue, reason },
+) =>
+  writeRefund(
+    client,
+    actor,
+    order,
+    payment,
+    { amount, reason, category: 'complaint', affectsProductValue, complaintId },
+    'amount',
+  );
+
 const lockStaffRefund = async (client, refundId) => {
   const orderId = await findRefundOrderId(client, refundId);
   if (!orderId) {
@@ -262,11 +287,15 @@ export const prepareRefundProcessing = async (client, refundId, gatewayName) => 
 };
 
 // FR-25e, FR-31d, decision 14: a refund of product value lowers what the farmer is owed. Only a
-// settlement that already exists (step 20 writes them) gets a new version; if the farmer was paid
-// more than the new net payable, payout staff recover it by hand.
+// settlement that already exists gets a new version (a first version written later counts the
+// refund itself); if the farmer was paid more than the new net payable, payout staff recover it.
 const deductFromSettlement = async (client, order, refund) => {
   const current = await lockCurrentSettlement(client, order.id);
   if (!current) {
+    return null;
+  }
+  // An actual-quantity statement already leaves the missing goods out of the product value.
+  if (current.quantity_basis === 'actual' && (await isPickupShortageRefund(client, refund.id))) {
     return null;
   }
   const next = await insertSettlementWithRefund(client, current.id, refund.amount);
@@ -368,5 +397,7 @@ export const recordRefundOutcome = async (client, actor, refundId, answer) => {
   } else if (answer.status === 'failed') {
     await applyFailed(client, actor, order, refund, answer);
   }
+  // A paid or refused refund no longer holds the farmer's statement.
+  await syncSettlementHold(client, order.id);
   return { outcome: answer.status, refund: await findRefundForStaff(client, refund.id) };
 };
