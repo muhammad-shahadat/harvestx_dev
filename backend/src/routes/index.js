@@ -39,6 +39,7 @@ import orderRoute from './orderRoute.js';
 import paymentRoute from './paymentRoute.js';
 import policyRoute from './policyRoute.js';
 import priceEntryRoute from './priceEntryRoute.js';
+import priceGapRoute from './priceGapRoute.js';
 import promotionRoute from './promotionRoute.js';
 import quantityAdjustmentRoute from './quantityAdjustmentRoute.js';
 import reportRoute from './reportRoute.js';
@@ -94,6 +95,7 @@ apiRoute.use('/admin', adminMasterDataRoute);
 apiRoute.use('/admin', deliveryCoverageRoute);
 apiRoute.use('/admin', adminPaymentRoute);
 apiRoute.use('/admin', adminPayoutRoute);
+apiRoute.use(priceGapRoute);
 apiRoute.use(masterDataRoute);
 
 export default apiRoute;

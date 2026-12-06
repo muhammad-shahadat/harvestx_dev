@@ -32,10 +32,6 @@
 
 
 
-**Step 21 – Demand Requests & Offers**
-```bash
-git commit -m "feat(demand): implement demand requests, farmer offers, offer management, and order creation from offers"
-```
 
 **Step 22 – Price Gap & Savings**
 ```bash
@@ -60,7 +56,7 @@ Step	Module / Feature	API count
 
 
 
-21	Demand & Offers	15
+
 22	Price Gap	2
 23	Dashboards & Reports	20
 	Total	253

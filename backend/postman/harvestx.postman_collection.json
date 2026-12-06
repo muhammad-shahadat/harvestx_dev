@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 21. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 22. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -7762,6 +7762,69 @@
               ]
             },
             "description": "Admin with listing_moderation; audited. 409 OFFER_ALREADY_REMOVED. FR-41i."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Price gap and savings",
+      "item": [
+        {
+          "name": "Price gaps - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/price-gaps?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "price-gaps"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Any logged-in user. Farm-gate, Dhaka retail and HarvestX median asking price per kg, by crop. A missing figure says \"No recent data\". FR-42a, FR-42b, FR-42f, FR-42g, FR-42i."
+          },
+          "response": []
+        },
+        {
+          "name": "Price gaps - Crop detail and earnings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/crops/{{cropId}}/price-gap?quantity_kg=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "crops",
+                "{{cropId}}",
+                "price-gap"
+              ],
+              "query": [
+                {
+                  "key": "quantity_kg",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Any logged-in user. quantity_kg is optional. earnings is null with \"No recent data\" when any input is missing. 404 CROP_NOT_FOUND. FR-34f, FR-42a to FR-42d, FR-42f to FR-42i."
           },
           "response": []
         }
