@@ -60,3 +60,13 @@ Step 20 (payout) বানানোর সময় settlement-এ price_adjustm
 একক রূপান্তরে সামান্য পূর্ণসংখ্যার পার্থক্য আসে (৮০০০ টাকা হয়ে প্রায় ৮০০০.৪৪)। গ্রহণযোগ্য।
 ব্লক করা কৃষক আগের offer-এর লেখা বদলাতে পারে। LATER.md-তে লিখে রাখুন।
 locked offer-এর listing পরে archive হলে নতুন listing জোড়া যায় না। এটাও LATER.md-তে।
+
+
+LATER.md-তে এই লাইনগুলো যোগ করুন (আপনার সংস্করণে, ওভাররাইট করবেন না):
+
+Step 18B: ক্রেতা বাড়তি পরিমাণের সিদ্ধান্ত না নিলে shipment pickup-এ আটকে থাকে। বাতিলের job লাগবে।
+Step 19: gateway-তে refund ব্যর্থ হলে hold উঠে যায়। admin-কে হাতে নতুন refund বানাতে হবে।
+Step 20: payout চলাকালীন refund হলে settlement.recovery_needed, হাতে আদায়।
+Step 21: ব্লক করা কৃষক আগের offer-এর লেখা বদলাতে পারে। locked offer-এর listing archive হলে নতুন listing জোড়া যায় না।
+Step 23: support লেখা mask হয় না। export-এ audit নেই।
+orders test (policy না থাকলে 409) সবসময় skip হয়, ঠিক করতে হবে।

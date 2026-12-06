@@ -33,10 +33,7 @@
 
 
 
-**Step 22 – Price Gap & Savings**
-```bash
-git commit -m "feat(pricing): implement crop price gap analysis and savings APIs"
-```
+
 
 **Step 23 – Dashboards, Support & Reports**
 ```bash
@@ -57,6 +54,6 @@ Step	Module / Feature	API count
 
 
 
-22	Price Gap	2
+
 23	Dashboards & Reports	20
 	Total	253

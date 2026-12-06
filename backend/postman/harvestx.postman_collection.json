@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 22. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 23. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -7825,6 +7825,670 @@
               ]
             },
             "description": "Any logged-in user. quantity_kg is optional. earnings is null with \"No recent data\" when any input is missing. 404 CROP_NOT_FOUND. FR-34f, FR-42a to FR-42d, FR-42f to FR-42i."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboards",
+      "description": "FR-35. Counts and the first five records of each section.",
+      "item": [
+        {
+          "name": "Dashboards - Farmer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboards/farmer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboards",
+                "farmer"
+              ]
+            },
+            "description": "Farmer only (403 otherwise). Listings, inquiries, orders, payouts and demand offers. FR-35a."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboards - Buyer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboards/buyer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboards",
+                "buyer"
+              ]
+            },
+            "description": "Buyer only. Conversations, orders, payments, deliveries and demand requests with offer counts. FR-35b."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboards - Administrator",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboards/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboards",
+                "admin"
+              ]
+            },
+            "description": "Administrator only. Only the sections the permissions cover: approvals, listing_moderation, reports, refunds (complaints and refunds), payouts, reconciliation, logistics (aggregation). FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboards - Logistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboards/logistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboards",
+                "logistics"
+              ]
+            },
+            "description": "Staff with logistics. Orders awaiting a plan or assignment, pickups, shipments, exceptions and the caller’s threshold notices. FR-35d."
+          },
+          "response": []
+        },
+        {
+          "name": "Dashboards - General user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboards/general",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dashboards",
+                "general"
+              ]
+            },
+            "description": "General user only. Profile and the newest application of each kind. FR-35e."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Support",
+      "description": "FR-37c, FR-37d. Send as an ordinary user; the Staff requests need an administrator with reports.",
+      "item": [
+        {
+          "name": "Support - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('supportRequestId', pm.response.json().payload.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "subject",
+                  "value": "Question about my order",
+                  "type": "text"
+                },
+                {
+                  "key": "body",
+                  "value": "I need help with the delivery date.",
+                  "type": "text"
+                },
+                {
+                  "key": "order_id",
+                  "value": "{{orderId}}",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "conversation_id",
+                  "value": "{{conversationId}}",
+                  "type": "text",
+                  "disabled": true
+                },
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-requests"
+              ]
+            },
+            "description": "Any logged-in user; rate limited. Optional order_id or conversation_id must be the caller’s (404 otherwise). Attach up to five images in attachments. 201. FR-37c."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - List own",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-requests?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "The caller’s own requests. Optional status. FR-37d."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-requests/{{supportRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-requests",
+                "{{supportRequestId}}"
+              ]
+            },
+            "description": "Owner, or administrator with reports. Messages and attachment ids. 404 for anyone else. FR-37d."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - Attachment link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-requests/{{supportRequestId}}/attachments/{{attachmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-requests",
+                "{{supportRequestId}}",
+                "attachments",
+                "{{attachmentId}}"
+              ]
+            },
+            "description": "Owner or reports staff. A signed link that expires after five minutes. FR-37d, FR-40d."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - Add message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "body",
+                  "value": "Here is more detail.",
+                  "type": "text"
+                },
+                {
+                  "key": "attachments",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/support-requests/{{supportRequestId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "support-requests",
+                "{{supportRequestId}}",
+                "messages"
+              ]
+            },
+            "description": "Owner or reports staff; rate limited. is_staff is set by the server. 409 SUPPORT_REQUEST_CLOSED. FR-37d."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - Staff queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/support-requests?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "support-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Administrator with reports. Optional status and assigned_to. FR-37d."
+          },
+          "response": []
+        },
+        {
+          "name": "Support - Staff update",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"assigned_to\": \"{{staffId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/support-requests/{{supportRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "support-requests",
+                "{{supportRequestId}}"
+              ]
+            },
+            "description": "Administrator with reports. status and/or assigned_to (an active administrator with reports, or null). Audited. FR-37d, FR-36h."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reconciliation and reports",
+      "description": "FR-38c, FR-38d. Administrator with reconciliation.",
+      "item": [
+        {
+          "name": "Reconciliation - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reconciliation-items?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reconciliation-items"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Optional status, record_type and record_id. FR-35c, FR-38c."
+          },
+          "response": []
+        },
+        {
+          "name": "Reconciliation - Create",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.environment.set('reconciliationItemId', pm.response.json().payload.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"record_type\": \"payment\",\n  \"record_id\": \"{{paymentId}}\",\n  \"provider_ref\": \"example-ref\",\n  \"provider_amount\": \"100.00\",\n  \"discrepancy\": \"The provider statement shows a different amount.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reconciliation-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reconciliation-items"
+              ]
+            },
+            "description": "record_type is payment, refund or payout. The system amount is read from the record. 201; 404 RECORD_NOT_FOUND. FR-38c."
+          },
+          "response": []
+        },
+        {
+          "name": "Reconciliation - Resolve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution_note\": \"Matched with the corrected statement.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reconciliation-items/{{reconciliationItemId}}/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reconciliation-items",
+                "{{reconciliationItemId}}",
+                "resolve"
+              ]
+            },
+            "description": "A note is required. 409 ITEM_ALREADY_RESOLVED. FR-38c."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports-export/orders?from=2026-01-01&to=2026-12-31&format=json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports-export",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Administrator with reconciliation. from and to are Dhaka dates, both included, at most 366 days; format is json or csv. 422 for a bad range. FR-38d."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports-export/payments?from=2026-01-01&to=2026-12-31&format=json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports-export",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Administrator with reconciliation. from and to are Dhaka dates, both included, at most 366 days; format is json or csv. 422 for a bad range. FR-38d."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Refunds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports-export/refunds?from=2026-01-01&to=2026-12-31&format=json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports-export",
+                "refunds"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Administrator with reconciliation. from and to are Dhaka dates, both included, at most 366 days; format is json or csv. 422 for a bad range. FR-38d."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Payouts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports-export/payouts?from=2026-01-01&to=2026-12-31&format=json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports-export",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Administrator with reconciliation. from and to are Dhaka dates, both included, at most 366 days; format is json or csv. 422 for a bad range. FR-38d."
+          },
+          "response": []
+        },
+        {
+          "name": "Reports - Orders by district and crop",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/reports-export/orders-by-district-crop?from=2026-01-01&to=2026-12-31&format=json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "reports-export",
+                "orders-by-district-crop"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-01-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Administrator with reconciliation. from and to are Dhaka dates, both included, at most 366 days; format is json or csv. 422 for a bad range. FR-38d. CSV cells that start like a formula are escaped."
           },
           "response": []
         }

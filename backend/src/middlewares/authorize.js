@@ -36,6 +36,13 @@ export const staffRouteFor = (permission) => (req, res, next) => {
   next(allowed ? undefined : 'route');
 };
 
+// The same for a path whose staff route is for administrators only: a logistics operator holding
+// the permission stays a party there, so their own record is still reachable.
+export const adminRouteFor = (permission) => (req, res, next) => {
+  const allowed = req.user.role === 'admin' && req.user.permissions.includes(permission);
+  next(allowed ? undefined : 'route');
+};
+
 // FR-2e: a suspended account may log in and read, but not start new commercial activity.
 export const requireActiveAccount = (req, res, next) => {
   next(

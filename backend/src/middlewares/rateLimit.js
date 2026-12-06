@@ -67,5 +67,9 @@ export const complaintResponseLimiter = createLimiter({ windowMs: HOUR, limit: 6
 export const payoutMethodLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
 export const accountNumberAccessLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
 
+// Support requests may carry files (FR-37c, FR-40c).
+export const supportRequestLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
+export const supportMessageLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
+
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));
