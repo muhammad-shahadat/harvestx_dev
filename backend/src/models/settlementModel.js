@@ -4,7 +4,7 @@
 
 export const lockCurrentSettlement = async (client, orderId) => {
   const { rows } = await client.query(
-    `SELECT id, version, quantity_basis, net_payable::text AS net_payable
+    `SELECT id, version, quantity_basis, net_payable::text AS net_payable, eligibility, hold_reason
        FROM settlements
       WHERE order_id = $1 AND is_current
         FOR UPDATE`,
@@ -124,6 +124,85 @@ export const findCurrentSettlement = async (client, orderId) => {
     [orderId],
   );
   return rows[0] ?? null;
+};
+
+// --- Statements as read (FR-31d, FR-31h, FR-32e) --------------------------------------------------
+
+// Payouts of every version of the order count: a new version does not forget money already sent.
+const PAYOUT_TOTALS = `CROSS JOIN LATERAL (
+         SELECT coalesce(sum(p.amount) FILTER (WHERE p.status = 'paid'), 0)::numeric(14,2) AS paid,
+                coalesce(sum(p.amount) FILTER (WHERE p.status IN ('pending', 'processing')), 0)
+                  ::numeric(14,2) AS in_progress
+           FROM payouts p WHERE p.order_id = st.order_id
+       ) t`;
+
+const OUTSTANDING = 'greatest(st.net_payable - t.paid - t.in_progress, 0)';
+
+const STATEMENT_COLUMNS = `st.id, st.order_id, o.order_number, st.version, st.quantity_basis,
+         st.quantity, st.unit_price, st.product_value, st.commission_rate, st.commission_amount,
+         st.refunds_deducted, st.adjustments_deducted, st.net_payable, st.eligibility,
+         st.hold_reason, st.computed_at, t.paid AS paid_total, t.in_progress AS in_progress_total,
+         ${OUTSTANDING}::numeric(14,2) AS outstanding`;
+
+const STATEMENT_JOINS = `FROM settlements st
+       JOIN orders o ON o.id = st.order_id
+       ${PAYOUT_TOTALS}`;
+
+// FR-40g: the order's farmer only.
+export const findFarmerStatement = async (client, farmerId, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${STATEMENT_COLUMNS}
+       ${STATEMENT_JOINS}
+      WHERE o.farmer_id = $1 AND st.order_id = $2 AND st.is_current`,
+    [farmerId, orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// Staff only (the routes require `payouts`).
+export const findStatementForStaff = async (client, orderId) => {
+  const { rows } = await client.query(
+    `SELECT ${STATEMENT_COLUMNS}, o.farmer_id
+       ${STATEMENT_JOINS}
+      WHERE st.order_id = $1 AND st.is_current`,
+    [orderId],
+  );
+  return rows[0] ?? null;
+};
+
+// The view is matched against fixed values; nothing of the input reaches the SQL text.
+const VIEW_FILTER = `st.is_current
+        AND ($1::text IS NULL
+             OR ($1 IN ('eligible', 'held') AND st.eligibility = $1)
+             OR ($1 = 'due' AND st.eligibility = 'eligible' AND ${OUTSTANDING} > 0))`;
+
+export const countStatementsForStaff = async (client, view) => {
+  const { rows } = await client.query(
+    `SELECT count(*)::int AS total ${STATEMENT_JOINS} WHERE ${VIEW_FILTER}`,
+    [view],
+  );
+  return rows[0].total;
+};
+
+// FR-35c. Longest waiting first.
+export const findStatementsForStaff = async (client, view, { limit, offset }) => {
+  const { rows } = await client.query(
+    `SELECT ${STATEMENT_COLUMNS}, o.farmer_id, m.status AS payout_method_status
+       ${STATEMENT_JOINS}
+       LEFT JOIN payout_methods m ON m.farmer_id = o.farmer_id AND m.status <> 'superseded'
+      WHERE ${VIEW_FILTER}
+      ORDER BY st.computed_at, st.id
+      LIMIT $2 OFFSET $3`,
+    [view, limit, offset],
+  );
+  return rows;
+};
+
+export const findSettlementOrderId = async (client, settlementId) => {
+  const { rows } = await client.query('SELECT order_id FROM settlements WHERE id = $1', [
+    settlementId,
+  ]);
+  return rows[0]?.order_id ?? null;
 };
 
 // FR-30h, FR-31g, FR-25e: the current version waits while a complaint is open or a refund of

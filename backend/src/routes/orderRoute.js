@@ -5,6 +5,10 @@ import {
 } from '../controllers/aggregationController.js';
 import { handleCreateCancellationRequest } from '../controllers/cancellationRequestController.js';
 import { handleListOrderRefunds } from '../controllers/refundController.js';
+import {
+  handleGetOrderSettlement,
+  handleGetOrderSettlementForStaff,
+} from '../controllers/payoutController.js';
 import { handleAcceptDelivery, handleCreateComplaint } from '../controllers/complaintController.js';
 import {
   COMPLAINT_EVIDENCE_FIELD,
@@ -188,6 +192,17 @@ orderRoute.get(
   handleListOrderInvoicesForStaff,
 );
 orderRoute.get('/:id/invoices', orderPaymentsValidator, validate, handleListOrderInvoices);
+
+// FR-31d, FR-31h, FR-32e, decision 19: the order's farmer, whatever their current role; the model
+// matches the farmer, so the buyer finds nothing. Payout staff have their own query.
+orderRoute.get(
+  '/:id/settlement',
+  staffRouteFor('payouts'),
+  orderIdValidator,
+  validate,
+  handleGetOrderSettlementForStaff,
+);
+orderRoute.get('/:id/settlement', orderIdValidator, validate, handleGetOrderSettlement);
 
 // FR-27c to FR-27e, decision 19: the order's farmer, whatever their current role or account status;
 // the model matches the farmer. Operations staff read the preparation through their own query.

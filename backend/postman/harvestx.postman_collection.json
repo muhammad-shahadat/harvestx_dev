@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 19. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 20. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -6726,6 +6726,504 @@
               ]
             },
             "description": "Administrators holding `refunds`. outcome rejected, adjustment (amount: taken from the farmer only), partial_refund (amount; optional affects_product_value, default true) or full_refund. reason always. Refunds are created as requested: approve and process them under Refunds. 422 AMOUNT_REQUIRED, AMOUNT_NOT_ALLOWED, AMOUNT_ABOVE_FARMER_SHARE, REFUND_ABOVE_PAID. 409 COMPLAINT_ALREADY_RESOLVED, PAYMENT_NOT_REFUNDABLE. FR-30f, FR-31d, FR-36h."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Farmer payouts",
+      "item": [
+        {
+          "name": "Payout method - Get mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/payout-method",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "farmers",
+                "me",
+                "payout-method"
+              ]
+            },
+            "description": "A farmer, or whoever was one and still has an order or settlement awaiting payment. Last four digits only. 404 PAYOUT_METHOD_NOT_FOUND. FR-31a, FR-31c."
+          },
+          "response": []
+        },
+        {
+          "name": "Payout method - Submit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"bank\",\n  \"provider\": \"Example Bank\",\n  \"account_name\": \"Test Farmer\",\n  \"account_number\": \"1234567890123\",\n  \"branch\": \"Savar\",\n  \"routing_number\": \"123456789\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/payout-method",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "farmers",
+                "me",
+                "payout-method"
+              ]
+            },
+            "description": "Replaces the current one with a new row waiting for verification. kind: mfs or bank; a bank needs a 9-digit routing_number, mfs takes none. account_number: 8 to 20 digits. 201. Rate limited. FR-31a, FR-31b, FR-40a."
+          },
+          "response": []
+        },
+        {
+          "name": "Payout methods - Queue (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payout-methods?status=pending_verification&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payout-methods"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending_verification"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Admin with payouts. Oldest first. status defaults to pending_verification. FR-31b, FR-31c."
+          },
+          "response": []
+        },
+        {
+          "name": "Payout methods - Verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Name matches the farmer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payout-methods/{{payoutMethodId}}/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payout-methods",
+                "{{payoutMethodId}}",
+                "verify"
+              ]
+            },
+            "description": "Admin with payouts. reason is optional. 409 PAYOUT_METHOD_NOT_PENDING. FR-31b, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Payout methods - Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The account name does not match\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payout-methods/{{payoutMethodId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payout-methods",
+                "{{payoutMethodId}}",
+                "reject"
+              ]
+            },
+            "description": "Admin with payouts. The farmer is told the reason. 409 PAYOUT_METHOD_NOT_PENDING. FR-31b."
+          },
+          "response": []
+        },
+        {
+          "name": "Payout methods - Reveal account number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Sending the payout\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payout-methods/{{payoutMethodId}}/account-number-accesses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payout-methods",
+                "{{payoutMethodId}}",
+                "account-number-accesses"
+              ]
+            },
+            "description": "Admin with payouts. Writes an audit entry and returns the full account number, with Cache-Control: no-store. 201. 409 PAYOUT_METHOD_SUPERSEDED. Rate limited. Do not save the response as an example. FR-31c, FR-32a, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Settlements - List (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/settlements?status=due&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "settlements"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "due"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Admin with payouts. Current versions. status: eligible, held or due (eligible with money no payout covers). FR-31g, FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Settlement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderId}}/settlement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderId}}",
+                "settlement"
+              ]
+            },
+            "description": "The order's farmer, or an admin with payouts. Current statement and the order's payouts. 404 SETTLEMENT_NOT_FOUND for anyone else and before acceptance. FR-31d, FR-31h, FR-32e."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/payouts?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "farmers",
+                "me",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Your own payout history, also after farmer verification was withdrawn. FR-32e, FR-35a."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - List (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Admin with payouts. Optional status, order_id, farmer_id. FR-32b, FR-35c."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"settlement_id\": \"{{settlementId}}\",\n  \"amount\": \"100.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts"
+              ]
+            },
+            "description": "Admin with payouts. A record only; no money moves. For a retry add retry_of_id and reason. 201 pending. 409 SETTLEMENT_HELD, SETTLEMENT_NOT_CURRENT, PAYOUT_ALREADY_OPEN, PAYOUT_METHOD_NOT_VERIFIED, PAYOUT_RETRY_REQUIRED, PAYOUT_NOT_RETRYABLE, PAYOUT_ALREADY_RETRIED. 422 PAYOUT_ABOVE_NET_PAYABLE, PAYOUT_RETRY_UNKNOWN. FR-31b, FR-31g, FR-32a, FR-32c, FR-32d."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Start processing",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts/{{payoutId}}/start-processing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts",
+                "{{payoutId}}",
+                "start-processing"
+              ]
+            },
+            "description": "Pending only. Checks the hold, the verified method and the cap again. 409 PAYOUT_NOT_PENDING, SETTLEMENT_HELD, PAYOUT_METHOD_NOT_VERIFIED, PAYOUT_ABOVE_NET_PAYABLE. FR-32b, FR-32f."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Mark paid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"TRX-EXAMPLE-1\",\n  \"paid_on\": \"2026-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts/{{payoutId}}/mark-paid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts",
+                "{{payoutId}}",
+                "mark-paid"
+              ]
+            },
+            "description": "Processing only. paid_on is not after today. 409 PAYOUT_NOT_PROCESSING. 422 PAID_ON_IN_FUTURE. FR-32a, FR-32b, FR-32f."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Mark failed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The wallet refused the transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts/{{payoutId}}/mark-failed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts",
+                "{{payoutId}}",
+                "mark-failed"
+              ]
+            },
+            "description": "Pending or processing. 409 PAYOUT_NOT_OPEN. FR-32b, FR-32c, FR-32f."
+          },
+          "response": []
+        },
+        {
+          "name": "Payouts - Reverse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"The bank returned the money\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payouts/{{payoutId}}/reverse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payouts",
+                "{{payoutId}}",
+                "reverse"
+              ]
+            },
+            "description": "Paid only. 409 PAYOUT_NOT_PAID. FR-32b, FR-32c, FR-32f."
           },
           "response": []
         }

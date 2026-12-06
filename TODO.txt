@@ -27,10 +27,7 @@
 
 
 
-**Step 19 – Delivery Acceptance & Complaints**
-```bash
-git commit -m "feat(logistics): implement delivery acceptance, complaint management, evidence handling, and auto-acceptance"
-```
+
 
 **Step 20 – Payouts & Settlements**
 ```bash
@@ -64,8 +61,8 @@ Step	Module / Feature	API count
 
 
 
-18	Logistics & Delivery	26
-19	Complaints	8
+18	
+19	
 20	Payouts & Settlements	15
 21	Demand & Offers	15
 22	Price Gap	2

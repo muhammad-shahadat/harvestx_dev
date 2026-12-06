@@ -602,6 +602,12 @@ export const findOrderRef = async (client, orderId) => {
   return rows[0] ?? null;
 };
 
+// FR-32b: mirrors the payout that changed last, for dashboards; the payouts table owns it. Staff
+// only (the routes require `payouts`); call with the order locked.
+export const setOrderPayoutState = async (client, orderId, status) => {
+  await client.query('UPDATE orders SET payout_state = $2 WHERE id = $1', [orderId, status]);
+};
+
 // FR-21b: the payment lifecycle on the order. Conditional on the value the caller saw.
 export const setOrderPaymentStatus = async (client, scope, orderId, { from, to }) => {
   const { rowCount } = await client.query(

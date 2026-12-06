@@ -27,6 +27,8 @@ export const findPartyHistory = async (client, userId, orderId, { cursor, limit 
        FROM order_status_history h
        JOIN orders o ON o.id = h.order_id
       WHERE o.id = $2 AND (o.buyer_id = $1 OR o.farmer_id = $1)
+        -- FR-31c: what the farmer is paid out is not the buyer's business.
+        AND (h.status_kind <> 'payout' OR o.farmer_id = $1)
         AND ($3::bigint IS NULL OR h.id > $3::bigint)
       ORDER BY h.id
       LIMIT $4`,

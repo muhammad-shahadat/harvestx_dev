@@ -52,3 +52,5 @@ Last updated after Step 16. Tick items off as they are done.
 Step 20 (payout) বানানোর সময় settlement-এ price_adjustment আর ঘাটতির refund হিসাবে ধরতে হবে। Claude Code নিজেই এটা লিখে দিয়েছে। Step 20-এর prompt-এ আমি মনে করিয়ে দেব।
 
 মনে রাখার মতো একটা ছোট ঝুঁকি: নিয়ম ৪। gateway-তে refund ব্যর্থ হলে hold উঠে যায় আর কিছু কাটা হয় না। ক্রেতা তবু টাকা পাওনা থাকলে admin-কে হাতে নতুন refund বানাতে হবে। কাজ চলবে, কিন্তু admin ভুলে গেলে কৃষক পুরো টাকা পেয়ে যাবে। LATER.md-তে একটা লাইন লিখে রাখুন।
+
+"Payout processing-এ থাকা অবস্থায় refund প্রসেস হলে settlement.recovery_needed খবর আসে, admin-কে হাতে আদায় করতে হবে।"

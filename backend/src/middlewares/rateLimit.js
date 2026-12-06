@@ -60,5 +60,9 @@ export const pickupRecordLimiter = createLimiter({ windowMs: HOUR, limit: 60, by
 export const complaintLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
 export const complaintResponseLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });
 
+// Payout details (FR-40c). Staff pay many farmers, but every reveal of a number is deliberate.
+export const payoutMethodLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
+export const accountNumberAccessLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
+
 // For tests, which make many requests from one address.
 export const resetRateLimits = () => Promise.all(stores.map((store) => store.resetAll()));
