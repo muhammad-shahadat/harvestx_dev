@@ -43,6 +43,9 @@ export const conversationStartLimiter = createLimiter({ windowMs: HOUR, limit: 3
 export const chatMessageLimiter = createLimiter({ windowMs: MINUTE, limit: 30, byUser: true });
 export const reportLimiter = createLimiter({ windowMs: HOUR, limit: 10, byUser: true });
 export const orderCreateLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
+// The demand board: a request is shown to many farmers, and each offer notifies a buyer.
+export const demandRequestLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
+export const demandOfferLimiter = createLimiter({ windowMs: HOUR, limit: 30, byUser: true });
 // Each call may reach the payment gateway.
 export const paymentCreateLimiter = createLimiter({ windowMs: HOUR, limit: 20, byUser: true });
 export const paymentVerifyLimiter = createLimiter({ windowMs: HOUR, limit: 60, byUser: true });

@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import { runAggregationShortfallJob } from './aggregationShortfallJob.js';
 import { runAutoAcceptDeliveryJob } from './autoAcceptDeliveryJob.js';
+import { runExpireDemandRequestsJob } from './expireDemandRequestsJob.js';
 import { runExpirePricesJob } from './expirePricesJob.js';
 import { runExpireUnansweredOrdersJob } from './expireUnansweredOrdersJob.js';
 import { runExpireUnconfirmedChangesJob } from './expireUnconfirmedChangesJob.js';
@@ -12,6 +13,8 @@ import { runPurgeTokensJob } from './purgeTokensJob.js';
 const JOBS = [
   { name: 'Purge tokens', schedule: '0 * * * *', run: runPurgeTokensJob },
   { name: 'Auto-expire prices', schedule: '15 * * * *', run: runExpirePricesJob },
+  // Hourly, so requests expire soon after midnight in Dhaka; readers check the date meanwhile.
+  { name: 'Expire demand requests', schedule: '5 * * * *', run: runExpireDemandRequestsJob },
   { name: 'Expire unanswered orders', schedule: '*/5 * * * *', run: runExpireUnansweredOrdersJob },
   {
     name: 'Expire unconfirmed changes',

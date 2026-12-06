@@ -29,10 +29,8 @@
 
 
 
-**Step 20 – Payouts & Settlements**
-```bash
-git commit -m "feat(payouts): implement payout methods, settlements, payout processing, and account access auditing"
-```
+
+
 
 **Step 21 – Demand Requests & Offers**
 ```bash
@@ -61,9 +59,7 @@ Step	Module / Feature	API count
 
 
 
-18	
-19	
-20	Payouts & Settlements	15
+
 21	Demand & Offers	15
 22	Price Gap	2
 23	Dashboards & Reports	20

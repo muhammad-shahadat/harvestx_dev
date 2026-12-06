@@ -10,7 +10,7 @@ import {
   markConversationRead,
   recordMessageSent,
 } from '../models/conversationModel.js';
-import { lockOfferForBuyer, lockOfferForChat } from '../models/demandOfferModel.js';
+import { lockOfferForBuyer, markOfferLocked } from '../models/demandOfferModel.js';
 import { findLiveListingTerms } from '../models/listingBrowseModel.js';
 import { insertMaskingEvent } from '../models/maskingEventModel.js';
 import { hasUnreadFrom, insertMessage } from '../models/messageModel.js';
@@ -66,7 +66,7 @@ export const startConversation = async (client, buyerId, { listingId = null, off
 
   const inserted = await insertConversation(client, { buyerId, farmerId, listingId, offerId });
   if (offerId) {
-    await lockOfferForChat(client, offerId);
+    await markOfferLocked(client, offerId);
   }
   // A parallel start won the insert; its row is committed by now and is the same thread.
   const id = inserted?.id ?? (await findBuyerConversation(client, buyerId, { listingId, offerId })).id;
@@ -159,6 +159,10 @@ export const getOrderDraft = async (client, buyerId, conversationId) => {
   // The farmer of the thread has no order to place, so for them it does not exist.
   if (!conversation || conversation.my_role !== 'buyer') {
     throw conversationNotFound();
+  }
+  // FR-41i: POST /orders refuses it too.
+  if (conversation.offer?.status === 'removed') {
+    throw createHttpError(404, 'Offer not found', { code: 'OFFER_NOT_FOUND' });
   }
   const listingId = conversation.listing_id ?? conversation.offer?.listing_id ?? null;
   if (!listingId) {

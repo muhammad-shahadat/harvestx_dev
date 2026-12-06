@@ -62,6 +62,19 @@ export const lockListingById = async (client, farmerId, listingId) => {
   return rows[0] ?? null;
 };
 
+// FR-41c, FR-19b: what a demand offer may link. Approved means an approved version stands behind
+// the listing; a paused one still counts, a rejected or removed one does not.
+export const findLinkableListing = async (client, farmerId, listingId) => {
+  const { rows } = await client.query(
+    `SELECT id, crop_id,
+            (live_revision_id IS NOT NULL AND status IN ('live', 'paused')) AS is_approved
+       FROM listings
+      WHERE id = $1 AND farmer_id = $2`,
+    [listingId, farmerId],
+  );
+  return rows[0] ?? null;
+};
+
 export const insertListing = async (client, farmerId, listing) => {
   const { rows } = await client.query(
     `INSERT INTO listings (farmer_id, unit_id, available_quantity, min_purchase_quantity,

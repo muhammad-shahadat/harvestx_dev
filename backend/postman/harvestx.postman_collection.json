@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HarvestX API",
-    "description": "Endpoints built in API_PLAN.md Steps 1 to 20. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
+    "description": "Endpoints built in API_PLAN.md Steps 1 to 21. Select the \"HarvestX Local\" environment before sending. All example data is fake.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -4017,7 +4017,7 @@
                 "orders"
               ]
             },
-            "description": "201 for an active, approved buyer (rate limited). proposed_price defaults to the asking price; note and conversation_id are optional. The server computes every amount; totals sent by the client are ignored. 422 ROUTE_NOT_SUPPORTED, QUANTITY_BELOW_MINIMUM, QUANTITY_ABOVE_STOCK, PROPOSED_PRICE_REQUIRED, DELIVERY_DATE_TOO_EARLY; 409 POLICIES_NOT_PUBLISHED. Sets orderId. FR-19, FR-20a, FR-21a."
+            "description": "201 for an active, approved buyer (rate limited). proposed_price defaults to the asking price; note and conversation_id are optional; send offer_id instead of conversation_id to order from a demand offer (see Demand board). The server computes every amount; totals sent by the client are ignored. 422 ROUTE_NOT_SUPPORTED, QUANTITY_BELOW_MINIMUM, QUANTITY_ABOVE_STOCK, PROPOSED_PRICE_REQUIRED, DELIVERY_DATE_TOO_EARLY; 409 POLICIES_NOT_PUBLISHED. Sets orderId. FR-19, FR-20a, FR-21a."
           },
           "response": []
         },
@@ -7224,6 +7224,544 @@
               ]
             },
             "description": "Paid only. 409 PAYOUT_NOT_PAID. FR-32b, FR-32c, FR-32f."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Demand board",
+      "item": [
+        {
+          "name": "Demand requests - Post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('demandRequestId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_id\": \"{{cropId}}\",\n  \"quantity\": \"500\",\n  \"unit_id\": \"{{unitId}}\",\n  \"district_id\": \"{{districtId}}\",\n  \"upazila_id\": \"{{upazilaId}}\",\n  \"required_by\": \"2027-02-01\",\n  \"max_price_per_unit\": \"45.00\",\n  \"notes\": \"Need ripe tomatoes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests"
+              ]
+            },
+            "description": "Active, approved buyer (rate limited). required_by not before today in Dhaka. max_price_per_unit and notes are optional; contact details in notes are hidden. 201. Sets demandRequestId. FR-4d, FR-14c, FR-41a, FR-41h."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand requests - Browse open",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests?district_id={{districtId}}&crop_id={{cropId}}&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests"
+              ],
+              "query": [
+                {
+                  "key": "district_id",
+                  "value": "{{districtId}}"
+                },
+                {
+                  "key": "crop_id",
+                  "value": "{{cropId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Verified farmer. Open requests only, with the business name and type. district_id and crop_id filters are optional. FR-41b."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand requests - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/buyers/me/demand-requests?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "buyers",
+                "me",
+                "demand-requests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Buyer. Own requests with offer_count (active and locked offers). FR-35b, FR-41d."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand requests - Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests/{{demandRequestId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests",
+                "{{demandRequestId}}"
+              ]
+            },
+            "description": "The posting buyer, or a verified farmer while it is open or after offering on it. Others 404. FR-41b, FR-41g."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand requests - Close",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests/{{demandRequestId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests",
+                "{{demandRequestId}}",
+                "close"
+              ]
+            },
+            "description": "The posting buyer. Chats and orders are unaffected. 409 DEMAND_REQUEST_NOT_OPEN. FR-41g."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Make",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('offerId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": \"5\",\n  \"unit_id\": \"{{unitId}}\",\n  \"price_per_unit\": \"1600.00\",\n  \"available_on\": \"2027-01-20\",\n  \"listing_id\": \"{{listingId}}\",\n  \"note\": \"Fresh from this week\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests/{{demandRequestId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests",
+                "{{demandRequestId}}",
+                "offers"
+              ]
+            },
+            "description": "Active, verified farmer (rate limited). listing_id and note are optional; the listing must be your own, approved and of the requested crop. 201. 409 OFFER_ALREADY_EXISTS, DEMAND_REQUEST_NOT_OPEN; 403 OFFER_BLOCKED; 422 LISTING_NOT_APPROVED, LISTING_CROP_MISMATCH. Sets offerId. FR-41c, FR-41g, FR-41h."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - On my request",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-requests/{{demandRequestId}}/offers?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-requests",
+                "{{demandRequestId}}",
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "The posting buyer only. FR-41d, FR-41f."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Mine",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/farmers/me/demand-offers?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "farmers",
+                "me",
+                "demand-offers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Farmer. Own offers with their requests. FR-35a, FR-41f."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-offers/{{offerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-offers",
+                "{{offerId}}"
+              ]
+            },
+            "description": "The offer's farmer or the request's buyer; others 404. FR-41f."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Edit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price_per_unit\": \"1550.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-offers/{{offerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-offers",
+                "{{offerId}}"
+              ]
+            },
+            "description": "The offering farmer, active account, while the offer is active and the request open. Send at least one field; listing_id or note null clears it. 409 OFFER_LOCKED, OFFER_NOT_ACTIVE, DEMAND_REQUEST_NOT_OPEN. FR-41c, FR-41h."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Withdraw",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-offers/{{offerId}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-offers",
+                "{{offerId}}",
+                "withdraw"
+              ]
+            },
+            "description": "The offering farmer, while active. 409 OFFER_LOCKED, OFFER_NOT_ACTIVE. FR-41c."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Link listing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listing_id\": \"{{listingId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-offers/{{offerId}}/listing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-offers",
+                "{{offerId}}",
+                "listing"
+              ]
+            },
+            "description": "The offering farmer, for a locked offer with no listing yet. 409 OFFER_NOT_LOCKED, OFFER_LISTING_ALREADY_LINKED. FR-19b, FR-41e."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Order draft",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demand-offers/{{offerId}}/order-draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demand-offers",
+                "{{offerId}}",
+                "order-draft"
+              ]
+            },
+            "description": "The request's buyer. quantity and proposed_price are the offer converted to the listing's unit through kg. 409 OFFER_LISTING_REQUIRED, LISTING_NOT_AVAILABLE. FR-19b, FR-41e."
+          },
+          "response": []
+        },
+        {
+          "name": "Orders - Create from offer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const value = pm.response.json().payload.id;",
+                  "  if (value) pm.environment.set('orderId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offer_id\": \"{{offerId}}\",\n  \"address_id\": \"{{addressId}}\",\n  \"requested_delivery_date\": \"2027-02-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "description": "The request's buyer. Uses the offer's listing; listing_id, quantity and proposed_price are optional and default to the offer converted to the listing's unit. Locks the offer. 409 OFFER_LISTING_REQUIRED, LISTING_NOT_AVAILABLE; 422 OFFER_LISTING_MISMATCH, QUANTITY_REQUIRED. Sets orderId. FR-19b, FR-41e."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand requests - Remove (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Spam\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/demand-requests/{{demandRequestId}}/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "demand-requests",
+                "{{demandRequestId}}",
+                "remove"
+              ]
+            },
+            "description": "Admin with listing_moderation. Removes the request and its live offers; audited. 409 DEMAND_REQUEST_ALREADY_REMOVED. FR-41i, FR-36h."
+          },
+          "response": []
+        },
+        {
+          "name": "Demand offers - Remove (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Abusive note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/demand-offers/{{offerId}}/remove",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "demand-offers",
+                "{{offerId}}",
+                "remove"
+              ]
+            },
+            "description": "Admin with listing_moderation; audited. 409 OFFER_ALREADY_REMOVED. FR-41i."
           },
           "response": []
         }

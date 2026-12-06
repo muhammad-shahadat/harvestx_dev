@@ -24,12 +24,20 @@ const uuid = (chain, label) => chain.isUUID().withMessage(`${label} is required 
 // GET /listings/:id/delivery-check
 export const deliveryCheckValidator = [paramUuid(), uuid(query('address_id'), 'Address')];
 
+// With an offer as the source, the listing and the quantity may be left to the offer (FR-41e).
+const requiredWithoutOffer = (value, { req }) =>
+  (value ?? null) !== null || (req.body?.offer_id ?? null) === null;
+
 // FR-19c. Only these fields are read: any amount the client sends, such as a total, is dropped by
 // matchedData, because the server computes every charge (FR-19c, FR-21a). The unit is the
 // listing's (decision 12).
 export const createOrderValidator = [
-  uuid(body('listing_id'), 'Listing'),
-  decimalText(body('quantity'), 'Quantity', { scale: 3, min: '0.001', max: QUANTITY_MAX }),
+  uuid(body('listing_id').if(requiredWithoutOffer), 'Listing'),
+  decimalText(body('quantity').if(requiredWithoutOffer), 'Quantity', {
+    scale: 3,
+    min: '0.001',
+    max: QUANTITY_MAX,
+  }),
   // Left out or null: the listing's asking price (FR-19d).
   decimalText(body('proposed_price').optional({ values: 'null' }), 'Proposed price', {
     scale: 2,
@@ -40,6 +48,11 @@ export const createOrderValidator = [
   calendarDate(body('requested_delivery_date'), 'Requested delivery date'),
   clearableLongText('note', 'Note', NOTE_MAX),
   uuid(body('conversation_id').optional({ values: 'null' }), 'Conversation'),
+  // FR-41e: an order from a demand offer. A chat about an offer already names it.
+  uuid(body('offer_id').optional({ values: 'null' }), 'Offer')
+    .bail()
+    .custom((value, { req }) => (req.body.conversation_id ?? null) === null)
+    .withMessage('Send an offer or a conversation, not both'),
 ];
 
 const orderStatus = (field) =>

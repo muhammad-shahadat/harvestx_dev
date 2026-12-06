@@ -8,6 +8,7 @@ import {
 } from '../config/orders.js';
 import { findAddressById } from '../models/addressModel.js';
 import { findConversationById } from '../models/conversationModel.js';
+import { lockOfferForBuyer, markOfferLocked } from '../models/demandOfferModel.js';
 import { findLiveListingForOrder } from '../models/listingBrowseModel.js';
 import { insertMaskingEvent } from '../models/maskingEventModel.js';
 import {
@@ -25,6 +26,12 @@ import { findBuyerProfile } from '../models/profileModel.js';
 import { compareDecimal } from '../utils/decimalText.js';
 import { maskText } from '../utils/mask.js';
 import { checkRoute, routeErrors } from './deliveryCoverageService.js';
+import {
+  listingNotAvailable,
+  offerInListingUnit,
+  offerListingRequired,
+  offerNotFound,
+} from './demandOfferService.js';
 import { notifyUser } from './notificationService.js';
 
 const orderNotFound = () =>
@@ -73,18 +80,28 @@ export const checkDelivery = async (client, buyerId, listingId, addressId) => {
   };
 };
 
-// FR-19b, FR-13g: a chat order must be about the chat's listing (or its offer's listing).
-const sourceFor = async (client, buyerId, listingId, conversationId) => {
-  if (!conversationId) {
-    return { source: 'listing', conversationId: null, offerId: null };
+// FR-19b, FR-41e: the offer is locked until COMMIT, so the farmer cannot change or withdraw it
+// while it is being ordered. Only the buyer of its request finds it.
+const lockOrderedOffer = async (client, buyerId, offerId) => {
+  const offer = await lockOfferForBuyer(client, buyerId, offerId);
+  if (!offer) {
+    throw offerNotFound();
   }
+  return offer;
+};
+
+// FR-19b, FR-13g: a chat order must be about the chat's listing (or its offer's listing).
+const chatSource = async (client, buyerId, listingId, conversationId) => {
   const conversation = await findConversationById(client, buyerId, conversationId);
   // The farmer of a thread places no orders from it, so for them it does not exist.
   if (!conversation || conversation.my_role !== 'buyer') {
     throw createHttpError(404, 'Conversation not found', { code: 'CONVERSATION_NOT_FOUND' });
   }
-  const chatListingId = conversation.listing_id ?? conversation.offer?.listing_id ?? null;
-  if (chatListingId !== listingId) {
+  // Also refuses a chat whose offer an administrator removed (FR-41i).
+  const offer = conversation.offer_id
+    ? await lockOrderedOffer(client, buyerId, conversation.offer_id)
+    : null;
+  if ((conversation.listing_id ?? offer?.listing_id ?? null) !== listingId) {
     throw refuse(
       'CONVERSATION_LISTING_MISMATCH',
       'This chat is about a different listing',
@@ -92,6 +109,42 @@ const sourceFor = async (client, buyerId, listingId, conversationId) => {
     );
   }
   return { source: 'chat', conversationId, offerId: conversation.offer_id };
+};
+
+// FR-19b, FR-41e: the offer's own linked listing, with the offered terms in that listing's unit
+// (decision 12). A closed or expired request does not stop this (FR-41g).
+const fromOffer = async (client, buyerId, offerId, listingId) => {
+  const offer = await lockOrderedOffer(client, buyerId, offerId);
+  if (!offer.listing_id) {
+    throw offerListingRequired();
+  }
+  if (listingId && listingId !== offer.listing_id) {
+    throw refuse('OFFER_LISTING_MISMATCH', 'This offer is for a different listing', 'listing_id');
+  }
+  const listing = await findLiveListingForOrder(client, offer.listing_id);
+  if (!listing || listing.farmer_id !== offer.farmer_id) {
+    throw listingNotAvailable();
+  }
+  return {
+    listing,
+    source: { source: 'offer', conversationId: null, offerId },
+    offered: await offerInListingUnit(client, buyerId, offerId, listing.unit_id),
+  };
+};
+
+// Where the order comes from, which listing it is for, and the terms an offer proposes.
+const resolveSource = async (client, buyerId, data) => {
+  if (data.offer_id) {
+    return fromOffer(client, buyerId, data.offer_id, data.listing_id ?? null);
+  }
+  const listing = await findLiveListingForOrder(client, data.listing_id);
+  if (!listing) {
+    throw listingNotFound();
+  }
+  const source = data.conversation_id
+    ? await chatSource(client, buyerId, listing.id, data.conversation_id)
+    : { source: 'listing', conversationId: null, offerId: null };
+  return { listing, source, offered: null };
 };
 
 // FR-20a: stock and minimum quantity, compared as decimal text.
@@ -132,16 +185,17 @@ export const createOrder = async (client, buyerId, data) => {
       code: 'BUYER_PROFILE_REQUIRED',
     });
   }
-  const listing = await findLiveListingForOrder(client, data.listing_id);
-  if (!listing) {
-    throw listingNotFound();
-  }
+  const { listing, source, offered } = await resolveSource(client, buyerId, data);
   const address = await findDeliveryAddress(client, buyerId, data.address_id);
-  const source = await sourceFor(client, buyerId, listing.id, data.conversation_id ?? null);
 
-  checkQuantity(listing, data.quantity);
-  // FR-19d: the asking price is the default proposal.
-  const unitPrice = data.proposed_price ?? listing.asking_price;
+  // Left out only with an offer, and null when the converted figure fits no order.
+  const quantity = data.quantity ?? offered?.quantity;
+  if (!quantity) {
+    throw refuse('QUANTITY_REQUIRED', 'Enter the quantity', 'quantity');
+  }
+  checkQuantity(listing, quantity);
+  // FR-19d: the asking price is the default proposal; from an offer it is the offered price.
+  const unitPrice = data.proposed_price ?? (offered ? offered.price_per_unit : listing.asking_price);
   if (unitPrice === null || unitPrice === undefined) {
     throw refuse(
       'PROPOSED_PRICE_REQUIRED',
@@ -177,7 +231,7 @@ export const createOrder = async (client, buyerId, data) => {
   const snapshotId = await insertFirstSnapshot(client, {
     orderId: order.id,
     listing,
-    quantity: data.quantity,
+    quantity,
     unitPrice,
     deliveryAddress: {
       address_id: address.id,
@@ -195,6 +249,10 @@ export const createOrder = async (client, buyerId, data) => {
     throw refuse('ORDER_TOO_LARGE', 'The order total is too large', 'quantity');
   }
   await linkFirstSnapshot(client, buyerId, order.id, snapshotId);
+  // FR-41c, FR-41e: ordering locks the offer, as starting a chat does.
+  if (source.offerId) {
+    await markOfferLocked(client, source.offerId);
+  }
   await insertStatusChange(client, {
     orderId: order.id,
     kind: 'order',

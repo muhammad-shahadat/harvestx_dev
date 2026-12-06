@@ -15,7 +15,7 @@ export const createBuyer = async (cleanup, upazila, { status } = {}) => {
   return user;
 };
 
-// Demand requests and offers are built in step 21, so tests write them directly.
+// Written directly, so a chat test does not depend on the demand board endpoints.
 export const createOffer = async (buyer, farmer, ids, upazila, { listingId = null } = {}) => {
   const [demand] = await query(
     `INSERT INTO demand_requests (buyer_id, crop_id, quantity, unit_id, district_id, required_by,
