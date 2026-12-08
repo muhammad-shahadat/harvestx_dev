@@ -1385,6 +1385,10 @@
     "actions": {
       "title": "What you can do",
       "suspended": "Your account is suspended, so you cannot accept orders or agree to changes now.",
+      "pay": {
+        "label": "Pay now",
+        "hint": "Pay securely to confirm your order."
+      },
       "accept": {
         "label": "Accept",
         "hint": "Accept to reserve stock. The buyer then pays."
@@ -1476,6 +1480,87 @@
         "wait": "We will wait longer. You are not charged.",
         "cancel": "Order cancelled. You are not charged."
       }
+    }
+  },
+  "checkout": {
+    "title": "Pay for order {{number}}",
+    "subtitle": "Check the amount, then pay securely.",
+    "breakdown": {
+      "title": "What you pay",
+      "subtotal": "Item value",
+      "delivery_charge": "Delivery charge",
+      "platform_charge": "Service charge",
+      "discount": "Discount",
+      "total": "Total to pay",
+      "afterPlan": "Set after the delivery plan"
+    },
+    "blocked": {
+      "title": "You cannot pay yet",
+      "ALREADY_PAID": "This order is already paid.",
+      "ORDER_CLOSED": "This order is closed.",
+      "AWAITING_FARMER_RESPONSE": "The farmer has not accepted this order yet.",
+      "CHANGES_AWAITING_CONFIRMATION": "The farmer proposed changes. Confirm or decline them first.",
+      "AGGREGATION_THRESHOLD_NOT_REACHED": "This order waits until enough is ordered in its district.",
+      "PAYMENT_PERIOD_ENDED": "The time to pay for this order has ended.",
+      "DELIVERY_PLAN_PENDING": "The delivery charge and schedule are not set yet. You can pay after that."
+    },
+    "inProgress": "You started a payment for this order. Continue where you left off.",
+    "gatewayDown": "Payments are not available now. Try again later.",
+    "payBy": "Pay before",
+    "policies": {
+      "title": "Before you pay",
+      "ack": "I have read the cancellation and quantity change policies and I agree to them.",
+      "unavailable": "The policies for this order are not available now. Try again later."
+    },
+    "pay": "Pay {{amount}}",
+    "continue": "Continue payment",
+    "payHint": "You will go to the secure payment page. The amount is set by HarvestX and cannot be changed.",
+    "backToOrder": "Back to the order"
+  },
+  "payGateway": {
+    "title": "HarvestX Secure Payment",
+    "subtitle": "Choose how you want to pay.",
+    "order": "Order",
+    "amount": "Amount",
+    "method": "Payment method",
+    "methods": {
+      "wallet": "Mobile wallet",
+      "card": "Card"
+    },
+    "payNow": "Pay now",
+    "cancel": "Cancel",
+    "checking": "We are checking your payment. Open the order to see its status."
+  },
+  "payResult": {
+    "title": "Payment",
+    "checking": "Checking your payment…",
+    "notFound": "We could not find this payment. Open the order to see its status.",
+    "viewOrder": "View the order",
+    "checkAgain": "Check again",
+    "tryAgain": "Try again",
+    "paid": {
+      "title": "Payment received",
+      "text": "Order {{number}} is confirmed. The farmer will prepare it for delivery."
+    },
+    "pending": {
+      "title": "Payment not finished yet",
+      "text": "We are still waiting for the payment. Check again in a moment or continue paying."
+    },
+    "closed": {
+      "title": "Payment was not completed",
+      "text": "No money was taken. You can try again."
+    },
+    "late": {
+      "title": "Payment arrived late",
+      "text": "The payment came after the time to pay ended. We will review it or refund it. Contact support if you have questions."
+    },
+    "refunded": {
+      "title": "Payment refunded",
+      "text": "The money for this order was refunded."
+    },
+    "mismatch": {
+      "title": "We are checking your payment",
+      "text": "The amount did not match. We are checking it. Please contact support."
     }
   }
 }

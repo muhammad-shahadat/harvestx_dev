@@ -122,7 +122,7 @@ export default function OrderDetailPage() {
     );
   }
 
-  const panelProps = { actions, suspended, onAction: setDialog };
+  const panelProps = { actions, suspended, onAction: setDialog, orderId: id };
   const hasPanel = builtActions(actions).length > 0;
 
   return (

@@ -1,4 +1,5 @@
-import { Check, Clock, PenLine, X } from 'lucide-react';
+import { Link } from 'react-router';
+import { Check, Clock, CreditCard, PenLine, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,6 +9,7 @@ const A = ORDER_ACTIONS;
 
 /** Look of each button: its icon and its variant. The first, strongest action of a role is the filled one. */
 const LOOK = {
+  [A.PAY]: { icon: CreditCard, variant: 'default' },
   [A.ACCEPT]: { icon: Check, variant: 'default' },
   [A.REJECT]: { icon: X, variant: 'destructive' },
   [A.PROPOSE_CHANGES]: { icon: PenLine, variant: 'outline' },
@@ -19,27 +21,38 @@ const LOOK = {
 
 /**
  * Buttons for the allowed actions, each with one line saying what it does. `suspended` turns off the actions that
- * reserve stock (`NEEDS_ACTIVE_ACCOUNT`); rejecting, declining and cancelling stay open. `onAction` gets the action name.
+ * reserve stock (`NEEDS_ACTIVE_ACCOUNT`); rejecting, declining and cancelling stay open. `onAction` gets the action name. Paying is a link to the checkout page, not a dialog.
  */
-function Buttons({ actions, suspended, onAction, compact }) {
+function Buttons({ actions, suspended, onAction, compact, orderId }) {
   const { t } = useTranslation();
   return (
     <div className={compact ? 'flex flex-wrap gap-2' : 'space-y-4'}>
       {actions.map((action) => {
         const disabled = suspended && NEEDS_ACTIVE_ACCOUNT.includes(action);
         const { icon: Icon, variant } = LOOK[action];
+        const label = (
+          <>
+            <Icon className="size-4" aria-hidden="true" />
+            {t(`orders.actions.${action}.label`)}
+          </>
+        );
         return (
           <div key={action} className={compact ? 'min-w-28 flex-1' : 'space-y-1'}>
-            <Button
-              type="button"
-              className="h-11 w-full"
-              variant={variant}
-              disabled={disabled}
-              onClick={() => onAction(action)}
-            >
-              <Icon className="size-4" aria-hidden="true" />
-              {t(`orders.actions.${action}.label`)}
-            </Button>
+            {action === A.PAY ? (
+              <Button asChild className="h-11 w-full" variant={variant}>
+                <Link to={`/orders/${orderId}/checkout`}>{label}</Link>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="h-11 w-full"
+                variant={variant}
+                disabled={disabled}
+                onClick={() => onAction(action)}
+              >
+                {label}
+              </Button>
+            )}
             {!compact && (
               <p className="text-sm text-muted-foreground">{t(`orders.actions.${action}.hint`)}</p>
             )}
@@ -55,7 +68,7 @@ const blockedBySuspension = (suspended, shown) =>
   suspended && shown.some((action) => NEEDS_ACTIVE_ACCOUNT.includes(action));
 
 /** Desktop: a card in the right column. Renders nothing when there is nothing to do. */
-export function OrderActionCard({ actions, suspended, onAction }) {
+export function OrderActionCard({ actions, suspended, onAction, orderId }) {
   const { t } = useTranslation();
   const shown = builtActions(actions);
   if (shown.length === 0) return null;
@@ -65,7 +78,7 @@ export function OrderActionCard({ actions, suspended, onAction }) {
         <CardTitle className="text-lg">{t('orders.actions.title')}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Buttons actions={shown} suspended={suspended} onAction={onAction} />
+        <Buttons actions={shown} suspended={suspended} onAction={onAction} orderId={orderId} />
         {blockedBySuspension(suspended, shown) && (
           <p className="text-sm text-muted-foreground">{t('orders.actions.suspended')}</p>
         )}
@@ -75,13 +88,13 @@ export function OrderActionCard({ actions, suspended, onAction }) {
 }
 
 /** Mobile: a sticky bar above the bottom navigation holding the actions. */
-export function OrderActionBar({ actions, suspended, onAction }) {
+export function OrderActionBar({ actions, suspended, onAction, orderId }) {
   const { t } = useTranslation();
   const shown = builtActions(actions);
   if (shown.length === 0) return null;
   return (
     <div className="sticky bottom-14 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 md:-mx-6 md:px-6 lg:hidden">
-      <Buttons compact actions={shown} suspended={suspended} onAction={onAction} />
+      <Buttons compact actions={shown} suspended={suspended} onAction={onAction} orderId={orderId} />
       {blockedBySuspension(suspended, shown) && (
         <p className="text-sm text-muted-foreground">{t('orders.actions.suspended')}</p>
       )}

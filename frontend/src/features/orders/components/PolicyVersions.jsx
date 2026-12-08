@@ -9,14 +9,14 @@ import { toLocaleDigits } from '@/lib/format';
 
 /**
  * The policy texts an order is under: kind, version and the text itself (plain text, never HTML), with a link to the
- * policies page. `policies` is the GET /orders/:id/policies payload: { <kind>: { version, body_bn, body_en, effective_from } | null }.
+ * policies page. `kinds` limits which kinds are listed (checkout shows the two a buyer agrees to). `policies` is the GET /orders/:id/policies payload: { <kind>: { version, body_bn, body_en, effective_from } | null }.
  */
-export default function PolicyVersions({ policies }) {
+export default function PolicyVersions({ policies, kinds = POLICY_KINDS }) {
   const { t } = useTranslation();
   const lang = useLang();
   return (
     <ul className="divide-y">
-      {POLICY_KINDS.map((kind) => {
+      {kinds.map((kind) => {
         const policy = policies?.[kind];
         return (
           <li key={kind} className="space-y-2 py-3 first:pt-0 last:pb-0">

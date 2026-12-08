@@ -93,6 +93,7 @@ export function getOrderActions({ order, checkout, pickupRecord, aggregation } =
 
 /** The actions that have a button, in the order the panel shows them. */
 const BUILT = [
+  A.PAY,
   A.ACCEPT,
   A.REJECT,
   A.PROPOSE_CHANGES,
