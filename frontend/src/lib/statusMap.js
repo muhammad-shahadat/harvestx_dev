@@ -81,6 +81,12 @@ export const STATUS_VARIANTS = {
     failed: 'danger',
     reversed: 'danger',
   },
+  payoutMethod: {
+    verified: 'success',
+    pending_verification: 'warning',
+    rejected: 'danger',
+    superseded: 'neutral',
+  },
   shipment: {
     delivered: 'success',
     delivery_attempted: 'warning',

@@ -450,7 +450,14 @@
       "open": "Open",
       "farmer_responded": "Farmer replied",
       "resolved": "Resolved"
-    }
+    },
+    "payoutMethod": {
+      "pending_verification": "Being checked",
+      "verified": "Verified",
+      "rejected": "Not accepted",
+      "superseded": "Replaced"
+    },
+    "offer": {}
   },
   "theme": {
     "label": "Theme",
@@ -590,7 +597,7 @@
     "welcome": "Welcome, {{name}}",
     "role": {
       "general_user": "Browse the market, or apply to become a farmer or buyer.",
-      "farmer": "Your listings and orders will be here.",
+      "farmer": "Your orders, listings and payouts at a glance.",
       "buyer": "Browse the market and place orders.",
       "admin": "Run the platform.",
       "logistics_operator": "Run deliveries."
@@ -1926,6 +1933,78 @@
         "held": "On hold"
       },
       "noCharges": "The buyer pays the delivery and platform charges. They are not taken from your payment."
+    },
+    "method": {
+      "title": "Payout account",
+      "subtitle": "This is where HarvestX sends your money.",
+      "current": "Current account",
+      "none": "You have not added a payout account yet.",
+      "addTitle": "Add a payout account",
+      "newTitle": "Add a new payout account",
+      "replaceNote": "A new account replaces the current one after our team verifies it. Until then, payouts use the verified account.",
+      "kind": "Type",
+      "kinds": {
+        "mfs": "Mobile wallet",
+        "bank": "Bank account"
+      },
+      "provider": "Provider",
+      "bankName": "Bank name",
+      "bankNameHint": "For example: Sonali Bank",
+      "walletName": "Wallet provider",
+      "walletNameHint": "For example: bKash, Nagad",
+      "accountName": "Account holder name",
+      "accountNumber": "Account number",
+      "accountNumberHint": "Digits only, 8 to 20. Spaces and hyphens are ignored. We only show the last 4 digits later.",
+      "accountNumberRule": "Enter 8 to 20 digits",
+      "masked": "•••• {{last4}}",
+      "branch": "Branch (optional)",
+      "routing": "Routing number",
+      "routingHint": "9 digits",
+      "routingRule": "Enter the 9-digit routing number",
+      "verifiedAt": "Verified on",
+      "submit": "Send for verification",
+      "saved": "Saved. Our team will verify it.",
+      "statusHelp": {
+        "pending_verification": "Our team is checking this account.",
+        "verified": "This account is ready to receive payouts.",
+        "rejected": "This account was not accepted. Add a new one."
+      }
+    },
+    "history": {
+      "title": "Your payouts",
+      "subtitle": "Money sent to you for delivered orders.",
+      "order": "Order",
+      "amount": "Amount",
+      "status": "Status",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "empty": "No payouts yet",
+      "emptyHelp": "Payouts appear here after a delivered order is settled."
+    }
+  },
+  "farmerHome": {
+    "subtitle": "Your orders, listings and payouts at a glance.",
+    "cards": {
+      "requested": "New order requests",
+      "live": "Live listings",
+      "unread": "Unread messages",
+      "payouts": "Payouts",
+      "offers": "Demand offers"
+    },
+    "charts": {
+      "orders": "Orders by status",
+      "listings": "Listings by status",
+      "payouts": "Payout amount by status"
+    },
+    "lists": {
+      "orders": "Latest orders",
+      "listings": "Latest listings",
+      "payouts": "Latest payouts",
+      "offers": "Latest demand offers",
+      "noOrders": "No orders yet.",
+      "noListings": "No listings yet.",
+      "noPayouts": "No payouts yet.",
+      "noOffers": "No demand offers yet."
     }
   }
 }

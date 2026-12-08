@@ -77,6 +77,7 @@ export const MENU_LINKS = {
   [ROLES.FARMER]: [
     { to: '/farmer/demand-board', label: 'nav.demandBoard', icon: ClipboardList },
     { to: '/farmer/payouts', label: 'nav.payouts', icon: Wallet },
+    { to: '/farmer/payout-method', label: 'payouts.method.title', icon: Wallet },
     { to: '/complaints', label: 'nav.complaints', icon: TriangleAlert },
   ],
   [ROLES.GENERAL_USER]: [],

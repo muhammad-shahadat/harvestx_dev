@@ -36,6 +36,9 @@ const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage')
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
 const ListingDetailPage = lazy(() => import('@/features/browse/pages/ListingDetailPage'));
+const FarmerHomePage = lazy(() => import('@/features/dashboards/pages/FarmerHomePage'));
+const PayoutMethodPage = lazy(() => import('@/features/payouts/pages/PayoutMethodPage'));
+const PayoutsPage = lazy(() => import('@/features/payouts/pages/PayoutsPage'));
 const FarmerListingsPage = lazy(() => import('@/features/listings/pages/FarmerListingsPage'));
 const NewListingPage = lazy(() => import('@/features/listings/pages/NewListingPage'));
 const EditListingPage = lazy(() => import('@/features/listings/pages/EditListingPage'));
@@ -84,8 +87,9 @@ export default function AppRoutes() {
                 <Route path="/apply/buyer" element={<BuyerApplicationPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.FARMER]} />}>
-                {/* Temporary until the farmer home is built. */}
-                <Route path="/farmer" element={<Navigate to="/farmer/listings" replace />} />
+                <Route path="/farmer" element={<FarmerHomePage />} />
+                <Route path="/farmer/payout-method" element={<PayoutMethodPage />} />
+                <Route path="/farmer/payouts" element={<PayoutsPage />} />
                 <Route path="/farmer/listings" element={<FarmerListingsPage />} />
                 <Route path="/farmer/listings/new" element={<NewListingPage />} />
                 <Route path="/farmer/listings/:id" element={<FarmerListingDetailPage />} />
