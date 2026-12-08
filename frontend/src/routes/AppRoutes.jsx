@@ -32,6 +32,11 @@ const ApplicationsPage = lazy(() => import('@/features/applications/pages/Applic
 const AdminApplicationsPage = lazy(() => import('@/features/admin/pages/AdminApplicationsPage'));
 const AdminApplicationDetailPage = lazy(() => import('@/features/admin/pages/AdminApplicationDetailPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
+const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
+const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
+const ListingDetailPage = lazy(() => import('@/features/browse/pages/ListingDetailPage'));
+const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
+const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const DevUiPage = import.meta.env.DEV ? lazy(() => import('@/pages/DevUiPage')) : null;
 
@@ -79,6 +84,11 @@ export default function AppRoutes() {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
             <Route path="/policies" element={<PoliciesPage />} />
+            <Route path="/browse" element={<BrowsePage />} />
+            <Route path="/browse/upazila/:id" element={<UpazilaBrowsePage />} />
+            <Route path="/listings/:id" element={<ListingDetailPage />} />
+            <Route path="/prices" element={<PricesPage />} />
+            <Route path="/prices/:cropId" element={<CropPricePage />} />
           </Route>
 
           {/* Admin and logistics */}
