@@ -89,6 +89,11 @@ export const STATUS_VARIANTS = {
     in_transit: 'progress',
     delivery_exception: 'danger',
   },
+  complaint: {
+    resolved: 'success',
+    open: 'warning',
+    farmer_responded: 'info',
+  },
   aiCheck: {
     match: 'success',
     uncertain: 'warning',

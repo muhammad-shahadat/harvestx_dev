@@ -8,7 +8,7 @@ import { ROLES } from '@/lib/constants';
  */
 const LINKS = {
   order: { built: true, path: (n) => `/orders/${n.entity_id}` },
-  complaint: { built: false, path: (n) => `/complaints/${n.entity_id}` },
+  complaint: { built: true, path: (n) => `/complaints/${n.entity_id}` },
   conversation: { built: true, path: (n) => `/chats/${n.entity_id}` },
   role_application: { built: true, path: () => '/applications' },
   support_request: { built: false, path: (n) => `/support/${n.entity_id}` },

@@ -179,7 +179,4 @@ export function showsPaymentRecords(order) {
  */
 export const NEEDS_ACTIVE_ACCOUNT = [A.ACCEPT, A.PROPOSE_CHANGES, A.CONFIRM_CHANGES];
 
-/** Buttons that are drawn but switched off until the step that builds them (the complaint form is FE-Step 19). */
-export const DISABLED_ACTIONS = [A.REPORT_PROBLEM];
-
 export const builtActions = (actions) => BUILT.filter((action) => actions.includes(action));

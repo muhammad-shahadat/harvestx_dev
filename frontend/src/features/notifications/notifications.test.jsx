@@ -71,7 +71,7 @@ describe('notificationLink', () => {
     expect(notificationLink({ entity_type: 'moon_base', entity_id: '1' }, ROLES.BUYER)).toBe(
       '/notifications',
     );
-    expect(notificationLink({ entity_type: 'complaint', entity_id: '1' }, ROLES.BUYER)).toBe(
+    expect(notificationLink({ entity_type: 'support_request', entity_id: '1' }, ROLES.BUYER)).toBe(
       '/notifications',
     );
     expect(notificationLink({ entity_type: null, entity_id: null }, ROLES.BUYER)).toBe(

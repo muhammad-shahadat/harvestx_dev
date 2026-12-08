@@ -27,6 +27,7 @@ import {
   Tags,
   TrendingUp,
   Truck,
+  TriangleAlert,
   UserCog,
   UserRound,
   Users,
@@ -69,10 +70,14 @@ export const APP_TABS = {
 
 /** Extra links in the avatar menu, before "My account" and "Log out". */
 export const MENU_LINKS = {
-  [ROLES.BUYER]: [{ to: '/buyer/demand-requests', label: 'nav.demandRequests', icon: ClipboardList }],
+  [ROLES.BUYER]: [
+    { to: '/buyer/demand-requests', label: 'nav.demandRequests', icon: ClipboardList },
+    { to: '/complaints', label: 'nav.complaints', icon: TriangleAlert },
+  ],
   [ROLES.FARMER]: [
     { to: '/farmer/demand-board', label: 'nav.demandBoard', icon: ClipboardList },
     { to: '/farmer/payouts', label: 'nav.payouts', icon: Wallet },
+    { to: '/complaints', label: 'nav.complaints', icon: TriangleAlert },
   ],
   [ROLES.GENERAL_USER]: [],
 };

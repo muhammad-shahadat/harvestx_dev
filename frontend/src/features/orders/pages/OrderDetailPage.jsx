@@ -12,6 +12,7 @@ import { PageSkeleton } from '@/components/common/Skeletons';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
+import ComplaintNotice from '@/features/complaints/components/ComplaintNotice';
 import ExcessDecisionDialog from '@/features/fulfilment/components/ExcessDecisionDialog';
 import ExtraQuantityNotice from '@/features/fulfilment/components/ExtraQuantityNotice';
 import InspectionCard from '@/features/fulfilment/components/InspectionCard';
@@ -24,6 +25,8 @@ import { showsPickupCard } from '@/features/fulfilment/pickupRules';
 import VerifiedFarmerBadge from '@/features/browse/components/VerifiedFarmerBadge';
 import { partyName } from '@/features/chat/messages';
 import { useUnitFor } from '@/features/listings/unitLookup';
+import SettlementCard from '@/features/payouts/components/SettlementCard';
+import { showsSettlement } from '@/features/payouts/settlementView';
 import {
   useCancelOrder,
   useConfirmChanges,
@@ -228,12 +231,14 @@ export default function OrderDetailPage() {
           <ChangeProposalCard order={order} unit={unit} />
           {isBuyer && <ExtraQuantityNotice adjustment={adjustment} payments={payments.data?.items} />}
           {isInspectionOpen(order) && <InspectionCard order={order} />}
+          <ComplaintNotice order={order} />
           <OrderItemsCard order={order} crop={crop} unit={unit} />
           <OrderDeliveryCard order={order} />
           {showsPickupCard(order) && <PickupPreparationCard order={order} />}
           {order.payment_status !== 'unpaid' && <ShipmentCard order={order} />}
           {isBuyer && <OrderAggregationCard aggregation={aggregation.data} />}
           {showsPaymentRecords(order) && <OrderPaymentsCard orderId={id} />}
+          {showsSettlement(order) && <SettlementCard order={order} unit={unit} />}
           <OrderHistoryCard orderId={id} />
           <OrderPoliciesCard policies={policies} />
         </div>

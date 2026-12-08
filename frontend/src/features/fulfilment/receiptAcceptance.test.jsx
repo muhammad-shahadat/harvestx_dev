@@ -206,10 +206,11 @@ describe('accepting the delivery', () => {
     expect(calls.accept).toBe(0);
   });
 
-  it('shows "Report a problem" switched off until the complaint form exists', async () => {
+  it('offers "Report a problem" as a link to the complaint form', async () => {
     backend({ theOrder: delivered() });
     renderPage();
-    expect(await button('Report a problem')).toBeDisabled();
+    const [link] = await screen.findAllByRole('link', { name: 'Report a problem' });
+    expect(link).toHaveAttribute('href', '/orders/o1/complaint');
   });
 
   it('offers neither button once the inspection ended', async () => {

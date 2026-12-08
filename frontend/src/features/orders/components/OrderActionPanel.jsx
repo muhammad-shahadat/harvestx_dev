@@ -15,7 +15,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  DISABLED_ACTIONS,
   NEEDS_ACTIVE_ACCOUNT,
   ORDER_ACTIONS,
   builtActions,
@@ -41,17 +40,22 @@ const LOOK = {
   [A.REPORT_PROBLEM]: { icon: TriangleAlert, variant: 'outline' },
 };
 
+/** Actions that open a page of their own instead of a dialog: the route of each. */
+const PAGE_LINKS = {
+  [A.PAY]: (orderId) => `/orders/${orderId}/checkout`,
+  [A.REPORT_PROBLEM]: (orderId) => `/orders/${orderId}/complaint`,
+};
+
 /**
  * Buttons for the allowed actions, each with one line saying what it does. `suspended` turns off the actions that
- * reserve stock (`NEEDS_ACTIVE_ACCOUNT`); rejecting, declining and cancelling stay open. `onAction` gets the action name. Paying is a link to the checkout page, not a dialog.
+ * reserve stock (`NEEDS_ACTIVE_ACCOUNT`); rejecting, declining and cancelling stay open. `onAction` gets the action name. Paying and reporting a problem are links to their own pages, not dialogs.
  */
 function Buttons({ actions, suspended, onAction, compact, orderId }) {
   const { t } = useTranslation();
   return (
     <div className={compact ? 'flex flex-wrap gap-2' : 'space-y-4'}>
       {actions.map((action) => {
-        const disabled =
-          DISABLED_ACTIONS.includes(action) || (suspended && NEEDS_ACTIVE_ACCOUNT.includes(action));
+        const disabled = suspended && NEEDS_ACTIVE_ACCOUNT.includes(action);
         const { icon: Icon, variant } = LOOK[action];
         const label = (
           <>
@@ -61,9 +65,9 @@ function Buttons({ actions, suspended, onAction, compact, orderId }) {
         );
         return (
           <div key={action} className={compact ? 'min-w-28 flex-1' : 'space-y-1'}>
-            {action === A.PAY ? (
+            {PAGE_LINKS[action] ? (
               <Button asChild className="h-11 w-full" variant={variant}>
-                <Link to={`/orders/${orderId}/checkout`}>{label}</Link>
+                <Link to={PAGE_LINKS[action](orderId)}>{label}</Link>
               </Button>
             ) : (
               <Button

@@ -10,3 +10,11 @@ export function openBlobInNewTab(blob) {
   window.open(url, '_blank', 'noopener,noreferrer');
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
 }
+
+/**
+ * Opens a short-lived signed link (a private photo) in a new tab. `noopener` keeps that tab from reaching back to this
+ * one. The link is used once, right after it was fetched, and is never stored or shown as text.
+ */
+export function openUrlInNewTab(url) {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}

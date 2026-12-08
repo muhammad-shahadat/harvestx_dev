@@ -49,6 +49,9 @@ const OrdersPage = lazy(() => import('@/features/orders/pages/OrdersPage'));
 const CheckoutPage = lazy(() => import('@/features/checkout/pages/CheckoutPage'));
 const FakePaymentPage = lazy(() => import('@/features/checkout/pages/FakePaymentPage'));
 const PaymentResultPage = lazy(() => import('@/features/checkout/pages/PaymentResultPage'));
+const ComplaintsPage = lazy(() => import('@/features/complaints/pages/ComplaintsPage'));
+const ComplaintDetailPage = lazy(() => import('@/features/complaints/pages/ComplaintDetailPage'));
+const ComplaintFormPage = lazy(() => import('@/features/complaints/pages/ComplaintFormPage'));
 const MyReportsPage = lazy(() => import('@/features/reports/pages/MyReportsPage'));
 const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
 const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
@@ -93,10 +96,13 @@ export default function AppRoutes() {
                 <Route path="/chats/:id" element={<ChatPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderDetailPage />} />
+                <Route path="/complaints" element={<ComplaintsPage />} />
+                <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
                 <Route path="/orders/new" element={<NewOrderPage />} />
                 <Route path="/orders/:id/checkout" element={<CheckoutPage />} />
+                <Route path="/orders/:id/complaint" element={<ComplaintFormPage />} />
                 <Route path="/payments/result" element={<PaymentResultPage />} />
                 {/* Temporary until the buyer home is built. */}
                 <Route path="/buyer" element={<Navigate to="/browse" replace />} />

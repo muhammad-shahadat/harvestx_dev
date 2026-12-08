@@ -50,7 +50,8 @@
     "demandRequests": "Demand requests",
     "demandBoard": "Demand board",
     "main": "Main menu",
-    "toggleMenu": "Open or close the menu"
+    "toggleMenu": "Open or close the menu",
+    "complaints": "Reported problems"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -107,7 +108,14 @@
     "ORDER_CANCELLATION_PENDING": "A cancellation of this order is waiting for a decision.",
     "ALREADY_PICKED_UP": "The goods have already been collected.",
     "ALREADY_READY": "This order is already marked ready for pickup.",
-    "PICKUP_PREPARATION_MISSING": "Save the pickup details first."
+    "PICKUP_PREPARATION_MISSING": "Save the pickup details first.",
+    "INSPECTION_PERIOD_ENDED": "The inspection period of this delivery has ended.",
+    "COMPLAINT_ALREADY_RAISED": "A problem was already reported on this delivery.",
+    "DELIVERY_ALREADY_ACCEPTED": "This delivery was already accepted.",
+    "DELIVERY_NOT_AWAITING_ACCEPTANCE": "This order has no delivery to check.",
+    "COMPLAINT_ALREADY_RESOLVED": "This problem was already resolved.",
+    "AFFECTED_QUANTITY_TOO_LARGE": "The affected amount is more than the order.",
+    "EVIDENCE_NOT_FOUND": "We could not find this photo."
   },
   "notifications": {
     "title": "Notifications",
@@ -437,6 +445,11 @@
       "under_review": "Under review",
       "action_taken": "Action taken",
       "dismissed": "Dismissed"
+    },
+    "complaint": {
+      "open": "Open",
+      "farmer_responded": "Farmer replied",
+      "resolved": "Resolved"
     }
   },
   "theme": {
@@ -1480,7 +1493,7 @@
       },
       "reportProblem": {
         "label": "Report a problem",
-        "hint": "Available soon."
+        "hint": "Something is wrong with the delivery. Report it before the check time ends."
       }
     },
     "propose": {
@@ -1750,6 +1763,169 @@
       "description": "You confirm the goods arrived as ordered. The order is completed and you can no longer report a problem.",
       "confirm": "Accept delivery",
       "done": "Delivery accepted. The order is complete."
+    }
+  },
+  "complaints": {
+    "title": "Reported problems",
+    "subtitle": "Problems reported on deliveries, and the replies to them.",
+    "tabs": {
+      "all": "All",
+      "open": "Open",
+      "farmer_responded": "Farmer replied",
+      "resolved": "Resolved"
+    },
+    "empty": "No problems reported",
+    "emptyHelp": {
+      "buyer": "If something is wrong with a delivery, use \"Report a problem\" on the order before the check time ends.",
+      "farmer": "When a buyer reports a problem with one of your deliveries, it shows here."
+    },
+    "emptyStatus": "Nothing in this group",
+    "emptyStatusHelp": "Try another tab.",
+    "types": {
+      "missing_quantity": "Missing quantity",
+      "wrong_crop": "Wrong crop",
+      "damage": "Damaged goods",
+      "spoilage": "Spoiled goods",
+      "spec_mismatch": "Not as described"
+    },
+    "typeHints": {
+      "missing_quantity": "Less arrived than was ordered.",
+      "wrong_crop": "A different crop arrived.",
+      "damage": "The goods were broken or crushed.",
+      "spoilage": "The goods were rotten or went bad.",
+      "spec_mismatch": "The grade, size or quality is not what the listing said."
+    },
+    "card": {
+      "affected": "Affected amount",
+      "role": {
+        "buyer": "You reported this",
+        "farmer": "About your delivery"
+      }
+    },
+    "form": {
+      "title": "Report a problem",
+      "subtitle": "Order {{number}}",
+      "typeTitle": "What is wrong?",
+      "detailsTitle": "Tell us more",
+      "description": "What happened?",
+      "affectedQuantity": "How much is affected ({{unit}})",
+      "ordered": "Ordered:",
+      "effect": "While a problem is open, this delivery is not accepted by itself and the farmer is not paid. Our team decides.",
+      "submit": "Send report",
+      "done": "Your report was sent",
+      "backToOrder": "Back to the order",
+      "seeComplaints": "See reported problems",
+      "errors": {
+        "quantityTooLarge": "This is more than you ordered"
+      },
+      "blocked": {
+        "notBuyer": "Only the buyer of this order can report a problem.",
+        "complained": "A problem was already reported on this delivery.",
+        "accepted": "This delivery was already accepted, so a problem can no longer be reported.",
+        "notOpen": "This order has no delivery to check.",
+        "ended": "The check time for this delivery has ended, so a problem can no longer be reported."
+      }
+    },
+    "evidence": {
+      "label": "Photos (optional)",
+      "hint": "Add up to {{count}} photos that show the problem.",
+      "listLabel": "Photos",
+      "open": "Open photo {{n}}"
+    },
+    "detail": {
+      "forOrder": "Order",
+      "reported": "What was reported",
+      "raisedOn": "Reported on",
+      "yourRole": "Your side"
+    },
+    "thread": {
+      "title": "Replies",
+      "empty": "No replies yet."
+    },
+    "author": {
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "admin": "HarvestX team",
+      "you": "You"
+    },
+    "reply": {
+      "title": "Reply",
+      "help": {
+        "farmer": "Tell the buyer and our team your side. Add photos if you have them.",
+        "buyer": "Add more details or photos for the farmer and our team."
+      },
+      "label": "Your reply",
+      "send": "Send reply",
+      "done": "Reply sent"
+    },
+    "resolution": {
+      "title": "Decision",
+      "outcome": {
+        "rejected": "Report not accepted",
+        "adjustment": "Settled with a price adjustment",
+        "partial_refund": "Partly refunded",
+        "full_refund": "Fully refunded"
+      },
+      "meaning": {
+        "buyer": {
+          "rejected": "Our team found no reason to change the order. It is complete.",
+          "adjustment": "The farmer's payment for this order was reduced. Your payment stays as it is.",
+          "partial_refund": "Part of your payment will be paid back.",
+          "full_refund": "Your payment will be paid back."
+        },
+        "farmer": {
+          "rejected": "Our team found no reason to change the order. Your payment is not reduced.",
+          "adjustment": "Your payment for this order was reduced. See the settlement on the order.",
+          "partial_refund": "The buyer gets part of the payment back. See the settlement on the order.",
+          "full_refund": "The buyer gets the payment back. See the settlement on the order."
+        }
+      },
+      "reason": "Reason",
+      "on": "Decided on"
+    },
+    "notice": {
+      "title": "A problem was reported on this delivery",
+      "body": {
+        "buyer": "Our team will look at it. The farmer is paid after the decision.",
+        "farmer": "The buyer reported a problem. Your payment waits for our team's decision. You can reply to the report."
+      },
+      "link": "See reported problems"
+    }
+  },
+  "payouts": {
+    "settlement": {
+      "title": "Your payment for this order",
+      "waiting": {
+        "waiting": "This is made when the buyer accepts the delivery, or when the check time ends. Then it shows here.",
+        "complained": "The buyer reported a problem. This is made when our team has decided."
+      },
+      "held": {
+        "title": "Your payment is on hold",
+        "open_complaint": "A problem reported by the buyer is still open. The payment is released after our team decides.",
+        "refund_pending": "A refund to the buyer is still being paid back. The payment is released after that.",
+        "other": "Our team is checking this order. The payment is released when that is done."
+      },
+      "basis": {
+        "accepted": "Based on the quantity agreed in the order.",
+        "actual": "Based on the quantity that was actually collected."
+      },
+      "quantity": "Quantity",
+      "unitPrice": "Price",
+      "productValue": "Product value",
+      "commission": "HarvestX commission ({{rate}}%)",
+      "refunds": "Refunds taken off",
+      "adjustments": "Adjustments taken off",
+      "net": "Net payable to you",
+      "payoutsTitle": "Payouts so far",
+      "paid": "Paid",
+      "inProgress": "On its way",
+      "outstanding": "Still to pay",
+      "noPayouts": "No payout has been made for this order yet.",
+      "eligibility": {
+        "eligible": "Ready for payout",
+        "held": "On hold"
+      },
+      "noCharges": "The buyer pays the delivery and platform charges. They are not taken from your payment."
     }
   }
 }

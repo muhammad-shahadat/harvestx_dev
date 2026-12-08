@@ -129,6 +129,7 @@ Badge variants: `success` (green), `warning` (amber), `info` (sky), `neutral` (g
 | application | approved | correction_requested | pending | — | — | rejected |
 | payment txn | succeeded | pending | initiated | — | cancelled | failed |
 | refund | processed | requested | approved | — | — | failed |
+| complaint | resolved | open | farmer_responded | — | — | — |
 | payout | paid | pending | — | processing | — | failed, reversed |
 | shipment | delivered | delivery_attempted | scheduled | picked_up, in_transit | — | delivery_exception |
 | AI check | match | uncertain | pending | — | — | mismatch, failed |
