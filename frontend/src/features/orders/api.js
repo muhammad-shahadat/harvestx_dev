@@ -5,7 +5,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, downloadBlob } from '@/lib/api';
+import { openBlobInNewTab } from '@/lib/openBlob';
 
 export const orderKeys = {
   all: ['orders'],
@@ -17,6 +18,9 @@ export const orderKeys = {
   aggregation: (id) => ['orders', 'aggregation', id],
   checkout: (id) => ['orders', 'checkout', id],
   pickupRecord: (id) => ['orders', 'pickupRecord', id],
+  payments: (id) => ['orders', 'payments', id],
+  invoices: (id) => ['orders', 'invoices', id],
+  refunds: (id) => ['orders', 'refunds', id],
 };
 
 /**
@@ -143,6 +147,61 @@ export function useOrderPickupRecord(id, enabled) {
   });
 }
 
+// A paid order has a handful of attempts, documents and refunds, so one page of the largest size holds them all.
+const ALL_ROWS = { limit: 100 };
+
+/**
+ * GET /orders/:id/payments (the order's buyer only; anyone else, the farmer too, gets 404). Newest attempt first.
+ * Paged payload; item: { id, order_id, attempt_no, gateway, merchant_ref, provider_txn_id, amount, currency,
+ * status (initiated | pending | succeeded | failed | cancelled), is_late, late_resolution (reinstated | refund_required |
+ * refunded | null), initiated_at, verified_at, updated_at }.
+ */
+export function useOrderPayments(id, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.payments(id),
+    queryFn: () => api.get(`/orders/${id}/payments`, { params: ALL_ROWS }),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/**
+ * GET /orders/:id/invoices (the order's buyer only). Newest first. Paged payload; item: { id, order_id, payment_id,
+ * kind (invoice | receipt), document_number, amounts { subtotal, delivery_charge, platform_charge, discount,
+ * total_payable, paid_before, amount_paid, currency }, issued_at }.
+ */
+export function useOrderInvoices(id, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.invoices(id),
+    queryFn: () => api.get(`/orders/${id}/invoices`, { params: ALL_ROWS }),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/**
+ * GET /orders/:id/refunds (the order's buyer only). Newest first. Paged payload; item: { id, order_id, payment_id,
+ * amount, currency, reason, category, status (requested | approved | processed | failed), provider_refund_ref,
+ * processed_at, failure_reason, created_at, updated_at }.
+ */
+export function useOrderRefunds(id, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.refunds(id),
+    queryFn: () => api.get(`/orders/${id}/refunds`, { params: ALL_ROWS }),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/**
+ * GET /invoices/:id/download (the order's buyer only): the printable HTML as a file. It is fetched as a blob and opened
+ * in a new tab; the HTML never enters this page. Errors: 404 INVOICE_NOT_FOUND.
+ */
+export function useOpenInvoice() {
+  return useMutation({
+    mutationFn: async (invoiceId) => {
+      openBlobInNewTab(await downloadBlob(`/invoices/${invoiceId}/download`));
+    },
+  });
+}
+
 /** What changes with an order: its own pages, the lists, the dashboards, stock on the listing. Never patched by hand. */
 function useOrderChanged() {
   const queryClient = useQueryClient();
@@ -185,6 +244,20 @@ export function useCancelOrder() {
   const changed = useOrderChanged();
   return useMutation({
     mutationFn: ({ id, reason }) => api.post(`/orders/${id}/cancel`, reason ? { reason } : {}),
+    onSettled: changed,
+  });
+}
+
+/**
+ * POST /orders/:id/cancellation-requests (either party, after payment and before delivery). Body: { reason }, required,
+ * up to 500 characters; contact details in it are masked and the message says so. 201 returns
+ * { cancellation_request, order } with the order now `cancellation_requested`; an administrator decides. Errors: 409
+ * CANCELLATION_ALREADY_REQUESTED, PAYMENT_IN_PROGRESS, USE_CANCEL (not paid yet), ORDER_NOT_CANCELLABLE, ORDER_DELIVERED.
+ */
+export function useRequestCancellation() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, reason }) => api.post(`/orders/${id}/cancellation-requests`, { reason }),
     onSettled: changed,
   });
 }

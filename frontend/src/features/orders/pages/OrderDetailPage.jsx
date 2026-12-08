@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import { Hourglass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import ErrorState from '@/components/common/ErrorState';
 import NotFoundState from '@/components/common/NotFoundState';
 import PageHeader from '@/components/common/PageHeader';
+import ReasonDialog from '@/components/common/ReasonDialog';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import StatusBadge from '@/components/common/StatusBadge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
 import VerifiedFarmerBadge from '@/features/browse/components/VerifiedFarmerBadge';
 import { partyName } from '@/features/chat/messages';
@@ -22,12 +25,14 @@ import {
   useOrderPickupRecord,
   useOrderPolicies,
   useRejectOrder,
+  useRequestCancellation,
 } from '@/features/orders/api';
 import AcceptOrderDialog from '@/features/orders/components/AcceptOrderDialog';
 import ChangeProposalCard from '@/features/orders/components/ChangeProposalCard';
 import OrderAggregationCard from '@/features/orders/components/OrderAggregationCard';
 import { OrderActionBar, OrderActionCard } from '@/features/orders/components/OrderActionPanel';
 import OrderHistoryCard from '@/features/orders/components/OrderHistoryCard';
+import OrderPaymentsCard from '@/features/orders/components/OrderPaymentsCard';
 import OrderPoliciesCard from '@/features/orders/components/OrderPoliciesCard';
 import ProposeChangesDialog from '@/features/orders/components/ProposeChangesDialog';
 import ShortfallChoiceDialog from '@/features/orders/components/ShortfallChoiceDialog';
@@ -36,7 +41,12 @@ import {
   OrderItemsCard,
   OrderStatusCard,
 } from '@/features/orders/components/OrderSummaryCards';
-import { ORDER_ACTIONS, builtActions, getOrderActions } from '@/features/orders/orderActions';
+import {
+  ORDER_ACTIONS,
+  builtActions,
+  getOrderActions,
+  showsPaymentRecords,
+} from '@/features/orders/orderActions';
 import { useLang } from '@/hooks/useLang';
 import { ROLES } from '@/lib/constants';
 import { isApiError } from '@/lib/errors';
@@ -70,6 +80,7 @@ export default function OrderDetailPage() {
 
   const reject = useRejectOrder();
   const cancel = useCancelOrder();
+  const requestCancellation = useRequestCancellation();
   const confirmChanges = useConfirmChanges();
   const declineChanges = useDeclineChanges();
   const [dialog, setDialog] = useState(null);
@@ -95,6 +106,24 @@ export default function OrderDetailPage() {
       {
         onSuccess: () => {
           toast.success(t(doneKey));
+          setDialog(null);
+        },
+        onError: (err) => {
+          toast.error(errorMessage(err));
+          setDialog(null);
+        },
+      },
+    );
+  }
+
+  // After payment the party only asks; an administrator decides. The server's message (a duplicate is a 409) is shown
+  // as it is, and the order is read again by the mutation, so the page then says "cancellation requested".
+  function askCancellation(reason) {
+    requestCancellation.mutate(
+      { id, reason },
+      {
+        onSuccess: () => {
+          toast.success(t('orders.requestCancellation.done'));
           setDialog(null);
         },
         onError: (err) => {
@@ -154,10 +183,18 @@ export default function OrderDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <OrderStatusCard order={order} />
+          {order.order_status === 'cancellation_requested' && (
+            <Alert>
+              <Hourglass aria-hidden="true" />
+              <AlertTitle>{t('orders.requestCancellation.pendingTitle')}</AlertTitle>
+              <AlertDescription>{t('orders.requestCancellation.pendingBody')}</AlertDescription>
+            </Alert>
+          )}
           <ChangeProposalCard order={order} unit={unit} />
           <OrderItemsCard order={order} crop={crop} unit={unit} />
           <OrderDeliveryCard order={order} />
           {isBuyer && <OrderAggregationCard aggregation={aggregation.data} />}
+          {showsPaymentRecords(order) && <OrderPaymentsCard orderId={id} />}
           <OrderHistoryCard orderId={id} />
           <OrderPoliciesCard policies={policies} />
         </div>
@@ -233,6 +270,16 @@ export default function OrderDetailPage() {
         askReason
         pending={cancel.isPending}
         onConfirm={(reason) => run(cancel, 'orders.cancel.done', reason)}
+      />
+      <ReasonDialog
+        open={dialog === ORDER_ACTIONS.REQUEST_CANCELLATION}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t('orders.requestCancellation.title')}
+        description={t(`orders.requestCancellation.description.${order.my_role}`)}
+        confirmText={t('orders.requestCancellation.confirm')}
+        reasonLabel={t('orders.requestCancellation.reason')}
+        pending={requestCancellation.isPending}
+        onConfirm={askCancellation}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Check, Clock, CreditCard, PenLine, X } from 'lucide-react';
+import { Ban, Check, Clock, CreditCard, PenLine, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +17,7 @@ const LOOK = {
   [A.DECLINE_CHANGES]: { icon: X, variant: 'destructive' },
   [A.SHORTFALL_CHOICE]: { icon: Clock, variant: 'default' },
   [A.CANCEL]: { icon: X, variant: 'outline' },
+  [A.REQUEST_CANCELLATION]: { icon: Ban, variant: 'outline' },
 };
 
 /**

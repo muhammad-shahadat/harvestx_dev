@@ -101,7 +101,21 @@ const BUILT = [
   A.DECLINE_CHANGES,
   A.SHORTFALL_CHOICE,
   A.CANCEL,
+  A.REQUEST_CANCELLATION,
 ];
+
+/**
+ * Whether the buyer's payments section has anything to look at: the order was paid at some point, is waiting for
+ * payment, or ended without it (a failed attempt can sit behind an expired order). The server answers 404 to anyone
+ * but the buyer, so the farmer never asks.
+ */
+export function showsPaymentRecords(order) {
+  if (!order || order.my_role !== ROLES.BUYER) return false;
+  return (
+    order.payment_status !== 'unpaid' ||
+    ['awaiting_payment', 'cancelled', 'expired'].includes(order.order_status)
+  );
+}
 
 /**
  * Actions the server refuses to a suspended account (accepting, proposing and confirming reserve or commit stock).

@@ -63,6 +63,10 @@
     "UNAUTHENTICATED": "Please log in again.",
     "FORBIDDEN": "You do not have permission to do this.",
     "CONCURRENT_UPDATE": "It changed at the same time. Try again.",
+    "CANCELLATION_ALREADY_REQUESTED": "A cancellation of this order is already waiting for a decision.",
+    "USE_CANCEL": "This order is not paid yet. Cancel it directly.",
+    "ORDER_DELIVERED": "This order was delivered. Report a problem instead.",
+    "INVOICE_NOT_FOUND": "We could not find this document.",
     "INVALID_CREDENTIALS": "The email or password is wrong.",
     "INVALID_REFRESH_TOKEN": "Your session has ended. Please log in again.",
     "EMAIL_NOT_VERIFIED": "Verify your email address before logging in.",
@@ -1382,6 +1386,34 @@
       "confirm": "Cancel order",
       "done": "Order cancelled"
     },
+    "requestCancellation": {
+      "title": "Ask to cancel this order?",
+      "description": {
+        "buyer": "The order is already paid, so an administrator decides. The order stays as it is until then. If it is cancelled, the administrator also sets the refund.",
+        "farmer": "The order is already paid, so an administrator decides. The order stays as it is until then, and the buyer is told."
+      },
+      "reason": "Why do you want to cancel? (required)",
+      "confirm": "Send request",
+      "done": "Cancellation requested. An administrator will decide.",
+      "pendingTitle": "Cancellation requested",
+      "pendingBody": "An administrator is deciding. You will be told the answer. Until then the order continues."
+    },
+    "payments": {
+      "title": "Payments and documents",
+      "attempts": "Payment attempts",
+      "attempt": "Attempt {{n}}",
+      "late": "Arrived late",
+      "noAttempts": "No payment attempts yet.",
+      "documents": "Invoices and receipts",
+      "kind": {
+        "invoice": "Invoice",
+        "receipt": "Receipt"
+      },
+      "open": "Open",
+      "noDocuments": "No invoices or receipts yet. They appear after a payment goes through.",
+      "refunds": "Refunds",
+      "noRefunds": "No refunds."
+    },
     "actions": {
       "title": "What you can do",
       "suspended": "Your account is suspended, so you cannot accept orders or agree to changes now.",
@@ -1416,6 +1448,10 @@
       "shortfallChoice": {
         "label": "Wait or cancel",
         "hint": "Not enough orders yet. Choose to wait longer or cancel, free of charge."
+      },
+      "requestCancellation": {
+        "label": "Ask to cancel",
+        "hint": "Already paid. Send a request; an administrator decides."
       }
     },
     "propose": {
