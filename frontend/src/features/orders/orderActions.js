@@ -11,7 +11,7 @@ export const PRE_PAYMENT_STATUSES = [
 /** Payment statuses that count as paid for a cancellation request (the backend's PAID_PAYMENT_STATUSES). */
 const PAID_PAYMENT_STATUSES = ['paid', 'partially_refunded'];
 
-/** Every action the panel can offer. This step draws accept, reject and cancel; the others come with their steps. */
+/** Every action the panel can offer. The ones without a button yet are drawn by the steps that build them. */
 export const ORDER_ACTIONS = Object.freeze({
   ACCEPT: 'accept',
   REJECT: 'reject',
@@ -91,7 +91,21 @@ export function getOrderActions({ order, checkout, pickupRecord, aggregation } =
   return actions;
 }
 
-/** The actions this step draws buttons for; the rest of `getOrderActions` is drawn by the steps that build them. */
-const BUILT = [A.ACCEPT, A.REJECT, A.CANCEL];
+/** The actions that have a button, in the order the panel shows them. */
+const BUILT = [
+  A.ACCEPT,
+  A.REJECT,
+  A.PROPOSE_CHANGES,
+  A.CONFIRM_CHANGES,
+  A.DECLINE_CHANGES,
+  A.SHORTFALL_CHOICE,
+  A.CANCEL,
+];
+
+/**
+ * Actions the server refuses to a suspended account (accepting, proposing and confirming reserve or commit stock).
+ * Rejecting, declining, cancelling and answering the shortfall question stay open.
+ */
+export const NEEDS_ACTIVE_ACCOUNT = [A.ACCEPT, A.PROPOSE_CHANGES, A.CONFIRM_CHANGES];
 
 export const builtActions = (actions) => BUILT.filter((action) => actions.includes(action));

@@ -457,3 +457,312 @@ describe('an order that is not there', () => {
     expect(await screen.findByRole('heading', { name: 'Not found' })).toBeInTheDocument();
   });
 });
+
+const proposal = {
+  id: 'p1',
+  quantity: '80.000',
+  unit_price: null,
+  delivery_date: '2026-12-22',
+  deadline_at: '2026-12-10T10:00:00Z',
+  created_at: '2026-12-08T10:00:00Z',
+};
+const proposedOrder = (make, extra = {}) =>
+  make({ order_status: 'changes_proposed', pending_change: proposal, ...extra });
+
+describe('proposing changes as the farmer', () => {
+  async function openDialog(handlers = []) {
+    login(ROLES.FARMER);
+    backend({ order: farmerOrder(), handlers });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    await userEvent.click(firstButton('Propose changes'));
+    const dialog = await screen.findByRole('dialog');
+    await within(dialog).findByText('Version 3');
+    return dialog;
+  }
+
+  it('needs at least one term and the policy tick before anything is sent', async () => {
+    let sent = false;
+    const dialog = await openDialog([
+      http.post('*/api/v1/orders/o1/propose-changes', () => {
+        sent = true;
+        return ok(farmerOrder({ order_status: 'changes_proposed' }));
+      }),
+    ]);
+    const send = within(dialog).getByRole('button', { name: 'Send proposal' });
+    await userEvent.click(send);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Fill in a quantity, a price or a date.',
+    );
+    expect(within(dialog).getByText('Tick that you have read the policies.')).toBeInTheDocument();
+
+    await userEvent.type(within(dialog).getByLabelText(/New price per/), '40');
+    await userEvent.click(send);
+    expect(
+      await within(dialog).findByText('Tick that you have read the policies.'),
+    ).toBeInTheDocument();
+    expect(sent).toBe(false);
+  });
+
+  it('says so when the terms are the same as now', async () => {
+    const dialog = await openDialog();
+    await userEvent.type(within(dialog).getByLabelText(/New quantity/), '120');
+    await userEvent.click(
+      within(dialog).getByRole('checkbox', { name: 'I have read these policies' }),
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send proposal' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('same as the current order');
+  });
+
+  it('sends only the typed terms and the three policy versions', async () => {
+    let body;
+    const dialog = await openDialog([
+      http.post('*/api/v1/orders/o1/propose-changes', async ({ request }) => {
+        body = await request.json();
+        return ok(farmerOrder({ order_status: 'changes_proposed' }));
+      }),
+    ]);
+    await userEvent.type(within(dialog).getByLabelText(/New price per/), '40.50');
+    await userEvent.click(
+      within(dialog).getByRole('checkbox', { name: 'I have read these policies' }),
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send proposal' }));
+    await waitFor(() =>
+      expect(body).toEqual({
+        unit_price: '40.50',
+        policy_versions: { cancellation: 3, adjustment: 2, settlement: 5 },
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('shows the server’s message on the quantity field when the stock is short', async () => {
+    const dialog = await openDialog([
+      http.post('*/api/v1/orders/o1/propose-changes', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            code: 'QUANTITY_ABOVE_STOCK',
+            message: 'Only 100.000 is available',
+            errors: [{ field: 'quantity', message: 'Only 100.000 is available' }],
+          },
+          { status: 422 },
+        ),
+      ),
+    ]);
+    await userEvent.type(within(dialog).getByLabelText(/New quantity/), '500');
+    await userEvent.click(
+      within(dialog).getByRole('checkbox', { name: 'I have read these policies' }),
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send proposal' }));
+    expect(
+      await within(dialog).findByText('This is more than the stock available'),
+    ).toBeInTheDocument();
+  });
+
+  it('offers no propose action once the order is answered', async () => {
+    login(ROLES.FARMER);
+    backend({ order: proposedOrder(farmerOrder) });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    expect(screen.queryByRole('button', { name: 'Propose changes' })).not.toBeInTheDocument();
+  });
+});
+
+describe('answering a change proposal as the buyer', () => {
+  it('shows old and new values with the deadline, and the confirm and decline buttons', async () => {
+    login(ROLES.BUYER);
+    backend({ order: proposedOrder(buyerOrder) });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    const card = (await screen.findByText('Proposed changes')).closest('[data-slot="card"]');
+    expect(within(card).getByText('120 kg')).toBeInTheDocument();
+    expect(within(card).getByText('80 kg')).toBeInTheDocument();
+    // The price was left alone: it is said so, not shown as a new value.
+    expect(within(card).getByText('No change')).toBeInTheDocument();
+    expect(within(card).getByText('The buyer answers by:')).toBeInTheDocument();
+    expect(firstButton('Confirm changes')).toBeEnabled();
+    expect(firstButton('Decline changes')).toBeEnabled();
+  });
+
+  it('confirms the proposal on screen by its id', async () => {
+    login(ROLES.BUYER);
+    let body;
+    backend({
+      order: proposedOrder(buyerOrder),
+      handlers: [
+        http.post('*/api/v1/orders/o1/confirm-changes', async ({ request }) => {
+          body = await request.json();
+          return ok(buyerOrder({ order_status: 'awaiting_payment' }));
+        }),
+      ],
+    });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    await userEvent.click(firstButton('Confirm changes'));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm changes' }));
+    await waitFor(() => expect(body).toEqual({ proposal_id: 'p1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('declines only after a dialog that says the order ends, and sends the reason', async () => {
+    login(ROLES.BUYER);
+    let body;
+    backend({
+      order: proposedOrder(buyerOrder),
+      handlers: [
+        http.post('*/api/v1/orders/o1/decline-changes', async ({ request }) => {
+          body = await request.json();
+          return ok(buyerOrder({ order_status: 'cancelled' }));
+        }),
+      ],
+    });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    await userEvent.click(firstButton('Decline changes'));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/The order ends/)).toBeInTheDocument();
+    expect(body).toBeUndefined();
+    await userEvent.type(within(dialog).getByLabelText('Reason (optional)'), 'Too small');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Decline and end order' }));
+    await waitFor(() => expect(body).toEqual({ proposal_id: 'p1', reason: 'Too small' }));
+  });
+
+  it('tells the buyer when the time to answer has ended', async () => {
+    login(ROLES.BUYER);
+    backend({
+      order: proposedOrder(buyerOrder),
+      handlers: [
+        http.post('*/api/v1/orders/o1/confirm-changes', () =>
+          fail(409, 'CHANGE_PERIOD_ENDED', 'The time to answer these changes has ended'),
+        ),
+      ],
+    });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    await userEvent.click(firstButton('Confirm changes'));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm changes' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('shows the farmer the proposal but no confirm or decline', async () => {
+    login(ROLES.FARMER);
+    backend({ order: proposedOrder(farmerOrder) });
+    renderPage();
+    await screen.findByText('Proposed changes');
+    expect(screen.getByText('80 kg')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm changes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline changes' })).not.toBeInTheDocument();
+  });
+
+  it('shows no proposal card and no answer buttons without a pending change', async () => {
+    login(ROLES.BUYER);
+    backend({ order: buyerOrder({ order_status: 'changes_proposed', pending_change: null }) });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    expect(screen.queryByText('Proposed changes')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm changes' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline changes' })).not.toBeInTheDocument();
+  });
+
+  it('cannot confirm while suspended, but can still decline', async () => {
+    useAuthStore.setState({
+      status: 'authenticated',
+      accessToken: 't',
+      user: { id: '1', role: ROLES.BUYER, account_status: 'suspended' },
+    });
+    backend({ order: proposedOrder(buyerOrder) });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    expect(firstButton('Confirm changes')).toBeDisabled();
+    expect(firstButton('Decline changes')).toBeEnabled();
+  });
+});
+
+describe('the shortfall question', () => {
+  const aggregation = (shortfall) => ({
+    applies: true,
+    threshold_kg: '1000.000',
+    total_kg: '400.000',
+    pool_status: 'collecting',
+    aggregation_deadline_at: '2026-12-07T10:00:00Z',
+    shortfall: {
+      deadline_passed: true,
+      can_choose: false,
+      answer_by: null,
+      choice: null,
+      wait_until: null,
+      ...shortfall,
+    },
+  });
+
+  it('is offered only when the server says the buyer can choose', async () => {
+    login(ROLES.BUYER);
+    backend({
+      order: buyerOrder({ order_status: 'awaiting_aggregation' }),
+      aggregation: aggregation({ can_choose: false }),
+    });
+    renderPage();
+    await screen.findByText('District orders');
+    expect(screen.queryByRole('button', { name: 'Wait or cancel' })).not.toBeInTheDocument();
+  });
+
+  it('shows the answer-by time and sends wait, with no charge either way', async () => {
+    login(ROLES.BUYER);
+    let body;
+    backend({
+      order: buyerOrder({ order_status: 'awaiting_aggregation' }),
+      aggregation: aggregation({ can_choose: true, answer_by: '2026-12-09T10:00:00Z' }),
+      handlers: [
+        http.post('*/api/v1/orders/o1/shortfall-choice', async ({ request }) => {
+          body = await request.json();
+          return ok(buyerOrder({ order_status: 'awaiting_aggregation' }));
+        }),
+      ],
+    });
+    renderPage();
+    await screen.findByText('District orders');
+    await userEvent.click(await waitFor(() => firstButton('Wait or cancel')));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Answer by:')).toBeInTheDocument();
+    expect(within(dialog).getByText(/You pay nothing either way/)).toBeInTheDocument();
+    // Nothing is chosen yet, so nothing can be sent.
+    expect(within(dialog).getByRole('button', { name: 'Choose an option' })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Wait longer/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Wait longer' }));
+    await waitFor(() => expect(body).toEqual({ choice: 'wait' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('sends cancel when the buyer chooses to cancel', async () => {
+    login(ROLES.BUYER);
+    let body;
+    backend({
+      order: buyerOrder({ order_status: 'awaiting_aggregation' }),
+      aggregation: aggregation({ can_choose: true, answer_by: '2026-12-09T10:00:00Z' }),
+      handlers: [
+        http.post('*/api/v1/orders/o1/shortfall-choice', async ({ request }) => {
+          body = await request.json();
+          return ok(buyerOrder({ order_status: 'cancelled' }));
+        }),
+      ],
+    });
+    renderPage();
+    await screen.findByText('District orders');
+    await userEvent.click(await waitFor(() => firstButton('Wait or cancel')));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Cancel the order/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
+    await waitFor(() => expect(body).toEqual({ choice: 'cancel' }));
+  });
+
+  it('is not offered to the farmer', async () => {
+    login(ROLES.FARMER);
+    backend({ order: farmerOrder({ order_status: 'awaiting_aggregation' }) });
+    renderPage();
+    await screen.findByText('Order HX-1001');
+    expect(screen.queryByRole('button', { name: 'Wait or cancel' })).not.toBeInTheDocument();
+  });
+});

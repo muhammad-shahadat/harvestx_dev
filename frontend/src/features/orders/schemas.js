@@ -110,3 +110,68 @@ export function toOrderBody(values, { listingId, conversationId, offerId }) {
 /** True when the text is a valid quantity or price, so a summary can show it instead of a half-typed value. */
 export const isQuantityText = (v) => QUANTITY.test(String(v ?? '').trim());
 export const isPriceText = (v) => PRICE.test(String(v ?? '').trim());
+
+/** Empty form for the farmer's change proposal: quantity, price and date are each optional, the policy tick is not. */
+export const emptyProposeForm = {
+  quantity: '',
+  unit_price: '',
+  delivery_date: '',
+  policiesRead: false,
+};
+export const PROPOSE_FORM_FIELDS = ['quantity', 'unit_price', 'delivery_date'];
+
+/**
+ * The farmer's change proposal (POST /orders/:id/propose-changes). `order` gives the current terms: a value equal to
+ * the current one is not a change, and at least one real change is needed. `today` is today in Dhaka. The server
+ * checks the rest (stock, harvest date) and its messages are shown. Messages are i18n keys; the "nothing to propose"
+ * messages sit on the `form` field.
+ */
+export function proposeChangesSchema(order = {}, today = dhakaToday()) {
+  return z
+    .object({
+      quantity: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || QUANTITY.test(v), 'validation.number')
+        .refine((v) => v === '' || !isZero(v), 'validation.positive'),
+      unit_price: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || PRICE.test(v), 'validation.number')
+        .refine((v) => v === '' || !isZero(v), 'validation.positive'),
+      delivery_date: z
+        .string()
+        .refine((v) => v === '' || DATE.test(v), 'validation.date')
+        .refine((v) => !DATE.test(v) || v >= today, 'orders.errors.datePast'),
+      policiesRead: z.boolean().refine((v) => v === true, 'orders.propose.errors.policiesRequired'),
+    })
+    .superRefine((values, ctx) => {
+      const { quantity, unit_price: price, delivery_date: date } = values;
+      if (quantity === '' && price === '' && date === '') {
+        ctx.addIssue({ code: 'custom', path: ['form'], message: 'orders.propose.errors.nothing' });
+        return;
+      }
+      // A value that is not valid is already flagged on its own field; compare only when all typed ones are valid.
+      const valid =
+        (quantity === '' || QUANTITY.test(quantity)) &&
+        (price === '' || PRICE.test(price)) &&
+        (date === '' || DATE.test(date));
+      if (!valid) return;
+      const same =
+        (quantity === '' || compareDecimal(quantity, order.quantity ?? '') === 0) &&
+        (price === '' || compareDecimal(price, order.unit_price ?? '') === 0) &&
+        (date === '' || date === order.requested_delivery_date);
+      if (same) {
+        ctx.addIssue({ code: 'custom', path: ['form'], message: 'orders.propose.errors.same' });
+      }
+    });
+}
+
+/** Body of POST /orders/:id/propose-changes: only the terms that were typed, as typed, plus the policy versions read. */
+export function toProposeBody(values, policyVersions) {
+  const body = { policy_versions: policyVersions };
+  if (values.quantity.trim()) body.quantity = values.quantity.trim();
+  if (values.unit_price.trim()) body.unit_price = values.unit_price.trim();
+  if (values.delivery_date) body.delivery_date = values.delivery_date;
+  return body;
+}

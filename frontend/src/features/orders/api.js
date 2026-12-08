@@ -188,3 +188,57 @@ export function useCancelOrder() {
     onSettled: changed,
   });
 }
+
+/**
+ * POST /orders/:id/propose-changes (the order's farmer, order still `requested`). Body: { quantity?, unit_price?,
+ * delivery_date?, policy_versions: { cancellation, adjustment, settlement } } with at least one of the three terms.
+ * Returns the order, now `changes_proposed`. Errors: 422 VALIDATION_FAILED (field errors), 422 NO_CHANGES (same as the
+ * current terms), QUANTITY_ABOVE_STOCK, DELIVERY_DATE_TOO_EARLY, POLICY_VERSION_MISMATCH; 409 for a status that no
+ * longer allows it.
+ */
+export function useProposeChanges() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, body }) => api.post(`/orders/${id}/propose-changes`, body),
+    onSettled: changed,
+  });
+}
+
+/**
+ * POST /orders/:id/confirm-changes (the order's buyer). Body: { proposal_id }, the proposal the buyer was shown.
+ * Returns the order with the new terms; it moves on to payment or district aggregation. Errors: 409
+ * NO_PENDING_CHANGES, CHANGE_PROPOSAL_MISMATCH, CHANGE_PERIOD_ENDED, a stock conflict.
+ */
+export function useConfirmChanges() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, proposalId }) =>
+      api.post(`/orders/${id}/confirm-changes`, { proposal_id: proposalId }),
+    onSettled: changed,
+  });
+}
+
+/** POST /orders/:id/decline-changes (the order's buyer). Body: { proposal_id, reason? }. Ends the order (cancelled). */
+export function useDeclineChanges() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, proposalId, reason }) =>
+      api.post(`/orders/${id}/decline-changes`, {
+        proposal_id: proposalId,
+        ...(reason ? { reason } : {}),
+      }),
+    onSettled: changed,
+  });
+}
+
+/**
+ * POST /orders/:id/shortfall-choice (the order's buyer, while `shortfall.can_choose`). Body: { choice: 'wait' | 'cancel' }.
+ * No charge either way. Returns the order: `wait` keeps it awaiting aggregation, `cancel` ends it.
+ */
+export function useShortfallChoice() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, choice }) => api.post(`/orders/${id}/shortfall-choice`, { choice }),
+    onSettled: changed,
+  });
+}

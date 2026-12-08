@@ -91,7 +91,11 @@
     "OFFER_NOT_FOUND": "This offer is not available.",
     "ROUTE_NOT_SUPPORTED": "We cannot deliver this crop to the chosen address.",
     "POLICIES_NOT_PUBLISHED": "Ordering opens soon.",
-    "USE_REJECT": "Reject this request instead of cancelling it."
+    "USE_REJECT": "Reject this request instead of cancelling it.",
+    "NO_CHANGES": "This is the same as the current order. Change at least one thing.",
+    "NO_PENDING_CHANGES": "There are no changes waiting for an answer on this order.",
+    "CHANGE_PROPOSAL_MISMATCH": "These changes are not the latest ones. The order has been reloaded.",
+    "CHANGE_PERIOD_ENDED": "The time to answer these changes has ended."
   },
   "notifications": {
     "title": "Notifications",
@@ -1380,7 +1384,7 @@
     },
     "actions": {
       "title": "What you can do",
-      "suspended": "Your account is suspended, so you cannot accept orders now.",
+      "suspended": "Your account is suspended, so you cannot accept orders or agree to changes now.",
       "accept": {
         "label": "Accept",
         "hint": "Accept to reserve stock. The buyer then pays."
@@ -1392,6 +1396,85 @@
       "cancel": {
         "label": "Cancel order",
         "hint": "Cancel before payment. No money is involved."
+      },
+      "proposeChanges": {
+        "label": "Propose changes",
+        "hint": "Suggest another quantity, price or date. The buyer decides."
+      },
+      "confirmChanges": {
+        "label": "Confirm changes",
+        "hint": "Agree to the new terms. The stock is then reserved."
+      },
+      "declineChanges": {
+        "label": "Decline changes",
+        "hint": "Say no to the new terms. The order ends."
+      },
+      "shortfallChoice": {
+        "label": "Wait or cancel",
+        "hint": "Not enough orders yet. Choose to wait longer or cancel, free of charge."
+      }
+    },
+    "propose": {
+      "title": "Propose changes",
+      "description": "Suggest a different quantity, price or delivery date. Nothing is reserved until the buyer agrees.",
+      "quantity": "New quantity ({{unit}})",
+      "price": "New price per {{unit}} (৳)",
+      "date": "New delivery date",
+      "current": "Now:",
+      "atLeastOne": "Fill in at least one. Leave the rest empty to keep it as it is.",
+      "confirm": "Send proposal",
+      "done": "Changes proposed. The buyer has been told.",
+      "errors": {
+        "nothing": "Fill in a quantity, a price or a date.",
+        "same": "This is the same as the current order. Change at least one thing.",
+        "policiesRequired": "Tick that you have read the policies."
+      }
+    },
+    "change": {
+      "title": "Proposed changes",
+      "helpBuyer": "The farmer suggests these changes. Your order stays as it is until you confirm.",
+      "helpFarmer": "You proposed these changes. The buyer can confirm or decline them.",
+      "now": "Now",
+      "proposed": "Proposed",
+      "same": "No change",
+      "deadline": "The buyer answers by"
+    },
+    "confirmChanges": {
+      "title": "Confirm these changes?",
+      "description": "The order takes the new terms and the stock is reserved for you. The amounts to pay are then updated.",
+      "confirm": "Confirm changes",
+      "done": "Changes confirmed"
+    },
+    "declineChanges": {
+      "title": "Decline these changes?",
+      "description": "The order ends and the farmer is told. You have not paid, so there is no charge. This cannot be undone.",
+      "reason": "Reason (optional)",
+      "confirm": "Decline and end order",
+      "done": "Changes declined. The order has ended."
+    },
+    "shortfall": {
+      "title": "Not enough orders yet",
+      "description": "Too few buyers in your district ordered this crop by the deadline. You decide what happens to your order.",
+      "answerBy": "Answer by",
+      "choices": {
+        "wait": {
+          "label": "Wait longer",
+          "hint": "Keep the order open a little longer, in case more orders come."
+        },
+        "cancel": {
+          "label": "Cancel the order",
+          "hint": "End the order now. The farmer is told."
+        }
+      },
+      "noCharge": "You pay nothing either way. If you do not answer in time, the order ends.",
+      "confirm": {
+        "none": "Choose an option",
+        "wait": "Wait longer",
+        "cancel": "Cancel order"
+      },
+      "done": {
+        "wait": "We will wait longer. You are not charged.",
+        "cancel": "Order cancelled. You are not charged."
       }
     }
   }

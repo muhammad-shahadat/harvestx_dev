@@ -1,29 +1,39 @@
-import { Check, X } from 'lucide-react';
+import { Check, Clock, PenLine, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ORDER_ACTIONS, builtActions } from '@/features/orders/orderActions';
+import { NEEDS_ACTIVE_ACCOUNT, ORDER_ACTIONS, builtActions } from '@/features/orders/orderActions';
+
+const A = ORDER_ACTIONS;
+
+/** Look of each button: its icon and its variant. The first, strongest action of a role is the filled one. */
+const LOOK = {
+  [A.ACCEPT]: { icon: Check, variant: 'default' },
+  [A.REJECT]: { icon: X, variant: 'destructive' },
+  [A.PROPOSE_CHANGES]: { icon: PenLine, variant: 'outline' },
+  [A.CONFIRM_CHANGES]: { icon: Check, variant: 'default' },
+  [A.DECLINE_CHANGES]: { icon: X, variant: 'destructive' },
+  [A.SHORTFALL_CHOICE]: { icon: Clock, variant: 'default' },
+  [A.CANCEL]: { icon: X, variant: 'outline' },
+};
 
 /**
- * Buttons for the allowed actions, each with one line saying what it does. `suspended` turns the accept button off
- * (accepting reserves stock; rejecting and cancelling stay open). `onAction` gets the action name.
+ * Buttons for the allowed actions, each with one line saying what it does. `suspended` turns off the actions that
+ * reserve stock (`NEEDS_ACTIVE_ACCOUNT`); rejecting, declining and cancelling stay open. `onAction` gets the action name.
  */
 function Buttons({ actions, suspended, onAction, compact }) {
   const { t } = useTranslation();
   return (
-    <div className={compact ? 'flex gap-2' : 'space-y-4'}>
+    <div className={compact ? 'flex flex-wrap gap-2' : 'space-y-4'}>
       {actions.map((action) => {
-        const disabled = action === ORDER_ACTIONS.ACCEPT && suspended;
-        const primary = action === ORDER_ACTIONS.ACCEPT;
-        const Icon = action === ORDER_ACTIONS.ACCEPT ? Check : X;
+        const disabled = suspended && NEEDS_ACTIVE_ACCOUNT.includes(action);
+        const { icon: Icon, variant } = LOOK[action];
         return (
-          <div key={action} className={compact ? 'flex-1' : 'space-y-1'}>
+          <div key={action} className={compact ? 'min-w-28 flex-1' : 'space-y-1'}>
             <Button
               type="button"
               className="h-11 w-full"
-              variant={
-                primary ? 'default' : action === ORDER_ACTIONS.REJECT ? 'destructive' : 'outline'
-              }
+              variant={variant}
               disabled={disabled}
               onClick={() => onAction(action)}
             >
@@ -40,6 +50,10 @@ function Buttons({ actions, suspended, onAction, compact }) {
   );
 }
 
+/** True when a suspended account would see a button it cannot use. */
+const blockedBySuspension = (suspended, shown) =>
+  suspended && shown.some((action) => NEEDS_ACTIVE_ACCOUNT.includes(action));
+
 /** Desktop: a card in the right column. Renders nothing when there is nothing to do. */
 export function OrderActionCard({ actions, suspended, onAction }) {
   const { t } = useTranslation();
@@ -52,7 +66,7 @@ export function OrderActionCard({ actions, suspended, onAction }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <Buttons actions={shown} suspended={suspended} onAction={onAction} />
-        {suspended && shown.includes(ORDER_ACTIONS.ACCEPT) && (
+        {blockedBySuspension(suspended, shown) && (
           <p className="text-sm text-muted-foreground">{t('orders.actions.suspended')}</p>
         )}
       </CardContent>
@@ -68,7 +82,7 @@ export function OrderActionBar({ actions, suspended, onAction }) {
   return (
     <div className="sticky bottom-14 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 md:-mx-6 md:px-6 lg:hidden">
       <Buttons compact actions={shown} suspended={suspended} onAction={onAction} />
-      {suspended && shown.includes(ORDER_ACTIONS.ACCEPT) && (
+      {blockedBySuspension(suspended, shown) && (
         <p className="text-sm text-muted-foreground">{t('orders.actions.suspended')}</p>
       )}
     </div>

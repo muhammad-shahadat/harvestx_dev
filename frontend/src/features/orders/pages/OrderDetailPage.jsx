@@ -14,6 +14,8 @@ import { partyName } from '@/features/chat/messages';
 import { useUnitFor } from '@/features/listings/unitLookup';
 import {
   useCancelOrder,
+  useConfirmChanges,
+  useDeclineChanges,
   useOrder,
   useOrderAggregation,
   useOrderCheckout,
@@ -22,10 +24,13 @@ import {
   useRejectOrder,
 } from '@/features/orders/api';
 import AcceptOrderDialog from '@/features/orders/components/AcceptOrderDialog';
+import ChangeProposalCard from '@/features/orders/components/ChangeProposalCard';
 import OrderAggregationCard from '@/features/orders/components/OrderAggregationCard';
 import { OrderActionBar, OrderActionCard } from '@/features/orders/components/OrderActionPanel';
 import OrderHistoryCard from '@/features/orders/components/OrderHistoryCard';
 import OrderPoliciesCard from '@/features/orders/components/OrderPoliciesCard';
+import ProposeChangesDialog from '@/features/orders/components/ProposeChangesDialog';
+import ShortfallChoiceDialog from '@/features/orders/components/ShortfallChoiceDialog';
 import {
   OrderDeliveryCard,
   OrderItemsCard,
@@ -65,6 +70,8 @@ export default function OrderDetailPage() {
 
   const reject = useRejectOrder();
   const cancel = useCancelOrder();
+  const confirmChanges = useConfirmChanges();
+  const declineChanges = useDeclineChanges();
   const [dialog, setDialog] = useState(null);
 
   if (orderQuery.isPending) return <PageSkeleton />;
@@ -85,6 +92,23 @@ export default function OrderDetailPage() {
   function run(mutation, doneKey, reason) {
     mutation.mutate(
       { id, reason },
+      {
+        onSuccess: () => {
+          toast.success(t(doneKey));
+          setDialog(null);
+        },
+        onError: (err) => {
+          toast.error(errorMessage(err));
+          setDialog(null);
+        },
+      },
+    );
+  }
+
+  // The buyer answers the proposal on screen, named by its id, so a newer one is never confirmed unseen.
+  function answerChange(mutation, doneKey, reason) {
+    mutation.mutate(
+      { id, proposalId: order.pending_change?.id, reason },
       {
         onSuccess: () => {
           toast.success(t(doneKey));
@@ -130,6 +154,7 @@ export default function OrderDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <OrderStatusCard order={order} />
+          <ChangeProposalCard order={order} unit={unit} />
           <OrderItemsCard order={order} crop={crop} unit={unit} />
           <OrderDeliveryCard order={order} />
           {isBuyer && <OrderAggregationCard aggregation={aggregation.data} />}
@@ -163,6 +188,39 @@ export default function OrderDetailPage() {
         askReason
         pending={reject.isPending}
         onConfirm={(reason) => run(reject, 'orders.reject.done', reason)}
+      />
+      <ProposeChangesDialog
+        order={order}
+        unit={unit}
+        open={dialog === ORDER_ACTIONS.PROPOSE_CHANGES}
+        onOpenChange={(open) => !open && setDialog(null)}
+      />
+      <ConfirmDialog
+        open={dialog === ORDER_ACTIONS.CONFIRM_CHANGES}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t('orders.confirmChanges.title')}
+        description={t('orders.confirmChanges.description')}
+        confirmText={t('orders.confirmChanges.confirm')}
+        pending={confirmChanges.isPending}
+        onConfirm={() => answerChange(confirmChanges, 'orders.confirmChanges.done')}
+      />
+      <ConfirmDialog
+        open={dialog === ORDER_ACTIONS.DECLINE_CHANGES}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t('orders.declineChanges.title')}
+        description={t('orders.declineChanges.description')}
+        confirmText={t('orders.declineChanges.confirm')}
+        reasonLabel={t('orders.declineChanges.reason')}
+        destructive
+        askReason
+        pending={declineChanges.isPending}
+        onConfirm={(reason) => answerChange(declineChanges, 'orders.declineChanges.done', reason)}
+      />
+      <ShortfallChoiceDialog
+        orderId={id}
+        shortfall={aggregation.data?.shortfall}
+        open={dialog === ORDER_ACTIONS.SHORTFALL_CHOICE}
+        onOpenChange={(open) => !open && setDialog(null)}
       />
       <ConfirmDialog
         open={dialog === ORDER_ACTIONS.CANCEL}

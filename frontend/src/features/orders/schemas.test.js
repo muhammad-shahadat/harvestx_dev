@@ -3,7 +3,9 @@ import {
   compareDecimal,
   createOrderSchema,
   earliestDeliveryDate,
+  proposeChangesSchema,
   toOrderBody,
+  toProposeBody,
 } from '@/features/orders/schemas';
 
 const TODAY = '2026-12-08';
@@ -134,5 +136,65 @@ describe('order helpers', () => {
     expect(
       toOrderBody(valid, { listingId: 'l1', conversationId: null, offerId: 'o1' }),
     ).not.toHaveProperty('conversation_id');
+  });
+});
+
+describe('proposeChangesSchema', () => {
+  const order = { quantity: '120.000', unit_price: '45.00', requested_delivery_date: '2026-12-20' };
+  const form = { quantity: '', unit_price: '', delivery_date: '', policiesRead: true };
+  const check = (values) => messages(proposeChangesSchema(order, TODAY), { ...form, ...values });
+
+  it('needs at least one term', () => {
+    expect(check({})).toContain('form:orders.propose.errors.nothing');
+  });
+
+  it('needs the policy tick, even with every term typed', () => {
+    expect(check({ quantity: '80', policiesRead: false })).toEqual([
+      'policiesRead:orders.propose.errors.policiesRequired',
+    ]);
+  });
+
+  it('asks for both when neither is there', () => {
+    const found = check({ policiesRead: false });
+    expect(found).toContain('policiesRead:orders.propose.errors.policiesRequired');
+    expect(found).toContain('form:orders.propose.errors.nothing');
+  });
+
+  it('accepts one term alone', () => {
+    expect(check({ quantity: '80' })).toEqual([]);
+    expect(check({ unit_price: '40.5' })).toEqual([]);
+    expect(check({ delivery_date: '2026-12-22' })).toEqual([]);
+  });
+
+  it('refuses values that are the same as the current ones, however they are written', () => {
+    expect(check({ quantity: '120' })).toEqual(['form:orders.propose.errors.same']);
+    expect(check({ quantity: '120.0', unit_price: '45', delivery_date: '2026-12-20' })).toEqual([
+      'form:orders.propose.errors.same',
+    ]);
+    // One real change among the same ones is enough.
+    expect(check({ quantity: '120', unit_price: '44' })).toEqual([]);
+  });
+
+  it('checks the shape of each term', () => {
+    expect(check({ quantity: 'abc' })).toEqual(['quantity:validation.number']);
+    expect(check({ quantity: '1.2345' })).toEqual(['quantity:validation.number']);
+    expect(check({ unit_price: '0' })).toEqual(['unit_price:validation.positive']);
+    expect(check({ unit_price: '4.123' })).toEqual(['unit_price:validation.number']);
+    expect(check({ delivery_date: '2026-12-01' })).toEqual([
+      'delivery_date:orders.errors.datePast',
+    ]);
+  });
+});
+
+describe('toProposeBody', () => {
+  const versions = { cancellation: 3, adjustment: 2, settlement: 5 };
+
+  it('sends only the typed terms, as text, with the policy versions', () => {
+    expect(
+      toProposeBody(
+        { quantity: ' 80 ', unit_price: '', delivery_date: '2026-12-22', policiesRead: true },
+        versions,
+      ),
+    ).toEqual({ quantity: '80', delivery_date: '2026-12-22', policy_versions: versions });
   });
 });
