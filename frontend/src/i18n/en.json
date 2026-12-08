@@ -1074,6 +1074,33 @@
     "automated": "Automatic check",
     "remove": "Delete this photo",
     "waiting": "Waiting to send",
-    "flaggedNote": "The check was unsure. You can still send the listing; the review may take longer."
+    "flaggedNote": "The check was unsure. You can still send the listing; the review may take longer.",
+    "moveEarlier": "Move photo {{position}} earlier",
+    "moveLater": "Move photo {{position}} later",
+    "recheck": "Check again",
+    "rechecking": "Checking...",
+    "sendToReview": "Send to review",
+    "sentToReview": "Sent to our team for a look."
+  },
+  "editListing": {
+    "title": "Edit listing",
+    "nothingChanged": "Nothing was changed.",
+    "savedNow": "Saved. The changes are live now.",
+    "savedReview": "Saved. Changes to the crop details wait for review.",
+    "nowTitle": "Changes that apply now",
+    "nowHelp": "Quantity, smallest order, price, grade and date change at once. No review is needed.",
+    "reviewTitle": "Changes that need review",
+    "reviewHelp": "Crop, variety, description, place, packaging and photos are checked by our team. Buyers keep seeing the live version until the new one is approved.",
+    "save": "Save changes",
+    "photosTitle": "Photos",
+    "photosHelp": "Adding, removing or reordering photos is a change that needs review.",
+    "reorderNeedsChange": "You can change the photo order after you change a detail or a photo.",
+    "submitTitle": "Send for review",
+    "needsReview": "These changes are not live yet",
+    "needsReviewLive": "The live version stays visible to buyers until our team approves the new one.",
+    "needsReviewFirst": "The listing goes live once our team approves it.",
+    "nothingToSend": "Nothing is waiting for review.",
+    "saveFirst": "Save your changes first, then send them for review.",
+    "replacesPending": "This replaces the version that is waiting for review now."
   }
 }

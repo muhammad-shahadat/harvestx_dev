@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { Pause, Pencil, Play, Archive, PackagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ import { useArchiveListing, useMyListing, usePauseListing, useResumeListing } fr
 import RevisionPanel from '@/features/listings/components/RevisionPanel';
 import StockAdjustDialog from '@/features/listings/components/StockAdjustDialog';
 import StockMovements from '@/features/listings/components/StockMovements';
-import { canAdjustStock, canArchive, canPause, canResume } from '@/features/listings/listingActions';
+import { canAdjustStock, canArchive, canEditListing, canPause, canResume } from '@/features/listings/listingActions';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
 import { useLang } from '@/hooks/useLang';
 import { isApiError } from '@/lib/errors';
@@ -107,10 +107,14 @@ export default function FarmerListingDetailPage() {
         backTo="/farmer/listings"
         badge={<StatusBadge kind="listing" value={data.status} />}
         actions={
-          <Button className="h-11" variant="outline" disabled title={t('farmerListings.comingSoon')}>
-            <Pencil className="size-5" aria-hidden="true" />
-            {t('farmerListings.edit')}
-          </Button>
+          canEditListing(data.status) && (
+            <Button asChild className="h-11" variant="outline">
+              <Link to={`/farmer/listings/${id}/edit`}>
+                <Pencil className="size-5" aria-hidden="true" />
+                {t('farmerListings.edit')}
+              </Link>
+            </Button>
+          )
         }
       />
 

@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react';
-import { Camera, CircleAlert, Images, RotateCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, CircleAlert, GripVertical, Images, RotateCw, ScanSearch, Send, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { useDeleteListingPhoto, useUploadListingPhoto } from '@/features/listings/api';
+import {
+  useDeleteListingPhoto,
+  useRecheckListingPhoto,
+  useReorderListingPhotos,
+  useSendPhotoToReview,
+  useUploadListingPhoto,
+} from '@/features/listings/api';
 import { buildPhotoFormData, checkPhotoType, compressPhoto, currentPosition } from '@/features/listings/photoUpload';
 import { getErrorMessage } from '@/lib/errors';
 import { newFileId, formatFileSize } from '@/lib/files';
@@ -19,14 +25,31 @@ const capturedAt = (file, source) => {
 
 /**
  * The photos of one listing: pick from the camera or the gallery, check, shrink, send one by one with a progress bar and a
- * retry, show the automated check result of each saved photo (read only), delete.
+ * retry, show the automated check result of each saved photo, delete, and (when `canReorder`) change the order by dragging
+ * or with the arrow buttons. A failed check can be run again; a doubtful one can be sent to an administrator.
  * `photos` are the saved photos (from the upload responses or the listing detail); the owner keeps them and hears about
- * changes through `onAdded(photo)` and `onRemoved(photoId)`. `rules` is the answer of GET /listing-upload-rules.
+ * changes through `onAdded(photo)`, `onRemoved(photoId)`, `onChanged(photo)` (a photo with a new check state) and
+ * `onReordered(photos)` (the new order, called at once and again with the old order if the server refuses). `rules` is the answer of GET /listing-upload-rules.
  */
-export default function ListingPhotoManager({ listingId, photos, rules, onAdded, onRemoved, disabled = false }) {
+export default function ListingPhotoManager({
+  listingId,
+  photos,
+  rules,
+  onAdded,
+  onRemoved,
+  onChanged,
+  onReordered,
+  canReorder = false,
+  disabled = false,
+}) {
   const { t } = useTranslation();
   const upload = useUploadListingPhoto();
   const remove = useDeleteListingPhoto();
+  const reorder = useReorderListingPhotos();
+  const recheck = useRecheckListingPhoto();
+  const sendToReview = useSendPhotoToReview();
+  const [dragId, setDragId] = useState(null);
+  const [working, setWorking] = useState(null);
   const cameraRef = useRef(null);
   const galleryRef = useRef(null);
   const [pending, setPending] = useState([]);
@@ -91,6 +114,38 @@ export default function ListingPhotoManager({ listingId, photos, rules, onAdded,
     );
   }
 
+  function move(from, to) {
+    if (!onReordered || to < 0 || to >= photos.length || from === to) return;
+    const before = photos;
+    const next = [...photos];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    setRemoveError(null);
+    // The one optimistic change allowed: show the new order now, put the old one back if the server refuses.
+    onReordered(next);
+    reorder.mutate(
+      { id: listingId, photoIds: next.map((p) => p.id) },
+      {
+        onError: (err) => {
+          onReordered(before);
+          setRemoveError(getErrorMessage(err, t));
+        },
+      },
+    );
+  }
+
+  function runPhotoAction(mutation, photo) {
+    setRemoveError(null);
+    setWorking(photo.id);
+    mutation.mutate(
+      { id: listingId, photoId: photo.id },
+      {
+        onSuccess: (saved) => onChanged?.({ ...photo, ...saved }),
+        onError: (err) => setRemoveError(getErrorMessage(err, t)),
+        onSettled: () => setWorking(null),
+      },
+    );
+  }
+
   const accept = rules.allowed_types.join(',');
   const typeNames = rules.allowed_types.map((type) => type.replace('image/', '').toUpperCase()).join(', ');
   const busy = pending.some((item) => item.status === 'uploading');
@@ -127,14 +182,39 @@ export default function ListingPhotoManager({ listingId, photos, rules, onAdded,
 
       {(photos.length > 0 || pending.length > 0) && (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {photos.map((photo) => (
-            <li key={photo.id} className="space-y-2 rounded-lg border p-3">
+          {photos.map((photo, index) => (
+            <li
+              key={photo.id}
+              className={`space-y-2 rounded-lg border p-3 ${dragId === photo.id ? 'opacity-50' : ''}`}
+              draggable={canReorder && !disabled}
+              data-testid={`photo-${photo.id}`}
+              onDragStart={() => setDragId(photo.id)}
+              onDragEnd={() => setDragId(null)}
+              onDragOver={(e) => canReorder && dragId && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = photos.findIndex((p) => p.id === dragId);
+                setDragId(null);
+                if (from >= 0) move(from, index);
+              }}
+            >
               <img src={photo.url} alt={t('listingPhotos.alt')} className="aspect-4/3 w-full rounded-md object-cover" />
               <div className="flex items-center justify-between gap-2">
                 <div className="space-y-1">
                   {photo.ai_result && <StatusBadge kind="aiCheck" value={photo.ai_result} />}
                   <p className="text-xs text-muted-foreground">{t('listingPhotos.automated')}</p>
                 </div>
+                {canReorder && !disabled && (
+                  <div className="flex items-center">
+                    <GripVertical className="hidden size-5 text-muted-foreground md:block" aria-hidden="true" />
+                    <Button type="button" variant="ghost" size="icon" className="size-11" disabled={index === 0 || reorder.isPending} aria-label={t('listingPhotos.moveEarlier', { position: index + 1 })} onClick={() => move(index, index - 1)}>
+                      <ArrowUp className="size-5" aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon" className="size-11" disabled={index === photos.length - 1 || reorder.isPending} aria-label={t('listingPhotos.moveLater', { position: index + 1 })} onClick={() => move(index, index + 1)}>
+                      <ArrowDown className="size-5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
@@ -150,6 +230,21 @@ export default function ListingPhotoManager({ listingId, photos, rules, onAdded,
               {photo.ai_result && photo.ai_result !== 'match' && photo.ai_result !== 'pending' && (
                 <p className="text-sm text-muted-foreground">{t('listingPhotos.flaggedNote')}</p>
               )}
+              {photo.ai_result === 'failed' && (
+                <Button type="button" variant="outline" className="h-11 w-full" disabled={disabled || working === photo.id} onClick={() => runPhotoAction(recheck, photo)}>
+                  <ScanSearch className="size-5" aria-hidden="true" />
+                  {working === photo.id && recheck.isPending ? t('listingPhotos.rechecking') : t('listingPhotos.recheck')}
+                </Button>
+              )}
+              {['mismatch', 'uncertain'].includes(photo.ai_result) &&
+                (photo.farmer_sent_to_review ? (
+                  <p className="text-sm text-muted-foreground">{t('listingPhotos.sentToReview')}</p>
+                ) : (
+                  <Button type="button" variant="outline" className="h-11 w-full" disabled={disabled || working === photo.id} onClick={() => runPhotoAction(sendToReview, photo)}>
+                    <Send className="size-5" aria-hidden="true" />
+                    {t('listingPhotos.sendToReview')}
+                  </Button>
+                ))}
             </li>
           ))}
           {pending.map((item) => (

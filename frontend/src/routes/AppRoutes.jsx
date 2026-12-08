@@ -37,6 +37,7 @@ const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrow
 const ListingDetailPage = lazy(() => import('@/features/browse/pages/ListingDetailPage'));
 const FarmerListingsPage = lazy(() => import('@/features/listings/pages/FarmerListingsPage'));
 const NewListingPage = lazy(() => import('@/features/listings/pages/NewListingPage'));
+const EditListingPage = lazy(() => import('@/features/listings/pages/EditListingPage'));
 const FarmerListingDetailPage = lazy(() => import('@/features/listings/pages/FarmerListingDetailPage'));
 const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
 const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
@@ -74,6 +75,7 @@ export default function AppRoutes() {
                 <Route path="/farmer/listings" element={<FarmerListingsPage />} />
                 <Route path="/farmer/listings/new" element={<NewListingPage />} />
                 <Route path="/farmer/listings/:id" element={<FarmerListingDetailPage />} />
+                <Route path="/farmer/listings/:id/edit" element={<EditListingPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
                 {/* Temporary until the buyer home is built. */}

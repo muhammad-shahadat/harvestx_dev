@@ -129,6 +129,21 @@ export function useDeleteListingPhoto() {
   });
 }
 
+/** PUT /listings/:id/photos/order. Body { photo_ids } lists every photo of the draft once. 409 NO_DRAFT_REVISION when the newest version is not a draft. */
+export function useReorderListingPhotos() {
+  return useMutation({ mutationFn: ({ id, photoIds }) => api.put(`/listings/${id}/photos/order`, { photo_ids: photoIds }) });
+}
+
+/** POST /listings/:id/photos/:photo_id/recheck -> the photo with its new automated result. */
+export function useRecheckListingPhoto() {
+  return useMutation({ mutationFn: ({ id, photoId }) => api.post(`/listings/${id}/photos/${photoId}/recheck`) });
+}
+
+/** POST /listings/:id/photos/:photo_id/send-to-review -> the photo. 409 PHOTO_NOT_FLAGGED when the check matched. */
+export function useSendPhotoToReview() {
+  return useMutation({ mutationFn: ({ id, photoId }) => api.post(`/listings/${id}/photos/${photoId}/send-to-review`) });
+}
+
 /** POST /listings/:id/submit -> listing detail. 409 NO_DRAFT_REVISION, PHOTO_REPLACEMENT_REQUIRED; 422 on `photos`. */
 export function useSubmitListing() {
   const afterChange = useAfterChange();

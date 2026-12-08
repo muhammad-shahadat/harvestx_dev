@@ -16,13 +16,11 @@ import UnitSelect from '@/components/common/UnitSelect';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import Stepper from '@/features/applications/components/Stepper';
 import { FormAlert } from '@/features/auth/components/AuthCard';
 import TextField from '@/features/auth/components/TextField';
-import { useErrorText } from '@/features/auth/useErrorText';
 import { useCrops, useDistricts, useUnits, useUpazilas } from '@/features/browse/masterData';
 import {
   useCreateListing,
@@ -31,6 +29,7 @@ import {
   useUpdateListingContent,
   useUploadRules,
 } from '@/features/listings/api';
+import Field from '@/features/listings/components/FormField';
 import ListingPhotoManager from '@/features/listings/components/ListingPhotoManager';
 import {
   CONTENT_STEP_FIELDS,
@@ -59,17 +58,6 @@ const STEP_OF_FIELD = Object.fromEntries([
 const maskedNotice = (t, saved) => {
   if (saved?.masked_fields?.length > 0) toast.warning(t('newListing.masked'));
 };
-
-function Field({ id, label, error, hint, children }) {
-  const errorText = useErrorText()(error);
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {errorText ? <p className="text-sm text-destructive-text">{errorText}</p> : hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
 
 function NewListingForm({ rules }) {
   const { t } = useTranslation();
@@ -338,6 +326,9 @@ function NewListingForm({ rules }) {
                     setPhotos((list) => [...list, photo]);
                   }}
                   onRemoved={(id) => setPhotos((list) => list.filter((p) => p.id !== id))}
+                  onChanged={(photo) => setPhotos((list) => list.map((p) => (p.id === photo.id ? photo : p)))}
+                  onReordered={setPhotos}
+                  canReorder
                 />
                 {photoError && <p role="alert" className="text-sm text-destructive-text">{photoError}</p>}
               </>

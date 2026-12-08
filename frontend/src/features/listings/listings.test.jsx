@@ -181,11 +181,11 @@ describe('farmer listing detail', () => {
     }
   });
 
-  it('keeps Edit disabled until the edit step exists', async () => {
+  it('links Edit to the edit page', async () => {
     mockBackend([withListing('live')]);
     renderAt('/farmer/listings/l1');
     await screen.findByRole('heading', { name: 'Potato' });
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/farmer/listings/l1/edit');
   });
 
   it('sends a signed string delta and a reason for a stock removal', async () => {

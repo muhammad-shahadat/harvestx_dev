@@ -151,3 +151,61 @@ export const toOperationalBody = (v) => ({
   asking_price: orNull(v.asking_price),
   farmer_grade: v.farmer_grade || null,
 });
+
+// ---- Edit page. The unit is left out: it cannot change once a version was submitted. ----
+export const editListingSchema = createListingSchema.omit({ unit_id: true });
+export const OPERATIONAL_EDIT_FIELDS = ['available_quantity', 'min_purchase_quantity', 'asking_price', 'farmer_grade', 'availability_date'];
+export const REVIEW_EDIT_FIELDS = ['crop_id', 'variety', 'description', 'district_id', 'upazila_id', 'pickup_area', 'packaging'];
+
+/** Form values from the listing detail: the newest version for the reviewed fields, the listing itself for the rest. */
+export function toEditForm(listing) {
+  const revision = listing.latest_revision ?? listing.live_revision;
+  return {
+    crop_id: String(revision.crop_id),
+    variety: revision.variety ?? '',
+    description: revision.description ?? '',
+    available_quantity: listing.available_quantity,
+    min_purchase_quantity: listing.min_purchase_quantity,
+    asking_price: listing.asking_price ?? '',
+    farmer_grade: listing.farmer_grade ?? '',
+    availability_date: String(listing.availability_date).slice(0, 10),
+    district_id: String(revision.district_id),
+    upazila_id: String(revision.upazila_id),
+    pickup_area: revision.pickup_area ?? '',
+    packaging: revision.packaging.map((p) => ({ packaging_type: p.packaging_type, weight_kg: p.weight_kg })),
+  };
+}
+
+const sameText = (a, b) => String(a ?? '').trim() === String(b ?? '').trim();
+
+/**
+ * The two bodies of the edit page, holding only what changed. `operational` goes to PATCH /listings/:id (applies now),
+ * `content` to PATCH /listings/:id/content (needs review). A body is null when nothing in it changed.
+ * Moving the district sends the sub-district with it, because the server checks that they belong together.
+ */
+export function toEditBodies(initial, current) {
+  const operational = {};
+  const all = toOperationalBody({ ...current, unit_id: '0' });
+  delete all.unit_id;
+  for (const field of OPERATIONAL_EDIT_FIELDS) {
+    if (!sameText(initial[field], current[field])) operational[field] = all[field];
+  }
+
+  const content = {};
+  if (!sameText(initial.crop_id, current.crop_id)) content.crop_id = Number(current.crop_id);
+  if (!sameText(initial.variety, current.variety)) content.variety = orNull(current.variety);
+  if (!sameText(initial.description, current.description)) content.description = orNull(current.description);
+  if (!sameText(initial.district_id, current.district_id) || !sameText(initial.upazila_id, current.upazila_id)) {
+    content.district_id = Number(current.district_id);
+    content.upazila_id = Number(current.upazila_id);
+  }
+  if (!sameText(initial.pickup_area, current.pickup_area)) content.pickup_area = orNull(current.pickup_area);
+  if (JSON.stringify(packagingBody(initial.packaging)) !== JSON.stringify(packagingBody(current.packaging))) {
+    content.packaging = packagingBody(current.packaging);
+  }
+
+  return {
+    operational: Object.keys(operational).length > 0 ? operational : null,
+    content: Object.keys(content).length > 0 ? content : null,
+  };
+}
