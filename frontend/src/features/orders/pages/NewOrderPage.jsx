@@ -72,12 +72,24 @@ export default function NewOrderPage() {
 
   const sourceData = query?.data;
   const sourceKind = source.kind;
-  const terms = useMemo(() => (sourceData ? termsFrom(sourceKind, sourceData) : null), [sourceData, sourceKind]);
-  const deliveryAddresses = useMemo(() => (addresses.data ?? []).filter((a) => a.purpose !== 'pickup'), [addresses.data]);
+  const terms = useMemo(
+    () => (sourceData ? termsFrom(sourceKind, sourceData) : null),
+    [sourceData, sourceKind],
+  );
+  const deliveryAddresses = useMemo(
+    () => (addresses.data ?? []).filter((a) => a.purpose !== 'pickup'),
+    [addresses.data],
+  );
 
   const backTo =
-    source.kind === 'chat' ? `/chats/${source.conversationId}` : terms ? `/listings/${terms.listing_id}` : '/browse';
-  const header = <PageHeader title={t('orders.new.title')} subtitle={t('orders.new.subtitle')} backTo={backTo} />;
+    source.kind === 'chat'
+      ? `/chats/${source.conversationId}`
+      : terms
+        ? `/listings/${terms.listing_id}`
+        : '/browse';
+  const header = (
+    <PageHeader title={t('orders.new.title')} subtitle={t('orders.new.subtitle')} backTo={backTo} />
+  );
 
   let body;
   if (!source.kind) {

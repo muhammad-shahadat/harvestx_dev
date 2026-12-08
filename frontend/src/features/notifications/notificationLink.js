@@ -7,7 +7,7 @@ import { ROLES } from '@/lib/constants';
  * `path(n, role)` returns the route.
  */
 const LINKS = {
-  order: { built: false, path: (n) => `/orders/${n.entity_id}` },
+  order: { built: true, path: (n) => `/orders/${n.entity_id}` },
   complaint: { built: false, path: (n) => `/complaints/${n.entity_id}` },
   conversation: { built: true, path: (n) => `/chats/${n.entity_id}` },
   role_application: { built: true, path: () => '/applications' },

@@ -90,7 +90,8 @@
     "OFFER_LISTING_REQUIRED": "The farmer has not linked a listing to this offer yet.",
     "OFFER_NOT_FOUND": "This offer is not available.",
     "ROUTE_NOT_SUPPORTED": "We cannot deliver this crop to the chosen address.",
-    "POLICIES_NOT_PUBLISHED": "Ordering opens soon."
+    "POLICIES_NOT_PUBLISHED": "Ordering opens soon.",
+    "USE_REJECT": "Reject this request instead of cancelling it."
   },
   "notifications": {
     "title": "Notifications",
@@ -1277,6 +1278,121 @@
       "addressGone": "This address is not available. Choose another one."
     },
     "routeNotSupported": "We cannot deliver this crop to the chosen address. See the reasons above or choose another address.",
-    "created": "Order {{number}} sent to the farmer"
+    "created": "Order {{number}} sent to the farmer",
+    "detail": {
+      "title": "Order {{number}}",
+      "status": "Where it stands",
+      "deadlines": {
+        "acceptance": "Farmer must answer by",
+        "changeConfirm": "Buyer must answer by",
+        "aggregation": "Waiting for district orders until",
+        "payment": "Pay by",
+        "inspection": "Inspection ends"
+      },
+      "items": "Item and price",
+      "crop": "Crop",
+      "quantity": "Quantity",
+      "unitPrice": "Price",
+      "subtotal": "Item value",
+      "platformCharge": "Service charge",
+      "deliveryCharge": "Delivery charge",
+      "discount": "Discount",
+      "total": "Total to pay",
+      "refunded": "Refunded",
+      "delivery": "Delivery",
+      "deliveryDate": "Delivery date",
+      "place": "Place",
+      "addressLine": "Address",
+      "landmark": "Landmark",
+      "deliveryWindow": "Delivery window",
+      "pickupWindow": "Pickup window",
+      "notPlanned": "Not planned yet",
+      "note": "Buyer’s note"
+    },
+    "aggregation": {
+      "title": "District orders",
+      "help": "Some orders wait until enough buyers in the district order the same crop.",
+      "of": "of",
+      "status": "State",
+      "pool": {
+        "collecting": "Collecting orders",
+        "reached": "Enough orders",
+        "closed": "Closed"
+      },
+      "deadline": "Waiting until",
+      "answerBy": "Answer by",
+      "waitUntil": "Extended until",
+      "choice": "Your choice",
+      "choices": {
+        "wait": "Wait longer",
+        "cancel": "Cancel the order"
+      },
+      "shortfall": "There were not enough orders. You can wait longer or cancel without cost."
+    },
+    "history": {
+      "title": "History",
+      "empty": "Nothing has happened yet.",
+      "by": "by {{who}}",
+      "kind": {
+        "order": "Order",
+        "payment": "Payment",
+        "delivery": "Delivery",
+        "acceptance": "Acceptance",
+        "payout": "Payout"
+      },
+      "actor": {
+        "buyer": "the buyer",
+        "farmer": "the farmer",
+        "staff": "HarvestX staff",
+        "system": "the system"
+      }
+    },
+    "policies": {
+      "title": "Policies for this order",
+      "read": "Read the current texts",
+      "show": "Show the text",
+      "missing": "Not published"
+    },
+    "accept": {
+      "title": "Accept this order",
+      "description": "Read the policies this order is under. Accepting reserves the stock; the buyer then pays.",
+      "read": "I have read these policies",
+      "missing": "A policy text for this order is missing, so it cannot be accepted now. Try again later.",
+      "confirm": "Accept order",
+      "done": "Order accepted. The stock is reserved."
+    },
+    "reject": {
+      "title": "Reject this order?",
+      "description": "The buyer is told that you did not accept it. This cannot be undone.",
+      "reason": "Reason (optional)",
+      "confirm": "Reject order",
+      "done": "Order rejected"
+    },
+    "cancel": {
+      "title": "Cancel this order?",
+      "description": {
+        "buyer": "The order ends and the farmer is told. You have not paid yet, so there is no charge.",
+        "farmer": "The order ends and the buyer is told. Held stock goes back to your listing."
+      },
+      "reason": "Reason (optional)",
+      "confirm": "Cancel order",
+      "done": "Order cancelled"
+    },
+    "actions": {
+      "title": "What you can do",
+      "suspended": "Your account is suspended, so you cannot accept orders now.",
+      "accept": {
+        "label": "Accept",
+        "hint": "Accept to reserve stock. The buyer then pays."
+      },
+      "reject": {
+        "label": "Reject",
+        "hint": "Turn the order down. The buyer is told."
+      },
+      "cancel": {
+        "label": "Cancel order",
+        "hint": "Cancel before payment. No money is involved."
+      }
+    }
   }
 }

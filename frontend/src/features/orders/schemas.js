@@ -48,8 +48,14 @@ export function createOrderSchema(terms = {}, today = dhakaToday()) {
       .min(1, 'validation.required')
       .regex(QUANTITY, 'validation.number')
       .refine((v) => !isZero(v), 'validation.positive')
-      .refine((v) => !minQuantity || compareDecimal(v, minQuantity) >= 0, 'orders.errors.belowMinimum')
-      .refine((v) => !maxQuantity || compareDecimal(v, maxQuantity) <= 0, 'orders.errors.aboveStock'),
+      .refine(
+        (v) => !minQuantity || compareDecimal(v, minQuantity) >= 0,
+        'orders.errors.belowMinimum',
+      )
+      .refine(
+        (v) => !maxQuantity || compareDecimal(v, maxQuantity) <= 0,
+        'orders.errors.aboveStock',
+      ),
     proposed_price: z
       .string()
       .trim()
@@ -62,7 +68,10 @@ export function createOrderSchema(terms = {}, today = dhakaToday()) {
       .min(1, 'validation.required')
       .regex(DATE, 'validation.date')
       .refine((v) => !DATE.test(v) || v >= today, 'orders.errors.datePast')
-      .refine((v) => !DATE.test(v) || !terms.availability_date || v >= terms.availability_date, 'orders.errors.dateBeforeHarvest'),
+      .refine(
+        (v) => !DATE.test(v) || !terms.availability_date || v >= terms.availability_date,
+        'orders.errors.dateBeforeHarvest',
+      ),
     note: z
       .string()
       .trim()
@@ -71,7 +80,13 @@ export function createOrderSchema(terms = {}, today = dhakaToday()) {
   });
 }
 
-export const emptyOrderForm = { quantity: '', proposed_price: '', address_id: '', requested_delivery_date: '', note: '' };
+export const emptyOrderForm = {
+  quantity: '',
+  proposed_price: '',
+  address_id: '',
+  requested_delivery_date: '',
+  note: '',
+};
 export const ORDER_FORM_FIELDS = Object.keys(emptyOrderForm);
 
 /**

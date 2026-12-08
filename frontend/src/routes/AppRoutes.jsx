@@ -42,6 +42,7 @@ const FarmerListingDetailPage = lazy(() => import('@/features/listings/pages/Far
 const ChatsPage = lazy(() => import('@/features/chat/pages/ChatsPage'));
 const ChatPage = lazy(() => import('@/features/chat/pages/ChatPage'));
 const BlocksPage = lazy(() => import('@/features/chat/pages/BlocksPage'));
+const OrderDetailPage = lazy(() => import('@/features/orders/pages/OrderDetailPage'));
 const NewOrderPage = lazy(() => import('@/features/orders/pages/NewOrderPage'));
 const OrdersPage = lazy(() => import('@/features/orders/pages/OrdersPage'));
 const MyReportsPage = lazy(() => import('@/features/reports/pages/MyReportsPage'));
@@ -87,6 +88,7 @@ export default function AppRoutes() {
                 <Route path="/chats" element={<ChatsPage />} />
                 <Route path="/chats/:id" element={<ChatPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/orders/:id" element={<OrderDetailPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
                 <Route path="/orders/new" element={<NewOrderPage />} />

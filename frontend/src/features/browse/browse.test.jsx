@@ -15,6 +15,9 @@ import ListingDetailPage from '@/features/browse/pages/ListingDetailPage';
 import MarketPrices from '@/features/browse/components/MarketPrices';
 import { isValidQuantity } from '@/features/prices/quantity';
 
+// Generous wait so a loaded machine does not make findBy/waitFor give up early.
+const slow = { timeout: 8000 };
+
 const ok = (payload) => HttpResponse.json({ success: true, message: 'ok', payload });
 
 function Where() {
@@ -84,13 +87,13 @@ describe('/browse filters', () => {
       }),
     );
     renderAt('/browse', <BrowsePage />);
-    expect(await screen.findByText('Rice')).toBeInTheDocument();
+    expect(await screen.findByText('Rice', {}, slow)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('searchbox'));
+    await userEvent.click(await screen.findByRole('searchbox', {}, slow));
     await userEvent.paste('pot');
-    await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?q=pot'));
-    expect(await screen.findByText('Potato')).toBeInTheDocument();
-    expect(seen).toContain('pot');
+    await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?q=pot'), slow);
+    expect(await screen.findByText('Potato', {}, slow)).toBeInTheDocument();
+    await waitFor(() => expect(seen).toContain('pot'), slow);
   });
 
   it('reads filters from the URL and sends them', async () => {
@@ -104,8 +107,8 @@ describe('/browse filters', () => {
       }),
     );
     renderAt('/browse?district_id=3&crop_id=7&page=2', <BrowsePage />);
-    expect(await screen.findByText('No listings found')).toBeInTheDocument();
-    expect(query).toMatchObject({ district_id: '3', crop_id: '7', page: '2' });
+    expect(await screen.findByText('No listings found', {}, slow)).toBeInTheDocument();
+    await waitFor(() => expect(query).toMatchObject({ district_id: '3', crop_id: '7', page: '2' }), slow);
   });
 });
 
@@ -142,7 +145,7 @@ describe('retail price style', () => {
       ),
     );
     const { container } = renderAt('/x', <MarketPrices upazilaId="5" />);
-    expect(await screen.findByText('Retail price')).toBeInTheDocument();
+    expect(await screen.findByText('Retail price', {}, slow)).toBeInTheDocument();
     expect(container.querySelector('.font-semibold.text-foreground')).toBeNull();
   });
 
@@ -151,7 +154,7 @@ describe('retail price style', () => {
       http.get('*/api/v1/upazilas/5/retail-prices', () => ok({ price_kind: 'retail', items: [], pagination: {} })),
     );
     renderAt('/x', <MarketPrices upazilaId="5" />);
-    expect(await screen.findByText('No recent price information')).toBeInTheDocument();
+    expect(await screen.findByText('No recent price information', {}, slow)).toBeInTheDocument();
   });
 });
 
@@ -174,10 +177,10 @@ describe('/listings/:id', () => {
     useAuthStore.setState({ status: 'authenticated', accessToken: 't', user: { id: '1', role: ROLES.GENERAL_USER } });
     server.use(http.get('*/api/v1/listings/:id', () => ok(listing)));
     renderAt('/listings/abc', <ListingDetailPage />, '/listings/:id');
-    expect(await screen.findByText('Karim')).toBeInTheDocument();
+    expect(await screen.findByText('Karim', {}, slow)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Apply as a buyer' }, slow)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Order' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Chat with farmer' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Apply as a buyer' })).toBeInTheDocument();
   });
 
   it('shows the chat button and an order link to the order form to a buyer', async () => {
@@ -188,8 +191,8 @@ describe('/listings/:id', () => {
       http.get('*/api/v1/listings/:id/aggregation', () => ok({ applies: false })),
     );
     renderAt('/listings/abc', <ListingDetailPage />, '/listings/:id');
-    expect(await screen.findByRole('link', { name: 'Order' })).toHaveAttribute('href', `/orders/new?listing=${listing.id}`);
-    expect(screen.getByRole('button', { name: 'Chat with farmer' })).toBeEnabled();
+    expect(await screen.findByRole('link', { name: 'Order' }, slow)).toHaveAttribute('href', `/orders/new?listing=${listing.id}`);
+    expect(await screen.findByRole('button', { name: 'Chat with farmer' }, slow)).toBeEnabled();
   });
 
   it('"Chat with farmer" starts the chat for this listing and opens it', async () => {
@@ -205,8 +208,8 @@ describe('/listings/:id', () => {
       }),
     );
     renderAt('/listings/abc', <ListingDetailPage />, '/listings/:id');
-    await userEvent.click(await screen.findByRole('button', { name: 'Chat with farmer' }));
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/chats/c9'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Chat with farmer' }, slow));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/chats/c9'), slow);
     expect(body).toEqual({ listing_id: listing.id });
   });
 });

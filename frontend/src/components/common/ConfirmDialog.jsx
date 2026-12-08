@@ -15,7 +15,7 @@ import LoadingButton from '@/components/common/LoadingButton';
 
 /**
  * Says what will happen, then asks. With `requireReason` a reason is needed before the confirm button works,
- * and `onConfirm` gets the text. `onConfirm` may return a promise; the dialog stays open and shows a spinner meanwhile.
+ * and `onConfirm` gets the text. With `askReason` the field is shown but optional (`onConfirm` gets the text or undefined). `onConfirm` may return a promise; the dialog stays open and shows a spinner meanwhile.
  * The caller closes it (`onOpenChange(false)`) when the action succeeds.
  */
 export default function ConfirmDialog({
@@ -26,6 +26,7 @@ export default function ConfirmDialog({
   confirmText,
   destructive = false,
   requireReason = false,
+  askReason = false,
   reasonLabel,
   reasonMaxLength = 500,
   pending = false,
@@ -48,7 +49,7 @@ export default function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        {requireReason && (
+        {(requireReason || askReason) && (
           <div className="space-y-2">
             <Label htmlFor="confirm-reason">{reasonLabel ?? t('common.reason')}</Label>
             <Textarea
@@ -56,7 +57,7 @@ export default function ConfirmDialog({
               value={reason}
               maxLength={reasonMaxLength}
               onChange={(e) => setReason(e.target.value)}
-              aria-required="true"
+              aria-required={requireReason}
             />
           </div>
         )}
@@ -69,7 +70,7 @@ export default function ConfirmDialog({
             variant={destructive ? 'destructive' : 'default'}
             pending={pending}
             disabled={blocked}
-            onClick={() => onConfirm(requireReason ? trimmed : undefined)}
+            onClick={() => onConfirm(requireReason || askReason ? trimmed || undefined : undefined)}
           >
             {confirmText ?? t('common.confirm')}
           </LoadingButton>

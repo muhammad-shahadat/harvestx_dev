@@ -1,10 +1,22 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
 export const orderKeys = {
   all: ['orders'],
   list: (params) => ['orders', 'list', params],
   offerDraft: (id) => ['orders', 'offerDraft', id],
+  detail: (id) => ['orders', 'detail', id],
+  history: (id) => ['orders', 'history', id],
+  policies: (id) => ['orders', 'policies', id],
+  aggregation: (id) => ['orders', 'aggregation', id],
+  checkout: (id) => ['orders', 'checkout', id],
+  pickupRecord: (id) => ['orders', 'pickupRecord', id],
 };
 
 /**
@@ -58,5 +70,121 @@ export function useCreateOrder() {
       queryClient.invalidateQueries({ queryKey: ['chats'] });
       queryClient.invalidateQueries({ queryKey: ['demand'] });
     },
+  });
+}
+
+/**
+ * GET /orders/:id (a party only; anyone else gets 404). Fields: id, order_number, my_role, order_status,
+ * payment_status, delivery_status, acceptance_status, the deadlines (acceptance, inspection_ends, payment,
+ * change_confirm, aggregation), counterpart, snapshot_version, crop_name_*, unit_code, quantity, unit_price, subtotal,
+ * requested_delivery_date, buyer_note, delivery_address, delivery_plan (buyer: delivery window; farmer: pickup window;
+ * null before the plan), pending_change, policy_versions { cancellation, adjustment, settlement }, refund_total.
+ * Buyer only: platform_charge, delivery_charge, discount, total_payable. Farmer only: commission_rate.
+ */
+export function useOrder(id) {
+  return useQuery({
+    queryKey: orderKeys.detail(id),
+    queryFn: () => api.get(`/orders/${id}`),
+    enabled: Boolean(id),
+  });
+}
+
+/**
+ * GET /orders/:id/history, oldest first, cursor list. Item: { id, status_kind, from_value, to_value, actor_type,
+ * actor_role (buyer | farmer | staff | null), reason, created_at }.
+ */
+export function useOrderHistory(id) {
+  return useInfiniteQuery({
+    queryKey: orderKeys.history(id),
+    queryFn: ({ pageParam }) =>
+      api.get(`/orders/${id}/history`, { params: pageParam ? { cursor: pageParam } : {} }),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    enabled: Boolean(id),
+  });
+}
+
+/** GET /orders/:id/policies -> { cancellation, adjustment, settlement }, each { version, body_bn, body_en, effective_from } or null. */
+export function useOrderPolicies(id, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.policies(id),
+    queryFn: () => api.get(`/orders/${id}/policies`),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/**
+ * GET /orders/:id/aggregation (buyer only) -> { applies, threshold_kg, total_kg, pool_status, aggregation_deadline_at,
+ * shortfall: { deadline_passed, can_choose, answer_by, choice, wait_until } }.
+ */
+export function useOrderAggregation(id, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.aggregation(id),
+    queryFn: () => api.get(`/orders/${id}/aggregation`),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/** GET /orders/:id/checkout (buyer, while awaiting payment) -> { enabled, blocked_reasons, payment_in_progress, ... }. */
+export function useOrderCheckout(id, enabled) {
+  return useQuery({
+    queryKey: orderKeys.checkout(id),
+    queryFn: () => api.get(`/orders/${id}/checkout`),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/** GET /orders/:id/pickup-record -> { pickup_record | null, quantity_adjustment | null } (see API_NOTES.md). */
+export function useOrderPickupRecord(id, enabled) {
+  return useQuery({
+    queryKey: orderKeys.pickupRecord(id),
+    queryFn: () => api.get(`/orders/${id}/pickup-record`),
+    enabled: Boolean(id && enabled),
+  });
+}
+
+/** What changes with an order: its own pages, the lists, the dashboards, stock on the listing. Never patched by hand. */
+function useOrderChanged() {
+  const queryClient = useQueryClient();
+  return () => {
+    queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    queryClient.invalidateQueries({ queryKey: ['dashboards'] });
+    queryClient.invalidateQueries({ queryKey: ['browse', 'listing'] });
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  };
+}
+
+/**
+ * POST /orders/:id/accept (the order's farmer). Body: { policy_versions: { cancellation, adjustment, settlement } },
+ * the versions the farmer read (integers). Returns the order. Errors: 422 POLICY_VERSION_MISMATCH, 409 for a status
+ * that no longer allows it or stock that is gone.
+ */
+export function useAcceptOrder() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, policyVersions }) =>
+      api.post(`/orders/${id}/accept`, { policy_versions: policyVersions }),
+    onSettled: changed,
+  });
+}
+
+/** POST /orders/:id/reject (the order's farmer). Body: { reason? }. Returns the order. */
+export function useRejectOrder() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, reason }) => api.post(`/orders/${id}/reject`, reason ? { reason } : {}),
+    onSettled: changed,
+  });
+}
+
+/**
+ * POST /orders/:id/cancel (either party, before payment). Body: { reason? }. Returns the order. Errors: 409
+ * USE_REJECT (the farmer, order still requested), PAYMENT_IN_PROGRESS, ORDER_ALREADY_PAID, ORDER_NOT_CANCELLABLE.
+ */
+export function useCancelOrder() {
+  const changed = useOrderChanged();
+  return useMutation({
+    mutationFn: ({ id, reason }) => api.post(`/orders/${id}/cancel`, reason ? { reason } : {}),
+    onSettled: changed,
   });
 }

@@ -8,7 +8,8 @@ export function orderSource(params) {
   const conversation = params.get('conversation');
   const listing = params.get('listing');
   if (offer) return { kind: 'offer', offerId: offer, conversationId: null, listingId: listing };
-  if (conversation) return { kind: 'chat', offerId: null, conversationId: conversation, listingId: listing };
+  if (conversation)
+    return { kind: 'chat', offerId: null, conversationId: conversation, listingId: listing };
   if (listing) return { kind: 'listing', offerId: null, conversationId: null, listingId: listing };
   return { kind: null, offerId: null, conversationId: null, listingId: null };
 }

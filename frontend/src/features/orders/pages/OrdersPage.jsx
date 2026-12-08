@@ -7,7 +7,13 @@ import PageHeader from '@/components/common/PageHeader';
 import Pagination from '@/components/common/Pagination';
 import { CardGridSkeleton } from '@/components/common/Skeletons';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUnitFor } from '@/features/listings/unitLookup';
 import { useOrders } from '@/features/orders/api';
@@ -53,7 +59,11 @@ export default function OrdersPage() {
       <EmptyState
         icon={Package}
         title={status ? t('orders.emptyStatus') : t('orders.empty')}
-        description={status ? t('orders.emptyStatusHelp') : t(`orders.emptyHelp.${role === ROLES.FARMER ? 'farmer' : 'buyer'}`)}
+        description={
+          status
+            ? t('orders.emptyStatusHelp')
+            : t(`orders.emptyHelp.${role === ROLES.FARMER ? 'farmer' : 'buyer'}`)
+        }
         action={
           !status && role === ROLES.BUYER ? (
             <Button asChild className="h-11">

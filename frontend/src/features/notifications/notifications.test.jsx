@@ -57,6 +57,10 @@ describe('notification texts', () => {
 });
 
 describe('notificationLink', () => {
+  it('opens the order page for an order notification', () => {
+    expect(notificationLink({ entity_type: 'order', entity_id: 'o1' }, ROLES.FARMER)).toBe('/orders/o1');
+  });
+
   it('opens /applications for an application notification', () => {
     expect(
       notificationLink({ entity_type: 'role_application', entity_id: 'a1' }, ROLES.GENERAL_USER),
@@ -67,7 +71,7 @@ describe('notificationLink', () => {
     expect(notificationLink({ entity_type: 'moon_base', entity_id: '1' }, ROLES.BUYER)).toBe(
       '/notifications',
     );
-    expect(notificationLink({ entity_type: 'order', entity_id: '1' }, ROLES.BUYER)).toBe(
+    expect(notificationLink({ entity_type: 'complaint', entity_id: '1' }, ROLES.BUYER)).toBe(
       '/notifications',
     );
     expect(notificationLink({ entity_type: null, entity_id: null }, ROLES.BUYER)).toBe(

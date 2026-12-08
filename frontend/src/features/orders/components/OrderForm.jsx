@@ -13,7 +13,13 @@ import Quantity from '@/components/common/Quantity';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { addressLabel } from '@/features/account/addressLabel';
 import { FormAlert } from '@/features/auth/components/AuthCard';
@@ -88,11 +94,16 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
       onPoliciesClosed();
     } else if (err.code === 'ROUTE_NOT_SUPPORTED') {
       setFormError(t('orders.routeNotSupported'));
-      queryClient.invalidateQueries({ queryKey: ['browse', 'listing', terms.listing_id, 'deliveryCheck'] });
+      queryClient.invalidateQueries({
+        queryKey: ['browse', 'listing', terms.listing_id, 'deliveryCheck'],
+      });
     } else if (ORDER_FIELD_ERRORS[err.code]) {
       const { field, key } = ORDER_FIELD_ERRORS[err.code];
       setError(field, { type: 'server', message: key });
-    } else if (err.code === 'VALIDATION_FAILED' && applyFieldErrors(err, setError, ORDER_FORM_FIELDS)) {
+    } else if (
+      err.code === 'VALIDATION_FAILED' &&
+      applyFieldErrors(err, setError, ORDER_FORM_FIELDS)
+    ) {
       // The field errors are on the fields now; anything unknown went to `root.server`.
     } else {
       setFormError(getErrorMessage(err, t));
@@ -110,8 +121,7 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
     createOrder.mutate(toOrderBody(data, { ...source, listingId: terms.listing_id }), {
       onSuccess: (order) => {
         toast.success(t('orders.created', { number: order.order_number }));
-        // FE-Step 13 sends the buyer to the new order's page instead.
-        navigate('/orders');
+        navigate(`/orders/${order.id}`);
       },
       onError: fail,
     });
@@ -121,7 +131,9 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
     <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{pickName({ name_bn: terms.crop_name_bn, name_en: terms.crop_name_en }, lang)}</CardTitle>
+          <CardTitle className="text-lg">
+            {pickName({ name_bn: terms.crop_name_bn, name_en: terms.crop_name_en }, lang)}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <KeyValueList
@@ -135,8 +147,14 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
                     <PricePerUnit value={terms.asking_price} unit={terms.unit} />
                   ),
               },
-              { label: t('browse.minOrder'), value: <Quantity value={terms.min_purchase_quantity} unit={terms.unit} /> },
-              { label: t('browse.available'), value: <Quantity value={terms.available_quantity} unit={terms.unit} /> },
+              {
+                label: t('browse.minOrder'),
+                value: <Quantity value={terms.min_purchase_quantity} unit={terms.unit} />,
+              },
+              {
+                label: t('browse.available'),
+                value: <Quantity value={terms.available_quantity} unit={terms.unit} />,
+              },
               { label: t('browse.harvestDate'), value: formatDate(terms.availability_date, lang) },
             ]}
           />
@@ -147,13 +165,16 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
         <Alert>
           <Info className="size-5" aria-hidden="true" />
           <AlertDescription>
-            {t('orders.form.fromOffer')} <Quantity value={terms.offer.quantity} unit={terms.offer.unit_code} /> ·{' '}
+            {t('orders.form.fromOffer')}{' '}
+            <Quantity value={terms.offer.quantity} unit={terms.offer.unit_code} /> ·{' '}
             <PricePerUnit value={terms.offer.price_per_unit} unit={terms.offer.unit_code} />
           </AlertDescription>
         </Alert>
       )}
 
-      {(formError || errors.root?.server) && <FormAlert>{formError ?? errors.root.server.message}</FormAlert>}
+      {(formError || errors.root?.server) && (
+        <FormAlert>{formError ?? errors.root.server.message}</FormAlert>
+      )}
 
       <Card>
         <CardHeader>
@@ -193,7 +214,11 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
                 name="address_id"
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id="order-address" className="h-11 w-full" aria-invalid={errors.address_id ? true : undefined}>
+                    <SelectTrigger
+                      id="order-address"
+                      className="h-11 w-full"
+                      aria-invalid={errors.address_id ? true : undefined}
+                    >
                       <SelectValue placeholder={t('browse.pickAddress')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -208,7 +233,9 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
               />
             )}
           </Field>
-          {values.address_id && <DeliveryCheck listingId={terms.listing_id} addressId={values.address_id} />}
+          {values.address_id && (
+            <DeliveryCheck listingId={terms.listing_id} addressId={values.address_id} />
+          )}
 
           <TextField
             id="order-date"
@@ -219,8 +246,18 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
             error={errors.requested_delivery_date}
             {...register('requested_delivery_date')}
           />
-          <Field id="order-note" label={t('orders.form.note')} error={errors.note} hint={t('orders.form.noteHint')}>
-            <Textarea id="order-note" rows={3} aria-invalid={errors.note ? true : undefined} {...register('note')} />
+          <Field
+            id="order-note"
+            label={t('orders.form.note')}
+            error={errors.note}
+            hint={t('orders.form.noteHint')}
+          >
+            <Textarea
+              id="order-note"
+              rows={3}
+              aria-invalid={errors.note ? true : undefined}
+              {...register('note')}
+            />
           </Field>
         </CardContent>
       </Card>
@@ -234,7 +271,9 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
             items={[
               {
                 label: t('orders.form.summaryQuantity'),
-                value: isQuantityText(values.quantity) ? <Quantity value={values.quantity.trim()} unit={terms.unit} /> : null,
+                value: isQuantityText(values.quantity) ? (
+                  <Quantity value={values.quantity.trim()} unit={terms.unit} />
+                ) : null,
               },
               {
                 label: t('orders.form.summaryPrice'),
@@ -244,9 +283,14 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
               },
               {
                 label: t('orders.form.summaryDelivery'),
-                value: values.requested_delivery_date ? formatDate(values.requested_delivery_date, lang) : null,
+                value: values.requested_delivery_date
+                  ? formatDate(values.requested_delivery_date, lang)
+                  : null,
               },
-              { label: t('orders.form.summaryAddress'), value: chosenAddress ? addressLabel(chosenAddress, lang) : null },
+              {
+                label: t('orders.form.summaryAddress'),
+                value: chosenAddress ? addressLabel(chosenAddress, lang) : null,
+              },
             ]}
           />
           <p className="rounded-md bg-muted p-3 text-sm">{t('orders.form.totalLater')}</p>
@@ -261,7 +305,9 @@ export default function OrderForm({ terms, source, addresses, onPoliciesClosed }
       >
         {t('orders.form.submit')}
       </LoadingButton>
-      {notDelivered && <p className="text-sm text-destructive-text">{t('orders.form.notDeliveredHint')}</p>}
+      {notDelivered && (
+        <p className="text-sm text-destructive-text">{t('orders.form.notDeliveredHint')}</p>
+      )}
     </form>
   );
 }

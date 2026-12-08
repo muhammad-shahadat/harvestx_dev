@@ -1,0 +1,181 @@
+import { useState } from 'react';
+import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
+import ErrorState from '@/components/common/ErrorState';
+import NotFoundState from '@/components/common/NotFoundState';
+import PageHeader from '@/components/common/PageHeader';
+import { PageSkeleton } from '@/components/common/Skeletons';
+import StatusBadge from '@/components/common/StatusBadge';
+import { useErrorMessage } from '@/features/admin/useErrorMessage';
+import VerifiedFarmerBadge from '@/features/browse/components/VerifiedFarmerBadge';
+import { partyName } from '@/features/chat/messages';
+import { useUnitFor } from '@/features/listings/unitLookup';
+import {
+  useCancelOrder,
+  useOrder,
+  useOrderAggregation,
+  useOrderCheckout,
+  useOrderPickupRecord,
+  useOrderPolicies,
+  useRejectOrder,
+} from '@/features/orders/api';
+import AcceptOrderDialog from '@/features/orders/components/AcceptOrderDialog';
+import OrderAggregationCard from '@/features/orders/components/OrderAggregationCard';
+import { OrderActionBar, OrderActionCard } from '@/features/orders/components/OrderActionPanel';
+import OrderHistoryCard from '@/features/orders/components/OrderHistoryCard';
+import OrderPoliciesCard from '@/features/orders/components/OrderPoliciesCard';
+import {
+  OrderDeliveryCard,
+  OrderItemsCard,
+  OrderStatusCard,
+} from '@/features/orders/components/OrderSummaryCards';
+import { ORDER_ACTIONS, builtActions, getOrderActions } from '@/features/orders/orderActions';
+import { useLang } from '@/hooks/useLang';
+import { ROLES } from '@/lib/constants';
+import { isApiError } from '@/lib/errors';
+import { pickName } from '@/lib/format';
+import { useAuthStore } from '@/stores/authStore';
+
+/**
+ * /orders/:id: one order for its buyer or farmer. Header with the number and badges; status, item and price,
+ * delivery, aggregation progress, history and the policies used; the action panel decides from role and status
+ * (`getOrderActions`). Later steps add their sections and actions here.
+ */
+export default function OrderDetailPage() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const errorMessage = useErrorMessage();
+  const { id } = useParams();
+  const suspended = useAuthStore((s) => s.user?.account_status === 'suspended');
+  const unitFor = useUnitFor();
+
+  const orderQuery = useOrder(id);
+  const order = orderQuery.data;
+  const isBuyer = order?.my_role === ROLES.BUYER;
+  // The panel reads what the order itself does not carry (FE-Step 13, "Order panel data sources").
+  const checkout = useOrderCheckout(id, isBuyer && order?.order_status === 'awaiting_payment');
+  const pickupRecord = useOrderPickupRecord(
+    id,
+    Boolean(order) && order.payment_status !== 'unpaid',
+  );
+  const aggregation = useOrderAggregation(id, isBuyer);
+  const policies = useOrderPolicies(id, Boolean(order));
+
+  const reject = useRejectOrder();
+  const cancel = useCancelOrder();
+  const [dialog, setDialog] = useState(null);
+
+  if (orderQuery.isPending) return <PageSkeleton />;
+  if (orderQuery.isError) {
+    if (isApiError(orderQuery.error) && orderQuery.error.status === 404) return <NotFoundState />;
+    return <ErrorState error={orderQuery.error} onRetry={orderQuery.refetch} />;
+  }
+
+  const actions = getOrderActions({
+    order,
+    checkout: checkout.data,
+    pickupRecord: pickupRecord.data,
+    aggregation: aggregation.data,
+  });
+  const crop = pickName({ name_bn: order.crop_name_bn, name_en: order.crop_name_en }, lang);
+  const unit = unitFor(order);
+
+  function run(mutation, doneKey, reason) {
+    mutation.mutate(
+      { id, reason },
+      {
+        onSuccess: () => {
+          toast.success(t(doneKey));
+          setDialog(null);
+        },
+        onError: (err) => {
+          toast.error(errorMessage(err));
+          setDialog(null);
+        },
+      },
+    );
+  }
+
+  const panelProps = { actions, suspended, onAction: setDialog };
+  const hasPanel = builtActions(actions).length > 0;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t('orders.detail.title', { number: order.order_number })}
+        subtitle={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span>
+              {isBuyer ? t('orders.card.farmer') : t('orders.card.buyer')}:{' '}
+              {partyName(order.counterpart)}
+            </span>
+            <VerifiedFarmerBadge show={order.counterpart?.is_verified_farmer} />
+          </span>
+        }
+        backTo="/orders"
+        badge={
+          <span className="flex flex-wrap gap-2">
+            <StatusBadge kind="order" value={order.order_status} />
+            <StatusBadge kind="payment" value={order.payment_status} />
+            <StatusBadge kind="delivery" value={order.delivery_status} />
+            {order.acceptance_status !== 'not_applicable' && (
+              <StatusBadge kind="acceptance" value={order.acceptance_status} />
+            )}
+          </span>
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <OrderStatusCard order={order} />
+          <OrderItemsCard order={order} crop={crop} unit={unit} />
+          <OrderDeliveryCard order={order} />
+          {isBuyer && <OrderAggregationCard aggregation={aggregation.data} />}
+          <OrderHistoryCard orderId={id} />
+          <OrderPoliciesCard policies={policies} />
+        </div>
+        {hasPanel && (
+          <aside className="lg:col-span-1">
+            <div className="lg:sticky lg:top-20">
+              <OrderActionCard {...panelProps} />
+            </div>
+          </aside>
+        )}
+      </div>
+
+      <OrderActionBar {...panelProps} />
+
+      <AcceptOrderDialog
+        orderId={id}
+        open={dialog === ORDER_ACTIONS.ACCEPT}
+        onOpenChange={(open) => !open && setDialog(null)}
+      />
+      <ConfirmDialog
+        open={dialog === ORDER_ACTIONS.REJECT}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t('orders.reject.title')}
+        description={t('orders.reject.description')}
+        confirmText={t('orders.reject.confirm')}
+        reasonLabel={t('orders.reject.reason')}
+        destructive
+        askReason
+        pending={reject.isPending}
+        onConfirm={(reason) => run(reject, 'orders.reject.done', reason)}
+      />
+      <ConfirmDialog
+        open={dialog === ORDER_ACTIONS.CANCEL}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t('orders.cancel.title')}
+        description={t(`orders.cancel.description.${order.my_role}`)}
+        confirmText={t('orders.cancel.confirm')}
+        reasonLabel={t('orders.cancel.reason')}
+        destructive
+        askReason
+        pending={cancel.isPending}
+        onConfirm={(reason) => run(cancel, 'orders.cancel.done', reason)}
+      />
+    </div>
+  );
+}

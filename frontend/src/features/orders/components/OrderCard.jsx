@@ -29,7 +29,8 @@ export default function OrderCard({ order, unit }) {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 space-y-1">
               <p className="text-sm text-muted-foreground">
-                {t('orders.card.number')} <span className="tabular-nums text-foreground">{order.order_number}</span>
+                {t('orders.card.number')}{' '}
+                <span className="tabular-nums text-foreground">{order.order_number}</span>
               </p>
               <h2 className="text-lg font-semibold">{crop}</h2>
             </div>
@@ -40,14 +41,17 @@ export default function OrderCard({ order, unit }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="text-muted-foreground">{isBuyer ? t('orders.card.farmer') : t('orders.card.buyer')}:</span>
+            <span className="text-muted-foreground">
+              {isBuyer ? t('orders.card.farmer') : t('orders.card.buyer')}:
+            </span>
             <span className="font-medium">{partyName(order.counterpart)}</span>
             <VerifiedFarmerBadge show={order.counterpart?.is_verified_farmer} />
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className="text-sm">
-              <Quantity value={order.quantity} unit={unit} /> · <PricePerUnit value={order.unit_price} unit={unit} />
+              <Quantity value={order.quantity} unit={unit} /> ·{' '}
+              <PricePerUnit value={order.unit_price} unit={unit} />
             </p>
             <p className="text-sm">
               {isBuyer ? (
@@ -72,7 +76,10 @@ export default function OrderCard({ order, unit }) {
             {t('orders.card.deliveryDate')}: {formatDate(order.requested_delivery_date, lang)}
           </p>
           <p className="text-sm font-medium">
-            {t(step.key, { date: step.deadline ? formatDateTime(step.deadline, lang) : '', defaultValue: '' })}
+            {t(step.key, {
+              date: step.deadline ? formatDateTime(step.deadline, lang) : '',
+              defaultValue: '',
+            })}
           </p>
         </Link>
       </Card>
