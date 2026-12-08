@@ -99,7 +99,15 @@
     "NO_CHANGES": "This is the same as the current order. Change at least one thing.",
     "NO_PENDING_CHANGES": "There are no changes waiting for an answer on this order.",
     "CHANGE_PROPOSAL_MISMATCH": "These changes are not the latest ones. The order has been reloaded.",
-    "CHANGE_PERIOD_ENDED": "The time to answer these changes has ended."
+    "CHANGE_PERIOD_ENDED": "The time to answer these changes has ended.",
+    "ORDER_NOT_PAID": "This order is not paid yet.",
+    "ORDER_NOT_DELIVERABLE": "This order is not in progress.",
+    "ORDER_NOT_PREPARABLE": "This order can no longer take pickup details.",
+    "ORDER_CANCELLED": "This order was cancelled.",
+    "ORDER_CANCELLATION_PENDING": "A cancellation of this order is waiting for a decision.",
+    "ALREADY_PICKED_UP": "The goods have already been collected.",
+    "ALREADY_READY": "This order is already marked ready for pickup.",
+    "PICKUP_PREPARATION_MISSING": "Save the pickup details first."
   },
   "notifications": {
     "title": "Notifications",
@@ -256,7 +264,8 @@
     "tooLong": "This is too long",
     "badCharacters": "This has characters that are not allowed",
     "date": "Choose a date",
-    "tooMany": "Too many rows"
+    "tooMany": "Too many rows",
+    "dateTime": "Choose a date and time"
   },
   "dev": {
     "title": "Design check",
@@ -1597,6 +1606,72 @@
     "mismatch": {
       "title": "We are checking your payment",
       "text": "The amount did not match. We are checking it. Please contact support."
+    }
+  },
+  "fulfilment": {
+    "pickup": {
+      "title": "Pickup details",
+      "help": "Tell us where and when the goods can be collected. Give a place and a time, not a phone number.",
+      "location": "Pickup place",
+      "locationHint": "Village, road and a landmark so the driver can find it.",
+      "windowStart": "Available from",
+      "windowEnd": "Available until",
+      "windowHint": "Times are in Bangladesh time.",
+      "packaging": "How the goods are packed",
+      "packagingHint": "For example: 40 kg jute sacks, tied and labelled.",
+      "count": "Number of packages",
+      "save": "Save pickup details",
+      "saved": "Pickup details saved.",
+      "errors": {
+        "count": "Enter a whole number from 1 to 100,000",
+        "endBeforeStart": "The end must be after the start",
+        "endPast": "The end must be in the future"
+      }
+    },
+    "ready": {
+      "label": "Ready for pickup",
+      "help": "Press this when the goods are packed and waiting. The buyer and our team are told.",
+      "isReady": "Marked ready for pickup.",
+      "done": "Marked ready for pickup.",
+      "title": "Mark this order ready for pickup?",
+      "description": "The buyer and our logistics team will be told that the goods are packed and waiting.",
+      "confirm": "Mark ready",
+      "blocked": {
+        "unpaid": "You can mark the order ready once the buyer has paid.",
+        "notInProgress": "This order is not in progress, so it cannot be marked ready.",
+        "noPreparation": "Save the pickup details first.",
+        "unsaved": "Save your changes first.",
+        "alreadyReady": "Already marked ready."
+      }
+    },
+    "shipment": {
+      "title": "Pickup and delivery",
+      "status": "Delivery status",
+      "notAssigned": "Not assigned to a delivery yet",
+      "failedAttempts": "Failed attempts",
+      "deliveredAt": "Delivered at",
+      "events": "Delivery updates",
+      "noEvents": "No delivery updates yet."
+    },
+    "record": {
+      "title": "Pickup record",
+      "none": "The goods have not been collected yet.",
+      "pickedUpAt": "Collected at",
+      "packages": "Packages",
+      "actual": "Quantity collected",
+      "grade": "Grade",
+      "acknowledged": "Farmer acknowledged",
+      "ordered": "Quantity ordered",
+      "result": "Result",
+      "outcome": {
+        "matched": "The quantity matched the order.",
+        "shortageWithin": "A little less than ordered, within the allowed difference. The order stands as agreed.",
+        "shortageRefund": "Less than ordered, beyond the allowed difference. The missing part is refunded to the buyer.",
+        "excessWithin": "A little more than ordered, within the allowed difference. No extra charge.",
+        "excessPending": "More than ordered. The buyer decides whether to pay for the extra.",
+        "excessApproved": "More than ordered. The buyer agreed to pay for the extra.",
+        "excessDeclined": "More than ordered. The buyer declined the extra, so the order stands as agreed."
+      }
     }
   }
 }

@@ -12,6 +12,9 @@ import { PageSkeleton } from '@/components/common/Skeletons';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
+import PickupPreparationCard from '@/features/fulfilment/components/PickupPreparationCard';
+import ShipmentCard from '@/features/fulfilment/components/ShipmentCard';
+import { showsPickupCard } from '@/features/fulfilment/pickupRules';
 import VerifiedFarmerBadge from '@/features/browse/components/VerifiedFarmerBadge';
 import { partyName } from '@/features/chat/messages';
 import { useUnitFor } from '@/features/listings/unitLookup';
@@ -193,6 +196,8 @@ export default function OrderDetailPage() {
           <ChangeProposalCard order={order} unit={unit} />
           <OrderItemsCard order={order} crop={crop} unit={unit} />
           <OrderDeliveryCard order={order} />
+          {showsPickupCard(order) && <PickupPreparationCard order={order} />}
+          {order.payment_status !== 'unpaid' && <ShipmentCard order={order} />}
           {isBuyer && <OrderAggregationCard aggregation={aggregation.data} />}
           {showsPaymentRecords(order) && <OrderPaymentsCard orderId={id} />}
           <OrderHistoryCard orderId={id} />

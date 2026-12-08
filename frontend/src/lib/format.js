@@ -138,3 +138,24 @@ const dhakaDayFormat = new Intl.DateTimeFormat('en-CA', {
 export function dhakaToday(now = new Date()) {
   return dhakaDayFormat.format(now);
 }
+
+// Bangladesh keeps one offset all year (UTC+6, no daylight saving).
+const DHAKA_OFFSET_MS = 6 * 3600 * 1000;
+const LOCAL_INPUT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+/** A `datetime-local` value typed as Dhaka time ("2026-12-20T09:30") -> UTC ISO instant. '' when it is not valid. */
+export function dhakaInputToIso(value) {
+  if (!LOCAL_INPUT.test(String(value ?? ''))) return '';
+  const time = Date.parse(`${value}:00+06:00`);
+  // A day that does not exist (30 February) can roll over into the next month; the round trip catches it.
+  if (Number.isNaN(time) || new Date(time + DHAKA_OFFSET_MS).toISOString().slice(0, 16) !== value) return '';
+  return new Date(time).toISOString();
+}
+
+/** UTC ISO instant -> `datetime-local` value in Dhaka time ("2026-12-20T09:30"). '' when blank or not valid. */
+export function isoToDhakaInput(iso) {
+  if (isBlank(iso)) return '';
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return '';
+  return new Date(time + DHAKA_OFFSET_MS).toISOString().slice(0, 16);
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dhakaInputToIso,
   dhakaToday,
   formatDate,
   formatDateTime,
@@ -7,6 +8,7 @@ import {
   formatPricePerUnit,
   formatQuantity,
   formatRelative,
+  isoToDhakaInput,
   pickName,
   toLocaleDigits,
 } from './format';
@@ -92,5 +94,22 @@ describe('toLocaleDigits', () => {
   it('converts digits only for Bengali', () => {
     expect(toLocaleDigits('12 kg 05', 'bn')).toBe('১২ kg ০৫');
     expect(toLocaleDigits(12, 'en')).toBe('12');
+  });
+});
+
+describe('Dhaka date-time inputs', () => {
+  it('reads a typed Dhaka time as the UTC instant six hours earlier', () => {
+    expect(dhakaInputToIso('2026-12-20T09:30')).toBe('2026-12-20T03:30:00.000Z');
+    expect(dhakaInputToIso('2026-12-20T02:00')).toBe('2026-12-19T20:00:00.000Z');
+  });
+  it('turns an instant back into the Dhaka value for the input', () => {
+    expect(isoToDhakaInput('2026-12-19T20:00:00Z')).toBe('2026-12-20T02:00');
+  });
+  it('gives an empty text for anything that is not a date and time', () => {
+    expect(dhakaInputToIso('')).toBe('');
+    expect(dhakaInputToIso('2026-12-20')).toBe('');
+    expect(dhakaInputToIso('2026-02-30T10:00')).toBe('');
+    expect(isoToDhakaInput(null)).toBe('');
+    expect(isoToDhakaInput('nope')).toBe('');
   });
 });
