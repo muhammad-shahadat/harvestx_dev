@@ -8,6 +8,7 @@ import ThemeToggle from '@/components/common/ThemeToggle';
 import TopProgressBar from '@/components/common/TopProgressBar';
 import Logo from '@/layouts/Logo';
 import UserMenu from '@/layouts/UserMenu';
+import { useChatSocket } from '@/features/chat/useChatSocket';
 import { useNotificationSocket } from '@/features/notifications/useNotificationSocket';
 import { useAuthStore } from '@/stores/authStore';
 import { APP_TABS } from '@/lib/navigation';
@@ -20,6 +21,7 @@ export default function AppLayout() {
   const user = useAuthStore((s) => s.user);
   const tabs = APP_TABS[user?.role] ?? [];
   useNotificationSocket();
+  useChatSocket();
 
   return (
     <div className="min-h-svh bg-background">

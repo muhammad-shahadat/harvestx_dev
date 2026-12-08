@@ -41,10 +41,11 @@ export function useRetailPrices(upazilaId) {
  * photos [{ id, position, width, height, url }], farmer { id, full_name, verified, district_*, upazila_* },
  * allowed_actions ('chat', 'order' for an active buyer, else []), apply_hint ('APPLY_AS_BUYER' for general users).
  */
-export function useListing(id) {
+export function useListing(id, enabled = true) {
   return useQuery({
     queryKey: ['browse', 'listing', id],
     queryFn: () => api.get(`/listings/${id}`),
+    enabled: Boolean(enabled && id),
   });
 }
 

@@ -39,6 +39,12 @@ const FarmerListingsPage = lazy(() => import('@/features/listings/pages/FarmerLi
 const NewListingPage = lazy(() => import('@/features/listings/pages/NewListingPage'));
 const EditListingPage = lazy(() => import('@/features/listings/pages/EditListingPage'));
 const FarmerListingDetailPage = lazy(() => import('@/features/listings/pages/FarmerListingDetailPage'));
+const ChatsPage = lazy(() => import('@/features/chat/pages/ChatsPage'));
+const ChatPage = lazy(() => import('@/features/chat/pages/ChatPage'));
+const BlocksPage = lazy(() => import('@/features/chat/pages/BlocksPage'));
+const NewOrderPage = lazy(() => import('@/features/orders/pages/NewOrderPage'));
+const OrdersPage = lazy(() => import('@/features/orders/pages/OrdersPage'));
+const MyReportsPage = lazy(() => import('@/features/reports/pages/MyReportsPage'));
 const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
 const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
@@ -77,7 +83,13 @@ export default function AppRoutes() {
                 <Route path="/farmer/listings/:id" element={<FarmerListingDetailPage />} />
                 <Route path="/farmer/listings/:id/edit" element={<EditListingPage />} />
               </Route>
+              <Route element={<RequireRole roles={[ROLES.FARMER, ROLES.BUYER]} />}>
+                <Route path="/chats" element={<ChatsPage />} />
+                <Route path="/chats/:id" element={<ChatPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+              </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
+                <Route path="/orders/new" element={<NewOrderPage />} />
                 {/* Temporary until the buyer home is built. */}
                 <Route path="/buyer" element={<Navigate to="/browse" replace />} />
               </Route>
@@ -89,6 +101,8 @@ export default function AppRoutes() {
             <Route path="/account" element={<AccountPage />} />
             <Route path="/account/suspended" element={<SuspendedPage />} />
             <Route path="/account/addresses" element={<AddressesPage />} />
+            <Route path="/account/blocks" element={<BlocksPage />} />
+            <Route path="/account/reports" element={<MyReportsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
             <Route path="/policies" element={<PoliciesPage />} />

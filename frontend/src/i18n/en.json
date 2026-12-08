@@ -84,7 +84,13 @@
     "forbiddenTitle": "No permission",
     "notFoundTitle": "Not found",
     "INVALID_GOOGLE_TOKEN": "Google sign-in did not work. Try again.",
-    "INVALID_OR_EXPIRED_TOKEN": "The link is wrong or has expired."
+    "INVALID_OR_EXPIRED_TOKEN": "The link is wrong or has expired.",
+    "CHAT_BLOCKED": "You cannot message this user.",
+    "BUYER_PROFILE_REQUIRED": "Only approved buyers can start a chat.",
+    "OFFER_LISTING_REQUIRED": "The farmer has not linked a listing to this offer yet.",
+    "OFFER_NOT_FOUND": "This offer is not available.",
+    "ROUTE_NOT_SUPPORTED": "We cannot deliver this crop to the chosen address.",
+    "POLICIES_NOT_PUBLISHED": "Ordering opens soon."
   },
   "notifications": {
     "title": "Notifications",
@@ -407,6 +413,12 @@
       "draft": "Draft",
       "superseded": "Replaced",
       "rejected": "Rejected"
+    },
+    "report": {
+      "open": "Open",
+      "under_review": "Under review",
+      "action_taken": "Action taken",
+      "dismissed": "Dismissed"
     }
   },
   "theme": {
@@ -844,7 +856,6 @@
     "aggregationHelp": "Orders in your district are added up to reach the delivery minimum.",
     "chat": "Chat with farmer",
     "order": "Order",
-    "comingSoon": "Chat and ordering are coming soon.",
     "applyHint": "Only approved buyers can chat with farmers and order. Apply to become a buyer.",
     "applyAsBuyer": "Apply as a buyer",
     "reasons": {
@@ -904,7 +915,9 @@
     "send": "Send report",
     "title": {
       "default": "Report",
-      "listing": "Report this listing"
+      "listing": "Report this listing",
+      "message": "Report this message",
+      "user": "Report this user"
     },
     "reasons": {
       "misleading": "Misleading",
@@ -912,6 +925,18 @@
       "suspicious": "Suspicious",
       "spam": "Spam",
       "other": "Other"
+    },
+    "mySubtitle": "What you reported and what staff decided",
+    "emptyTitle": "No reports",
+    "emptyText": "Reports you send will appear here.",
+    "outcome": "Decision",
+    "sentAt": "Sent",
+    "target": {
+      "listing": "Listing",
+      "message": "Message",
+      "user": "User",
+      "demand_request": "Demand request",
+      "demand_offer": "Offer"
     }
   },
   "farmerListings": {
@@ -1102,5 +1127,156 @@
     "nothingToSend": "Nothing is waiting for review.",
     "saveFirst": "Save your changes first, then send them for review.",
     "replacesPending": "This replaces the version that is waiting for review now."
+  },
+  "chat": {
+    "subtitle": "Your talks with farmers and buyers",
+    "emptyTitle": "No chats yet",
+    "emptyBuyer": "Open a crop and choose \"Chat with farmer\" to start.",
+    "emptyFarmer": "When a buyer writes to you about a crop, the chat appears here.",
+    "aboutListing": "About: {{crop}}",
+    "aboutOffer": "About your offer: {{crop}}",
+    "unreadCount": "{{count}} unread",
+    "allChats": "All chats",
+    "messages": "Messages",
+    "messageLabel": "Write a message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "sending": "Sending…",
+    "retry": "Send again",
+    "discard": "Remove",
+    "noMessages": "No messages yet. Say hello.",
+    "loadOlder": "Load older messages",
+    "masked": "Contact details were hidden. Keep contact inside HarvestX.",
+    "maskingNote": "Phone numbers, emails and links are hidden. Keep all talk inside HarvestX.",
+    "messageActions": "Message options",
+    "reportMessage": "Report this message",
+    "moreActions": "More options",
+    "reportUser": "Report this user",
+    "blockUser": "Block this user",
+    "blockTitle": "Block {{name}}?",
+    "blockText": "You will not be able to message each other. You can unblock them any time from your account.",
+    "blocked": "User blocked.",
+    "unblocked": "User unblocked.",
+    "unblock": "Unblock",
+    "youBlocked": "You blocked {{name}}. Unblock to send messages.",
+    "offerTerms": "Offer:",
+    "viewListing": "View the listing",
+    "listingNotLive": "This listing is not open now.",
+    "makeOrder": "Make an order",
+    "draftErrors": {
+      "OFFER_LISTING_REQUIRED": "You can order after the farmer links a listing to this offer.",
+      "LISTING_NOT_AVAILABLE": "This listing is not open for orders now.",
+      "OFFER_NOT_FOUND": "This offer is not available."
+    }
+  },
+  "blocks": {
+    "subtitle": "People you blocked cannot message you, and you cannot message them.",
+    "emptyTitle": "You have not blocked anyone",
+    "emptyText": "People you block will appear here.",
+    "since": "Blocked",
+    "unblockTitle": "Unblock {{name}}?",
+    "unblockText": "You will be able to message each other again."
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "Your orders as buyer or farmer",
+    "tabs": {
+      "all": "All",
+      "requested": "Requested",
+      "awaiting_payment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "other": "Other"
+    },
+    "otherLabel": "Other status",
+    "empty": "No orders yet",
+    "emptyHelp": {
+      "buyer": "Find a crop and send your first order.",
+      "farmer": "Orders from buyers will appear here."
+    },
+    "emptyStatus": "No orders with this status",
+    "emptyStatusHelp": "Orders move here as they change. Try another tab.",
+    "card": {
+      "number": "Order",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "total": "Total",
+      "totalPending": "Set after the delivery plan",
+      "itemValue": "Item value",
+      "deliveryDate": "Delivery date"
+    },
+    "next": {
+      "buyer": {
+        "requested": "Waiting for the farmer to answer.",
+        "changes_proposed": "The farmer proposed changes. Answer before {{date}}.",
+        "awaiting_aggregation": "Waiting for more orders in your district until {{date}}.",
+        "awaiting_payment": "Pay before {{date}}.",
+        "confirmed": "Confirmed. We are arranging pickup and delivery.",
+        "completed": "Done. Thank you for your order.",
+        "cancellation_requested": "A cancellation request is waiting for a decision.",
+        "cancelled": "This order was cancelled.",
+        "rejected": "The farmer did not accept this order.",
+        "expired": "This order expired."
+      },
+      "farmer": {
+        "requested": "Accept, reject or propose changes.",
+        "changes_proposed": "Waiting for the buyer to answer your changes until {{date}}.",
+        "awaiting_aggregation": "Waiting for more orders in the district until {{date}}.",
+        "awaiting_payment": "Waiting for the buyer to pay before {{date}}.",
+        "confirmed": "Get the crop ready for pickup.",
+        "completed": "Done.",
+        "cancellation_requested": "A cancellation request is waiting for a decision.",
+        "cancelled": "This order was cancelled.",
+        "rejected": "You did not accept this order.",
+        "expired": "This order expired."
+      }
+    },
+    "new": {
+      "title": "Make an order",
+      "subtitle": "Check the details and send your order to the farmer.",
+      "noSource": "Choose a crop first",
+      "noSourceHelp": "Open a crop in the market and press “Order”."
+    },
+    "openSoon": {
+      "title": "Ordering opens soon",
+      "help": "The order rules are not published yet. You can look at crops now and order when they are ready.",
+      "browse": "Browse crops"
+    },
+    "form": {
+      "askingPrice": "Asking price",
+      "fromOffer": "Filled in from your offer:",
+      "yourOrder": "Your order",
+      "quantity": "Quantity ({{unit}})",
+      "quantityHint": "Use the listing’s unit. The farmer cannot sell less than the minimum or more than the stock.",
+      "price": "Your price per {{unit}} (৳)",
+      "priceHint": "Starts at the farmer’s asking price. Change it to propose another price.",
+      "priceRequiredHint": "This listing has no asking price. Propose a price per unit.",
+      "address": "Deliver to",
+      "deliveryDate": "Delivery date",
+      "deliveryDateHint": "Not before today, and not before the crop is ready.",
+      "note": "Note for the farmer (optional)",
+      "noteHint": "Phone numbers and links are hidden.",
+      "summary": "Order summary",
+      "summaryQuantity": "Quantity",
+      "summaryPrice": "Your price",
+      "summaryDelivery": "Delivery date",
+      "summaryAddress": "Address",
+      "totalLater": "Total is calculated after you send. The farmer answers first, then you see the amount to pay.",
+      "submit": "Send order",
+      "notDeliveredHint": "We cannot deliver to this address. Choose another address."
+    },
+    "errors": {
+      "belowMinimum": "This is below the minimum order",
+      "aboveStock": "This is more than the stock available",
+      "tooLarge": "This order is too large",
+      "datePast": "Choose today or a later date",
+      "dateBeforeHarvest": "The crop is not ready on this date",
+      "dateTooEarly": "This date is too early",
+      "addressNotForDelivery": "This address is for pickup only",
+      "addressGone": "This address is not available. Choose another one."
+    },
+    "routeNotSupported": "We cannot deliver this crop to the chosen address. See the reasons above or choose another address.",
+    "created": "Order {{number}} sent to the farmer"
   }
 }

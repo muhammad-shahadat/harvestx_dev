@@ -18,8 +18,13 @@ import { isValidQuantity } from '@/features/prices/quantity';
 const ok = (payload) => HttpResponse.json({ success: true, message: 'ok', payload });
 
 function Where() {
-  const { search } = useLocation();
-  return <p data-testid="search">{search}</p>;
+  const { pathname, search } = useLocation();
+  return (
+    <>
+      <p data-testid="where">{pathname}</p>
+      <p data-testid="search">{search}</p>
+    </>
+  );
 }
 
 function renderAt(path, element, route = path.split('?')[0]) {
@@ -175,7 +180,7 @@ describe('/listings/:id', () => {
     expect(screen.getByRole('link', { name: 'Apply as a buyer' })).toBeInTheDocument();
   });
 
-  it('shows the disabled buyer actions to a buyer', async () => {
+  it('shows the chat button and an order link to the order form to a buyer', async () => {
     useAuthStore.setState({ status: 'authenticated', accessToken: 't', user: { id: '1', role: ROLES.BUYER } });
     server.use(
       http.get('*/api/v1/listings/:id', () => ok({ ...listing, allowed_actions: ['chat', 'order'], apply_hint: null })),
@@ -183,8 +188,26 @@ describe('/listings/:id', () => {
       http.get('*/api/v1/listings/:id/aggregation', () => ok({ applies: false })),
     );
     renderAt('/listings/abc', <ListingDetailPage />, '/listings/:id');
-    expect(await screen.findByRole('button', { name: 'Order' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Chat with farmer' })).toBeDisabled();
+    expect(await screen.findByRole('link', { name: 'Order' })).toHaveAttribute('href', `/orders/new?listing=${listing.id}`);
+    expect(screen.getByRole('button', { name: 'Chat with farmer' })).toBeEnabled();
+  });
+
+  it('"Chat with farmer" starts the chat for this listing and opens it', async () => {
+    useAuthStore.setState({ status: 'authenticated', accessToken: 't', user: { id: '1', role: ROLES.BUYER } });
+    let body;
+    server.use(
+      http.get('*/api/v1/listings/:id', () => ok({ ...listing, allowed_actions: ['chat', 'order'], apply_hint: null })),
+      http.get('*/api/v1/users/me/addresses', () => ok({ items: [], pagination: {} })),
+      http.get('*/api/v1/listings/:id/aggregation', () => ok({ applies: false })),
+      http.post('*/api/v1/conversations', async ({ request }) => {
+        body = await request.json();
+        return ok({ id: 'c9' });
+      }),
+    );
+    renderAt('/listings/abc', <ListingDetailPage />, '/listings/:id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Chat with farmer' }));
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/chats/c9'));
+    expect(body).toEqual({ listing_id: listing.id });
   });
 });
 

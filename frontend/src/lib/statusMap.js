@@ -115,6 +115,12 @@ export const STATUS_VARIANTS = {
     dismissed: 'neutral',
     closed: 'neutral',
   },
+  report: {
+    action_taken: 'success',
+    open: 'warning',
+    under_review: 'info',
+    dismissed: 'neutral',
+  },
   account: {
     active: 'success',
     pending_email_verification: 'warning',

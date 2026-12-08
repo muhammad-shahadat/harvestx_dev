@@ -3,13 +3,13 @@ import { ROLES } from '@/lib/constants';
 /**
  * Where a notification leads, by `entity_type`. One row per type.
  * `built` is false until the step that makes the route exists; until then the link goes to /notifications.
- * Later steps flip the flag (FE-Step 13 orders, 11 chats, 19 complaints, 20 payouts, 21 demand, 22 support...).
+ * Later steps flip the flag (FE-Step 13 orders, 19 complaints, 20 payouts, 21 demand, 22 support...).
  * `path(n, role)` returns the route.
  */
 const LINKS = {
   order: { built: false, path: (n) => `/orders/${n.entity_id}` },
   complaint: { built: false, path: (n) => `/complaints/${n.entity_id}` },
-  conversation: { built: false, path: (n) => `/chats/${n.entity_id}` },
+  conversation: { built: true, path: (n) => `/chats/${n.entity_id}` },
   role_application: { built: true, path: () => '/applications' },
   support_request: { built: false, path: (n) => `/support/${n.entity_id}` },
   listing: { built: false, path: (n) => `/farmer/listings/${n.entity_id}` },
@@ -29,7 +29,7 @@ const LINKS = {
           : '/buyer/demand-requests',
   },
   payout: { built: false, path: () => '/farmer/payouts' },
-  report: { built: false, path: () => '/account/reports' },
+  report: { built: true, path: () => '/account/reports' },
   // Suspension, ban, reinstatement and withdrawn verification are about the user's own account.
   user: { built: true, path: () => '/account' },
 };
