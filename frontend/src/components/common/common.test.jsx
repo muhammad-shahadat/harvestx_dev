@@ -101,10 +101,12 @@ describe('ConfirmDialog', () => {
     const confirm = screen.getByRole('button', { name: i18n.t('common.confirm') });
     expect(confirm).toBeDisabled();
 
-    await userEvent.type(screen.getByLabelText(i18n.t('common.reason')), '   ');
+    await userEvent.click(screen.getByLabelText(i18n.t('common.reason')));
+    await userEvent.paste('   ');
     expect(confirm).toBeDisabled();
 
-    await userEvent.type(screen.getByLabelText(i18n.t('common.reason')), 'Wrong crop');
+    await userEvent.click(screen.getByLabelText(i18n.t('common.reason')));
+    await userEvent.paste('Wrong crop');
     expect(confirm).toBeEnabled();
     await userEvent.click(confirm);
     expect(onConfirm).toHaveBeenCalledWith('Wrong crop');

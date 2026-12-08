@@ -35,6 +35,8 @@ const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage')
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
 const ListingDetailPage = lazy(() => import('@/features/browse/pages/ListingDetailPage'));
+const FarmerListingsPage = lazy(() => import('@/features/listings/pages/FarmerListingsPage'));
+const FarmerListingDetailPage = lazy(() => import('@/features/listings/pages/FarmerListingDetailPage'));
 const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
 const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
@@ -68,6 +70,8 @@ export default function AppRoutes() {
               <Route element={<RequireRole roles={[ROLES.FARMER]} />}>
                 {/* Temporary until the farmer home is built. */}
                 <Route path="/farmer" element={<Navigate to="/farmer/listings" replace />} />
+                <Route path="/farmer/listings" element={<FarmerListingsPage />} />
+                <Route path="/farmer/listings/:id" element={<FarmerListingDetailPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
                 {/* Temporary until the buyer home is built. */}

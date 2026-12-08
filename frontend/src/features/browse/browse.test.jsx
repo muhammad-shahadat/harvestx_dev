@@ -81,7 +81,8 @@ describe('/browse filters', () => {
     renderAt('/browse', <BrowsePage />);
     expect(await screen.findByText('Rice')).toBeInTheDocument();
 
-    await userEvent.type(screen.getByRole('searchbox'), 'pot');
+    await userEvent.click(screen.getByRole('searchbox'));
+    await userEvent.paste('pot');
     await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?q=pot'));
     expect(await screen.findByText('Potato')).toBeInTheDocument();
     expect(seen).toContain('pot');

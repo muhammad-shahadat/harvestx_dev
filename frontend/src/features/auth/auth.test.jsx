@@ -55,8 +55,10 @@ function renderAt(path) {
 }
 
 async function fillLogin(user, email = 'a@b.co', password = 'secret123') {
-  await user.type(screen.getByLabelText('Email'), email);
-  await user.type(screen.getByLabelText('Password'), password);
+  await user.click(screen.getByLabelText('Email'));
+  await user.paste(email);
+  await user.click(screen.getByLabelText('Password'));
+  await user.paste(password);
   await user.click(screen.getByRole('button', { name: 'Log in' }));
 }
 
@@ -71,7 +73,8 @@ describe('login form', () => {
   it('validates before sending anything', async () => {
     const user = userEvent.setup();
     renderAt('/login');
-    await user.type(screen.getByLabelText('Email'), 'nope');
+    await user.click(screen.getByLabelText('Email'));
+    await user.paste('nope');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText('Enter a valid email')).toBeInTheDocument();
     expect(screen.getByText('Fill in this field')).toBeInTheDocument();
@@ -137,11 +140,16 @@ describe('register', () => {
     );
     const user = userEvent.setup();
     renderAt('/register');
-    await user.type(screen.getByLabelText('Full name'), 'Rahim Uddin');
-    await user.type(screen.getByLabelText('Email'), 'rahim@example.com');
-    await user.type(screen.getByLabelText('Mobile number'), '01712345678');
-    await user.type(screen.getByLabelText('Password'), 'abcd1234');
-    await user.type(screen.getByLabelText('Confirm password'), 'abcd1234');
+    await user.click(screen.getByLabelText('Full name'));
+    await user.paste('Rahim Uddin');
+    await user.click(screen.getByLabelText('Email'));
+    await user.paste('rahim@example.com');
+    await user.click(screen.getByLabelText('Mobile number'));
+    await user.paste('01712345678');
+    await user.click(screen.getByLabelText('Password'));
+    await user.paste('abcd1234');
+    await user.click(screen.getByLabelText('Confirm password'));
+    await user.paste('abcd1234');
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Check your email')).toBeInTheDocument();

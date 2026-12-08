@@ -396,6 +396,15 @@
       "deactivated": "Deactivated",
       "suspended": "Suspended",
       "banned": "Banned"
+    },
+    "revision": {
+      "approved": "Approved",
+      "live": "Live",
+      "pending": "In review",
+      "changes_requested": "Changes requested",
+      "draft": "Draft",
+      "superseded": "Replaced",
+      "rejected": "Rejected"
     }
   },
   "theme": {
@@ -901,6 +910,111 @@
       "suspicious": "Suspicious",
       "spam": "Spam",
       "other": "Other"
+    }
+  },
+  "farmerListings": {
+    "title": "My listings",
+    "subtitle": "Your crops, their stock and their review status",
+    "new": "New listing",
+    "comingSoon": "Available in a coming update",
+    "empty": "You have no listings yet",
+    "emptyHelp": "Your listings will appear here once you create them.",
+    "noneOnPage": "None on this page",
+    "noneOnPageHelp": "Look at the other pages: this list shows a few listings at a time.",
+    "tabs": {
+      "all": "All",
+      "live": "Live",
+      "pending": "Pending",
+      "drafts": "Drafts",
+      "needsChanges": "Needs changes",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "price": "Price",
+    "priceNotSet": "Not set",
+    "stock": "Stock",
+    "outOfStock": "Out of stock",
+    "availableFrom": "Available from",
+    "open": "Open",
+    "viewPublic": "See as buyer",
+    "untitled": "New listing",
+    "edit": "Edit",
+    "adminNote": "Note from the reviewer",
+    "pendingChanges": "Changes waiting for review",
+    "pendingChangesHelp": "Buyers still see the live version. The new version replaces it when it is approved.",
+    "liveVersion": "Live version",
+    "newVersion": "New version",
+    "content": "Listing details",
+    "reviewReason": "Reviewer’s reason",
+    "aiAutomated": "Photo checks are automatic and only a guide. A reviewer makes the decision.",
+    "aiSaw": "Seen as: {{crop}}",
+    "aiSummary": "Automatic check",
+    "aiSummaryValue": {
+      "ok": "No problem found",
+      "flagged": "Needs a look",
+      "check_failed": "Check did not finish"
+    },
+    "imageDecision": {
+      "approved": "Photo approved",
+      "refused": "Photo refused",
+      "rejected": "Photo refused",
+      "flagged": "Photo flagged"
+    },
+    "crop": "Crop",
+    "variety": "Variety",
+    "description": "Description",
+    "place": "Place",
+    "pickupArea": "Pickup area",
+    "packaging": "Packaging",
+    "submittedAt": "Sent for review",
+    "publishedAt": "Published",
+    "minPurchase": "Smallest order",
+    "grade": "Grade",
+    "gradeValue": {
+      "A": "Grade A",
+      "B": "Grade B",
+      "C": "Grade C"
+    },
+    "stockAndPrice": "Stock and price",
+    "adjustStock": "Adjust stock",
+    "stockHistory": "Stock history",
+    "noMovements": "No stock changes yet",
+    "movementReason": {
+      "manual": "Changed by you",
+      "reserve": "Reserved for an order",
+      "release": "Returned from an order"
+    },
+    "stockSaved": "Stock updated",
+    "actions": "Actions",
+    "actionHelp": {
+      "live": "Pause to hide this listing from buyers. Open orders are not affected.",
+      "paused": "Buyers cannot see a paused listing. Resume to show it again.",
+      "default": "Archive a listing you no longer sell. Open orders are not affected."
+    },
+    "pause": "Pause",
+    "resume": "Resume",
+    "archive": "Archive",
+    "paused": "Listing paused",
+    "resumed": "Listing is live again",
+    "archived": "Listing archived",
+    "confirmPause": {
+      "title": "Pause this listing?",
+      "body": "Buyers will not see it until you resume. Open orders are not changed."
+    },
+    "confirmArchive": {
+      "title": "Archive this listing?",
+      "body": "It will be closed for good and cannot be sold again. Open orders are not changed."
+    },
+    "stockDialog": {
+      "title": "Adjust stock",
+      "help": "Add stock you harvested or remove what is no longer there.",
+      "add": "Add",
+      "remove": "Remove",
+      "amount": "Amount",
+      "amountIn": "Amount ({{unit}})",
+      "reason": "Reason",
+      "reasonHint": "For example: new harvest, spoilage, sold elsewhere.",
+      "save": "Save stock"
     }
   }
 }

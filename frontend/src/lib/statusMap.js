@@ -46,6 +46,15 @@ export const STATUS_VARIANTS = {
     rejected: 'danger',
     removed: 'danger',
   },
+  revision: {
+    approved: 'success',
+    live: 'success',
+    pending: 'warning',
+    changes_requested: 'warning',
+    draft: 'info',
+    superseded: 'neutral',
+    rejected: 'danger',
+  },
   application: {
     approved: 'success',
     correction_requested: 'warning',
