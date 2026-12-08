@@ -12,8 +12,14 @@ import { PageSkeleton } from '@/components/common/Skeletons';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
+import ExcessDecisionDialog from '@/features/fulfilment/components/ExcessDecisionDialog';
+import ExtraQuantityNotice from '@/features/fulfilment/components/ExtraQuantityNotice';
+import InspectionCard from '@/features/fulfilment/components/InspectionCard';
+import PayDifferenceDialog from '@/features/fulfilment/components/PayDifferenceDialog';
 import PickupPreparationCard from '@/features/fulfilment/components/PickupPreparationCard';
+import ReceiptCodeDialog from '@/features/fulfilment/components/ReceiptCodeDialog';
 import ShipmentCard from '@/features/fulfilment/components/ShipmentCard';
+import { useAcceptDelivery } from '@/features/fulfilment/api';
 import { showsPickupCard } from '@/features/fulfilment/pickupRules';
 import VerifiedFarmerBadge from '@/features/browse/components/VerifiedFarmerBadge';
 import { partyName } from '@/features/chat/messages';
@@ -25,6 +31,7 @@ import {
   useOrder,
   useOrderAggregation,
   useOrderCheckout,
+  useOrderPayments,
   useOrderPickupRecord,
   useOrderPolicies,
   useRejectOrder,
@@ -48,6 +55,7 @@ import {
   ORDER_ACTIONS,
   builtActions,
   getOrderActions,
+  isInspectionOpen,
   showsPaymentRecords,
 } from '@/features/orders/orderActions';
 import { useLang } from '@/hooks/useLang';
@@ -79,6 +87,13 @@ export default function OrderDetailPage() {
     Boolean(order) && order.payment_status !== 'unpaid',
   );
   const aggregation = useOrderAggregation(id, isBuyer);
+  // The payments tell whether the difference after an approved extra is still to pay (the same read as the payments card).
+  const payments = useOrderPayments(
+    id,
+    isBuyer &&
+      pickupRecord.data?.quantity_adjustment?.buyer_decision === 'approved' &&
+      order?.payment_status !== 'unpaid',
+  );
   const policies = useOrderPolicies(id, Boolean(order));
 
   const reject = useRejectOrder();
@@ -86,6 +101,7 @@ export default function OrderDetailPage() {
   const requestCancellation = useRequestCancellation();
   const confirmChanges = useConfirmChanges();
   const declineChanges = useDeclineChanges();
+  const acceptDelivery = useAcceptDelivery();
   const [dialog, setDialog] = useState(null);
 
   if (orderQuery.isPending) return <PageSkeleton />;
@@ -99,7 +115,9 @@ export default function OrderDetailPage() {
     checkout: checkout.data,
     pickupRecord: pickupRecord.data,
     aggregation: aggregation.data,
+    payments: payments.data?.items,
   });
+  const adjustment = pickupRecord.data?.quantity_adjustment;
   const crop = pickName({ name_bn: order.crop_name_bn, name_en: order.crop_name_en }, lang);
   const unit = unitFor(order);
 
@@ -154,6 +172,20 @@ export default function OrderDetailPage() {
     );
   }
 
+  // Accepting ends the inspection and completes the order, so it asks first; the server refuses a late answer.
+  function acceptReceived() {
+    acceptDelivery.mutate(id, {
+      onSuccess: () => {
+        toast.success(t('fulfilment.accept.done'));
+        setDialog(null);
+      },
+      onError: (err) => {
+        toast.error(errorMessage(err));
+        setDialog(null);
+      },
+    });
+  }
+
   const panelProps = { actions, suspended, onAction: setDialog, orderId: id };
   const hasPanel = builtActions(actions).length > 0;
 
@@ -194,6 +226,8 @@ export default function OrderDetailPage() {
             </Alert>
           )}
           <ChangeProposalCard order={order} unit={unit} />
+          {isBuyer && <ExtraQuantityNotice adjustment={adjustment} payments={payments.data?.items} />}
+          {isInspectionOpen(order) && <InspectionCard order={order} />}
           <OrderItemsCard order={order} crop={crop} unit={unit} />
           <OrderDeliveryCard order={order} />
           {showsPickupCard(order) && <PickupPreparationCard order={order} />}
@@ -219,6 +253,37 @@ export default function OrderDetailPage() {
         open={dialog === ORDER_ACTIONS.ACCEPT}
         onOpenChange={(open) => !open && setDialog(null)}
       />
+      {isBuyer && (
+        <>
+          <ExcessDecisionDialog
+            adjustment={adjustment}
+            unit={unit}
+            open={dialog === ORDER_ACTIONS.DECIDE_ADJUSTMENT}
+            onOpenChange={(open) => !open && setDialog(null)}
+            onApproved={() => setDialog(ORDER_ACTIONS.PAY_DIFFERENCE)}
+          />
+          <PayDifferenceDialog
+            order={order}
+            adjustment={adjustment}
+            open={dialog === ORDER_ACTIONS.PAY_DIFFERENCE}
+            onOpenChange={(open) => !open && setDialog(null)}
+          />
+          <ReceiptCodeDialog
+            orderId={id}
+            open={dialog === ORDER_ACTIONS.SHOW_RECEIPT_CODE}
+            onOpenChange={(open) => !open && setDialog(null)}
+          />
+          <ConfirmDialog
+            open={dialog === ORDER_ACTIONS.ACCEPT_DELIVERY}
+            onOpenChange={(open) => !open && setDialog(null)}
+            title={t('fulfilment.accept.title')}
+            description={t('fulfilment.accept.description')}
+            confirmText={t('fulfilment.accept.confirm')}
+            pending={acceptDelivery.isPending}
+            onConfirm={acceptReceived}
+          />
+        </>
+      )}
       <ConfirmDialog
         open={dialog === ORDER_ACTIONS.REJECT}
         onOpenChange={(open) => !open && setDialog(null)}

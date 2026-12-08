@@ -12,6 +12,16 @@ const order = (extra = {}) => ({
   ...extra,
 });
 
+const excess = (decision, extra = {}) => ({
+  id: 'q1',
+  kind: 'excess',
+  within_tolerance: false,
+  buyer_decision: decision,
+  ...extra,
+});
+const payment = (status = 'succeeded', extra = {}) => ({ status, is_late: false, ...extra });
+const NOW = Date.parse('2030-01-10T00:00:00Z');
+
 const sorted = (list) => [...list].sort();
 
 describe('getOrderActions by role and status', () => {
@@ -87,25 +97,94 @@ describe('getOrderActions by role and status', () => {
     [
       'buyer, paid, a quantity adjustment waits for the decision',
       { order_status: 'confirmed', payment_status: 'paid', delivery_status: 'picked_up' },
-      { pickupRecord: { quantity_adjustment: { id: 'q1', buyer_decision: 'pending' } } },
-      [A.DECIDE_ADJUSTMENT, A.REQUEST_CANCELLATION],
+      { pickupRecord: { quantity_adjustment: excess('pending') } },
+      [A.DECIDE_ADJUSTMENT, A.SHOW_RECEIPT_CODE, A.REQUEST_CANCELLATION],
     ],
     [
       'buyer, paid, the adjustment is decided',
       { order_status: 'confirmed', payment_status: 'paid' },
-      { pickupRecord: { quantity_adjustment: { id: 'q1', buyer_decision: 'approved' } } },
+      {
+        pickupRecord: { quantity_adjustment: excess('approved') },
+        payments: [payment(), payment()],
+      },
       [A.REQUEST_CANCELLATION],
     ],
     [
       'farmer is never asked for the buyer’s adjustment decision',
       { my_role: 'farmer', order_status: 'confirmed', payment_status: 'paid' },
-      { pickupRecord: { quantity_adjustment: { id: 'q1', buyer_decision: 'pending' } } },
+      { pickupRecord: { quantity_adjustment: excess('pending') } },
       [A.REQUEST_CANCELLATION],
     ],
     [
       'paid and delivered',
       { order_status: 'confirmed', payment_status: 'paid', delivery_status: 'delivered' },
       {},
+      [],
+    ],
+    [
+      'buyer, an excess within the tolerance is never decided',
+      { order_status: 'confirmed', payment_status: 'paid', delivery_status: 'picked_up' },
+      { pickupRecord: { quantity_adjustment: excess('pending', { within_tolerance: true }) } },
+      [A.SHOW_RECEIPT_CODE, A.REQUEST_CANCELLATION],
+    ],
+    [
+      'buyer, extra approved and not yet paid',
+      { order_status: 'confirmed', payment_status: 'paid', delivery_status: 'picked_up' },
+      { pickupRecord: { quantity_adjustment: excess('approved') }, payments: [payment()] },
+      [A.PAY_DIFFERENCE, A.SHOW_RECEIPT_CODE, A.REQUEST_CANCELLATION],
+    ],
+    [
+      'buyer, extra approved, payments not read yet',
+      { order_status: 'confirmed', payment_status: 'paid', delivery_status: 'picked_up' },
+      { pickupRecord: { quantity_adjustment: excess('approved') } },
+      [A.SHOW_RECEIPT_CODE, A.REQUEST_CANCELLATION],
+    ],
+    [
+      'buyer, delivered and inspection still running',
+      {
+        order_status: 'confirmed',
+        payment_status: 'paid',
+        delivery_status: 'delivered',
+        acceptance_status: 'pending',
+        inspection_ends_at: '2030-01-11T00:00:00Z',
+      },
+      { now: NOW },
+      [A.ACCEPT_DELIVERY, A.REPORT_PROBLEM],
+    ],
+    [
+      'buyer, delivered and the inspection ended',
+      {
+        order_status: 'confirmed',
+        payment_status: 'paid',
+        delivery_status: 'delivered',
+        acceptance_status: 'pending',
+        inspection_ends_at: '2030-01-09T00:00:00Z',
+      },
+      { now: NOW },
+      [],
+    ],
+    [
+      'buyer, delivery already accepted',
+      {
+        order_status: 'completed',
+        payment_status: 'paid',
+        delivery_status: 'delivered',
+        acceptance_status: 'accepted',
+      },
+      { now: NOW },
+      [],
+    ],
+    [
+      'farmer is never offered the receipt code or the acceptance',
+      {
+        my_role: 'farmer',
+        order_status: 'confirmed',
+        payment_status: 'paid',
+        delivery_status: 'delivered',
+        acceptance_status: 'pending',
+        inspection_ends_at: '2030-01-11T00:00:00Z',
+      },
+      { now: NOW },
       [],
     ],
     [

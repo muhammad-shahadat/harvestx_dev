@@ -1461,6 +1461,26 @@
       "requestCancellation": {
         "label": "Ask to cancel",
         "hint": "Already paid. Send a request; an administrator decides."
+      },
+      "decideAdjustment": {
+        "label": "Decide on the extra",
+        "hint": "More goods were collected than you ordered. Pay for the extra or decline it."
+      },
+      "payDifference": {
+        "label": "Pay the difference",
+        "hint": "You agreed to the extra. Pay the difference so the goods can ship."
+      },
+      "showReceiptCode": {
+        "label": "Show receipt code",
+        "hint": "Get a code to show the delivery person when the goods arrive."
+      },
+      "acceptDelivery": {
+        "label": "Accept delivery",
+        "hint": "Everything is as ordered. This completes the order."
+      },
+      "reportProblem": {
+        "label": "Report a problem",
+        "hint": "Available soon."
       }
     },
     "propose": {
@@ -1672,6 +1692,64 @@
         "excessApproved": "More than ordered. The buyer agreed to pay for the extra.",
         "excessDeclined": "More than ordered. The buyer declined the extra, so the order stands as agreed."
       }
+    },
+    "notice": {
+      "pending": {
+        "title": "More goods than you ordered",
+        "body": "The goods collected were more than the allowed difference. Decide whether to pay for the extra."
+      },
+      "payDue": {
+        "title": "The difference is not paid yet",
+        "body": "You agreed to pay for the extra. The goods ship after you pay the difference."
+      }
+    },
+    "excess": {
+      "title": "More goods than you ordered",
+      "description": "The goods collected were more than the allowed difference. You decide what happens.",
+      "ordered": "Quantity ordered",
+      "collected": "Quantity collected",
+      "extraCharge": "Extra amount to pay",
+      "approveLabel": "Pay for the extra",
+      "approveHelp": "The order covers the collected quantity. You pay the difference before the goods ship.",
+      "declineLabel": "Decline the extra",
+      "declineHelp": "Only the quantity you ordered ships. The extra goes back to the farmer.",
+      "approved": "Agreed. Now pay the difference.",
+      "declined": "Declined. Only the ordered quantity will ship."
+    },
+    "difference": {
+      "title": "Pay the difference",
+      "description": "This is the extra amount for the additional goods. Read the policies, then pay securely.",
+      "payShort": "Pay the difference",
+      "hint": "The goods ship after this payment succeeds."
+    },
+    "receipt": {
+      "title": "Receipt code",
+      "help": "Show this code to the delivery person when the goods arrive. Give it to nobody else.",
+      "replaces": "A new code replaces any earlier code. The old one stops working.",
+      "get": "Get code",
+      "shownHelp": "Show this code to the delivery person.",
+      "codeLabel": "Receipt code",
+      "onceOnly": "This code is shown only once. Close this and it is gone; get a new one if you need it.",
+      "done": "Done"
+    },
+    "inspection": {
+      "title": "Check your delivery",
+      "help": "Look at the goods now. Accept them if all is well, or report a problem before the time ends.",
+      "endsAt": "Inspection ends:",
+      "ended": "The inspection time has ended.",
+      "auto": "If you do nothing, the delivery is accepted automatically when the time ends.",
+      "units": {
+        "day": "{{count}} d",
+        "hour": "{{count}} h",
+        "minute": "{{count}} min",
+        "second": "{{count}} s"
+      }
+    },
+    "accept": {
+      "title": "Accept this delivery?",
+      "description": "You confirm the goods arrived as ordered. The order is completed and you can no longer report a problem.",
+      "confirm": "Accept delivery",
+      "done": "Delivery accepted. The order is complete."
     }
   }
 }

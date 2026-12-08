@@ -1,9 +1,25 @@
 import { Link } from 'react-router';
-import { Ban, Check, Clock, CreditCard, PenLine, X } from 'lucide-react';
+import {
+  Ban,
+  Check,
+  Clock,
+  CreditCard,
+  KeyRound,
+  PackageCheck,
+  PenLine,
+  Scale,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { NEEDS_ACTIVE_ACCOUNT, ORDER_ACTIONS, builtActions } from '@/features/orders/orderActions';
+import {
+  DISABLED_ACTIONS,
+  NEEDS_ACTIVE_ACCOUNT,
+  ORDER_ACTIONS,
+  builtActions,
+} from '@/features/orders/orderActions';
 
 const A = ORDER_ACTIONS;
 
@@ -18,6 +34,11 @@ const LOOK = {
   [A.SHORTFALL_CHOICE]: { icon: Clock, variant: 'default' },
   [A.CANCEL]: { icon: X, variant: 'outline' },
   [A.REQUEST_CANCELLATION]: { icon: Ban, variant: 'outline' },
+  [A.DECIDE_ADJUSTMENT]: { icon: Scale, variant: 'default' },
+  [A.PAY_DIFFERENCE]: { icon: CreditCard, variant: 'default' },
+  [A.SHOW_RECEIPT_CODE]: { icon: KeyRound, variant: 'outline' },
+  [A.ACCEPT_DELIVERY]: { icon: PackageCheck, variant: 'default' },
+  [A.REPORT_PROBLEM]: { icon: TriangleAlert, variant: 'outline' },
 };
 
 /**
@@ -29,7 +50,8 @@ function Buttons({ actions, suspended, onAction, compact, orderId }) {
   return (
     <div className={compact ? 'flex flex-wrap gap-2' : 'space-y-4'}>
       {actions.map((action) => {
-        const disabled = suspended && NEEDS_ACTIVE_ACCOUNT.includes(action);
+        const disabled =
+          DISABLED_ACTIONS.includes(action) || (suspended && NEEDS_ACTIVE_ACCOUNT.includes(action));
         const { icon: Icon, variant } = LOOK[action];
         const label = (
           <>

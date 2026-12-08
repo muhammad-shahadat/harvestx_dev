@@ -80,3 +80,66 @@ export function useMarkReadyForPickup() {
     onSettled: changed,
   });
 }
+
+/**
+ * What changes with a delivery step of the buyer: the order, its payments, the pickup record and shipment, the
+ * dashboards and the bell. The promise is returned so a mutation can wait for the fresh order before the screen moves on.
+ */
+function useDeliveryStepChanged() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: fulfilmentKeys.all }),
+      queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+      queryClient.invalidateQueries({ queryKey: ['dashboards'] }),
+      queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    ]);
+}
+
+/**
+ * POST /quantity-adjustments/:id/approve (the order's buyer; anyone else gets 404). No body. Returns
+ * { quantity_adjustment, snapshot_version, amount_due }: the order now covers the collected quantity and the buyer pays
+ * the difference before it ships. Errors: 409 QUANTITY_ADJUSTMENT_DECIDED, QUANTITY_ADJUSTMENT_NOT_DECIDABLE,
+ * SHIPMENT_ALREADY_LEFT, ORDER_TOTAL_TOO_LARGE. Resolves after the order was read again.
+ */
+export function useApproveExcess() {
+  const changed = useDeliveryStepChanged();
+  return useMutation({
+    mutationFn: (adjustmentId) => api.post(`/quantity-adjustments/${adjustmentId}/approve`),
+    onSettled: changed,
+  });
+}
+
+/** POST /quantity-adjustments/:id/decline (the order's buyer). No body. Only the ordered quantity ships. Same 409 codes except SHIPMENT_ALREADY_LEFT. */
+export function useDeclineExcess() {
+  const changed = useDeliveryStepChanged();
+  return useMutation({
+    mutationFn: (adjustmentId) => api.post(`/quantity-adjustments/${adjustmentId}/decline`),
+    onSettled: changed,
+  });
+}
+
+/**
+ * POST /orders/:id/receipt-code (the order's buyer). No body. 201 returns { order_id, shipment_id, code } with a six
+ * digit code; the server keeps only a hash, so the code is shown once and a new one replaces the old. Errors: 409
+ * NO_SHIPMENT, ALREADY_DELIVERED, 429 RATE_LIMITED. Nothing is cached: the caller holds the answer and drops it.
+ */
+export function useIssueReceiptCode() {
+  return useMutation({
+    mutationFn: (orderId) => api.post(`/orders/${orderId}/receipt-code`),
+    gcTime: 0,
+  });
+}
+
+/**
+ * POST /orders/:id/accept-delivery (the order's buyer, inside the inspection period). No body. Returns the order, now
+ * completed. Errors: 409 DELIVERY_ALREADY_ACCEPTED, COMPLAINT_ALREADY_RAISED, DELIVERY_NOT_AWAITING_ACCEPTANCE,
+ * INSPECTION_PERIOD_ENDED.
+ */
+export function useAcceptDelivery() {
+  const changed = useDeliveryStepChanged();
+  return useMutation({
+    mutationFn: (orderId) => api.post(`/orders/${orderId}/accept-delivery`),
+    onSettled: changed,
+  });
+}

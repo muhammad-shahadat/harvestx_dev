@@ -1,3 +1,8 @@
+import {
+  RECEIPT_CODE_STATUSES,
+  isDifferenceDue,
+  isExcessPending,
+} from '@/features/fulfilment/deliveryDecisions';
 import { ROLES } from '@/lib/constants';
 
 /** Order statuses where the order can still be cancelled directly (the backend's PRE_PAYMENT_STATUSES). */
@@ -23,6 +28,10 @@ export const ORDER_ACTIONS = Object.freeze({
   SHORTFALL_CHOICE: 'shortfallChoice',
   DECIDE_ADJUSTMENT: 'decideAdjustment',
   REQUEST_CANCELLATION: 'requestCancellation',
+  PAY_DIFFERENCE: 'payDifference',
+  SHOW_RECEIPT_CODE: 'showReceiptCode',
+  ACCEPT_DELIVERY: 'acceptDelivery',
+  REPORT_PROBLEM: 'reportProblem',
 });
 
 const A = ORDER_ACTIONS;
@@ -36,9 +45,18 @@ const A = ORDER_ACTIONS;
  * @param {object} [args.checkout] GET /orders/:id/checkout (buyer, awaiting payment): `payment_in_progress`, `enabled`
  * @param {object} [args.pickupRecord] GET /orders/:id/pickup-record: `quantity_adjustment`
  * @param {object} [args.aggregation] GET /orders/:id/aggregation: `shortfall`
+ * @param {object[]} [args.payments] items of GET /orders/:id/payments (buyer): tells whether the difference is paid
+ * @param {number} [args.now] the clock in ms, for the inspection period (default: now)
  * @returns {string[]} values of ORDER_ACTIONS
  */
-export function getOrderActions({ order, checkout, pickupRecord, aggregation } = {}) {
+export function getOrderActions({
+  order,
+  checkout,
+  pickupRecord,
+  aggregation,
+  payments,
+  now = Date.now(),
+} = {}) {
   if (!order) return [];
   const isFarmer = order.my_role === ROLES.FARMER;
   const isBuyer = order.my_role === ROLES.BUYER;
@@ -66,8 +84,27 @@ export function getOrderActions({ order, checkout, pickupRecord, aggregation } =
   }
 
   const adjustment = pickupRecord?.quantity_adjustment;
-  if (isBuyer && adjustment && adjustment.buyer_decision === 'pending') {
+  if (isBuyer && isExcessPending(adjustment)) {
     actions.push(A.DECIDE_ADJUSTMENT);
+  }
+  // The buyer agreed to the extra; the difference is paid before the goods ship.
+  if (
+    isBuyer &&
+    status === 'confirmed' &&
+    order.delivery_status !== 'delivered' &&
+    isDifferenceDue(adjustment, payments)
+  ) {
+    actions.push(A.PAY_DIFFERENCE);
+  }
+
+  // The code for the delivery person, while the goods are on their way.
+  if (isBuyer && status === 'confirmed' && RECEIPT_CODE_STATUSES.includes(order.delivery_status)) {
+    actions.push(A.SHOW_RECEIPT_CODE);
+  }
+
+  // After delivery the buyer accepts or reports a problem, until the inspection period ends.
+  if (isInspectionOpen(order, now)) {
+    actions.push(A.ACCEPT_DELIVERY, A.REPORT_PROBLEM);
   }
 
   // Before payment either party may cancel; a farmer whose request is still unanswered rejects instead.
@@ -91,9 +128,28 @@ export function getOrderActions({ order, checkout, pickupRecord, aggregation } =
   return actions;
 }
 
+/** The delivery has arrived, the buyer has not answered yet and the inspection period has not ended. */
+export function isInspectionOpen(order, now = Date.now()) {
+  if (
+    !order ||
+    order.my_role !== ROLES.BUYER ||
+    order.order_status !== 'confirmed' ||
+    order.delivery_status !== 'delivered' ||
+    order.acceptance_status !== 'pending'
+  ) {
+    return false;
+  }
+  return !order.inspection_ends_at || Date.parse(order.inspection_ends_at) > now;
+}
+
 /** The actions that have a button, in the order the panel shows them. */
 const BUILT = [
   A.PAY,
+  A.DECIDE_ADJUSTMENT,
+  A.PAY_DIFFERENCE,
+  A.ACCEPT_DELIVERY,
+  A.REPORT_PROBLEM,
+  A.SHOW_RECEIPT_CODE,
   A.ACCEPT,
   A.REJECT,
   A.PROPOSE_CHANGES,
@@ -122,5 +178,8 @@ export function showsPaymentRecords(order) {
  * Rejecting, declining, cancelling and answering the shortfall question stay open.
  */
 export const NEEDS_ACTIVE_ACCOUNT = [A.ACCEPT, A.PROPOSE_CHANGES, A.CONFIRM_CHANGES];
+
+/** Buttons that are drawn but switched off until the step that builds them (the complaint form is FE-Step 19). */
+export const DISABLED_ACTIONS = [A.REPORT_PROBLEM];
 
 export const builtActions = (actions) => BUILT.filter((action) => actions.includes(action));
