@@ -1,69 +1,18 @@
 import { Link } from 'react-router';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ClipboardList, MessageCircle, Package, Sprout, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import ChartCard from '@/components/common/ChartCard';
 import ErrorState from '@/components/common/ErrorState';
 import Money from '@/components/common/Money';
 import PageHeader from '@/components/common/PageHeader';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import StatCard from '@/components/common/StatCard';
 import StatusBadge from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { RecentList, StatusChart, rowClass } from '@/features/dashboards/components/DashboardParts';
 import { useFarmerDashboard } from '@/features/dashboards/api';
 import { countRows, farmerCards, payoutRows, totalCount } from '@/features/dashboards/farmerDashboard';
 import { formatMoney, pickName, toLocaleDigits } from '@/lib/format';
 import { useLang } from '@/hooks/useLang';
 import { useAuthStore } from '@/stores/authStore';
-
-function RecentList({ title, seeAll, items, empty, children }) {
-  const { t } = useTranslation();
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-3">
-        <CardTitle className="text-lg">{title}</CardTitle>
-        {seeAll && (
-          <Button asChild variant="link" className="h-11">
-            <Link to={seeAll}>{t('common.seeAll')}</Link>
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{empty}</p>
-        ) : (
-          <ul className="divide-y">{children}</ul>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-const rowClass = 'flex min-h-11 flex-wrap items-center justify-between gap-2 py-2';
-
-/** Bar chart of `{ status, value }` rows with the status labels from `status.<kind>.<value>`. */
-function StatusChart({ title, kind, rows, valueKey, format, loading }) {
-  const { t } = useTranslation();
-  const label = (status) => t(`status.${kind}.${status}`, { defaultValue: status });
-  const data = rows.map((row) => ({ ...row, name: label(row.status) }));
-  return (
-    <ChartCard
-      title={title}
-      isLoading={loading}
-      isEmpty={rows.length === 0}
-      config={{ [valueKey]: { label: title, color: 'var(--chart-1)' } }}
-    >
-      <BarChart data={data} layout="vertical" margin={{ left: 8 }}>
-        <XAxis type="number" hide />
-        <YAxis type="category" dataKey="name" width={96} tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent formatter={(value, name, item) => format(item.payload, value)} />} />
-        <Bar dataKey={valueKey} fill={`var(--color-${valueKey})`} radius={4} />
-      </BarChart>
-    </ChartCard>
-  );
-}
 
 /** /farmer: counts, charts and the newest items. Only the sections the payload has are drawn. */
 export default function FarmerHomePage() {

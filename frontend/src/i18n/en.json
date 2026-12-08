@@ -115,7 +115,18 @@
     "DELIVERY_NOT_AWAITING_ACCEPTANCE": "This order has no delivery to check.",
     "COMPLAINT_ALREADY_RESOLVED": "This problem was already resolved.",
     "AFFECTED_QUANTITY_TOO_LARGE": "The affected amount is more than the order.",
-    "EVIDENCE_NOT_FOUND": "We could not find this photo."
+    "EVIDENCE_NOT_FOUND": "We could not find this photo.",
+    "DEMAND_REQUEST_NOT_OPEN": "This request is no longer open.",
+    "DEMAND_REQUEST_NOT_FOUND": "This demand request is not available.",
+    "OFFER_ALREADY_EXISTS": "You already have an offer on this request.",
+    "OFFER_LOCKED": "The buyer has started a chat or order from this offer, so it cannot be changed.",
+    "OFFER_NOT_ACTIVE": "This offer is withdrawn or removed.",
+    "OFFER_NOT_LOCKED": "Edit the offer to link a listing.",
+    "OFFER_LISTING_ALREADY_LINKED": "This offer already has a listing.",
+    "OFFER_BLOCKED": "You cannot send an offer to this buyer.",
+    "LISTING_NOT_APPROVED": "Only an approved listing can be linked.",
+    "LISTING_CROP_MISMATCH": "This listing is for a different crop.",
+    "FARMER_PROFILE_REQUIRED": "Only verified farmers can use demand requests."
   },
   "notifications": {
     "title": "Notifications",
@@ -2005,6 +2016,132 @@
       "noListings": "No listings yet.",
       "noPayouts": "No payouts yet.",
       "noOffers": "No demand offers yet."
+    }
+  },
+  "buyerHome": {
+    "subtitle": "Your orders, deliveries and demand requests at a glance.",
+    "cards": {
+      "awaitingPayment": "Orders awaiting payment",
+      "inDelivery": "In delivery",
+      "unread": "Unread messages",
+      "demand": "Open demand requests",
+      "payments": "Payments"
+    },
+    "charts": {
+      "orders": "Orders by status",
+      "payments": "Payment amount by status"
+    },
+    "lists": {
+      "orders": "Latest orders",
+      "demand": "Latest demand requests",
+      "payments": "Latest payments",
+      "deliveries": "Latest deliveries",
+      "noOrders": "No orders yet.",
+      "noDemand": "No demand requests yet.",
+      "noPayments": "No payments yet.",
+      "noDeliveries": "No deliveries yet."
+    }
+  },
+  "demand": {
+    "post": "Post a demand request",
+    "posted": "Your demand request is posted.",
+    "report": "Report",
+    "close": "Close request",
+    "closeTitle": "Close this request?",
+    "closeText": "Farmers can no longer make offers. Chats and orders already started from its offers go on.",
+    "closed": "The request is closed.",
+    "chat": "Chat",
+    "order": "Order",
+    "viewListing": "View the listing",
+    "listingNotLive": "This listing is not open for orders now.",
+    "waitingForListing": "You can order after the farmer links a listing to this offer.",
+    "availableOn": "Available on {{date}}",
+    "requiredByOn": "Needed by {{date}}",
+    "offerCount": "{{n}} offers",
+    "noTargetPrice": "Not set",
+    "maskingNote": "Phone numbers, emails and links are hidden automatically.",
+    "suspended": "Your account is suspended. You cannot post requests now.",
+    "fields": {
+      "crop": "Crop",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "targetPrice": "Target price per unit (optional)",
+      "place": "Place",
+      "requiredBy": "Required by",
+      "buyer": "Buyer",
+      "notes": "Notes (optional)"
+    },
+    "errors": {
+      "datePast": "The date cannot be before today.",
+      "availablePast": "The date cannot be before today."
+    },
+    "mine": {
+      "title": "My demand requests",
+      "subtitle": "What you asked for and the offers you received",
+      "empty": "You have no demand requests",
+      "emptyHelp": "Post what you need and farmers will send offers."
+    },
+    "new": {
+      "title": "Post a demand request",
+      "subtitle": "Tell farmers what you need. They will send you offers.",
+      "targetPriceHint": "The most you want to pay for one unit. Farmers see it.",
+      "requiredByHint": "The latest date you need the crop."
+    },
+    "detail": {
+      "title": "Demand request"
+    },
+    "offers": {
+      "title": "Offers",
+      "empty": "No offers yet",
+      "emptyHelp": "You will get a notification when a farmer makes an offer.",
+      "mineTitle": "My offers",
+      "mineSubtitle": "Offers you made on demand requests",
+      "mineEmpty": "You have not made any offers",
+      "mineEmptyHelp": "Open the demand board to find requests for your crops.",
+      "lockedNoListing": "The buyer started a chat. Link one of your approved listings so the buyer can order.",
+      "lockedText": "The buyer started a chat or order from this offer, so it cannot be changed."
+    },
+    "board": {
+      "title": "Demand board",
+      "subtitle": "Open requests from buyers",
+      "empty": "No open requests now",
+      "emptyHelp": "New requests from buyers will appear here.",
+      "emptyFiltered": "No requests match your filters",
+      "emptyFilteredHelp": "Try another district or crop.",
+      "allDistricts": "All districts",
+      "allCrops": "All crops",
+      "alreadyOffered": "You already have an offer on this request.",
+      "seeMyOffers": "My offers",
+      "notOpen": "This request is no longer open for offers."
+    },
+    "offer": {
+      "title": "Make an offer",
+      "price": "Your price per unit",
+      "priceHint": "In taka, for one unit.",
+      "quantity": "Quantity you can supply",
+      "quantityHint": "Up to 3 decimals, for example 120 or 12.5",
+      "unit": "Unit",
+      "availableOn": "Available from",
+      "availableOnHint": "The date you can supply it.",
+      "listing": "Link a listing (optional)",
+      "listingHint": "The buyer can only order when a listing is linked. You can link it later once the buyer starts a chat.",
+      "pickListing": "Choose a listing",
+      "noListing": "No listing",
+      "noLinkable": "You have no approved listing of this crop.",
+      "note": "Note (optional)",
+      "submit": "Send offer",
+      "sent": "Your offer is sent.",
+      "updated": "Your offer is updated.",
+      "edit": "Edit",
+      "editTitle": "Edit your offer",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw this offer?",
+      "withdrawText": "The buyer will see it as withdrawn. You can make a new offer on this request afterwards.",
+      "withdrawn": "Your offer is withdrawn.",
+      "link": "Link a listing",
+      "linkTitle": "Link a listing",
+      "linkText": "Choose an approved listing of this crop. The buyer can then place an order from it.",
+      "linked": "The listing is linked."
     }
   }
 }

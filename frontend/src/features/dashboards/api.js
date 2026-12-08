@@ -17,3 +17,13 @@ export function useGeneralDashboard() {
 export function useFarmerDashboard() {
   return useQuery({ queryKey: ['dashboards', 'farmer'], queryFn: () => api.get('/dashboards/farmer') });
 }
+
+/**
+ * GET /dashboards/buyer (buyer role). `conversations` { total, unread_count, items }, `orders` { counts, items },
+ * `payments` { totals: [{ status, count, total_amount }], items }, `deliveries` { counts, items }, `demand_requests`
+ * { counts: { open | closed | expired | removed: n }, items: [{ id, status, crop_name_*, quantity, unit_code, required_by,
+ * offer_count, created_at }] }. Each list holds the newest 5.
+ */
+export function useBuyerDashboard() {
+  return useQuery({ queryKey: ['dashboards', 'buyer'], queryFn: () => api.get('/dashboards/buyer') });
+}

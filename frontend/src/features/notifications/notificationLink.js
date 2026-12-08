@@ -14,12 +14,12 @@ const LINKS = {
   support_request: { built: false, path: (n) => `/support/${n.entity_id}` },
   listing: { built: false, path: (n) => `/farmer/listings/${n.entity_id}` },
   demand_request: {
-    built: false,
+    built: true,
     path: (n, role) =>
       role === ROLES.FARMER ? `/farmer/demand-board/${n.entity_id}` : `/buyer/demand-requests/${n.entity_id}`,
   },
   demand_offer: {
-    built: false,
+    built: true,
     // The buyer reads offers on the request; the farmer finds them in "my offers".
     path: (n, role) =>
       role === ROLES.FARMER

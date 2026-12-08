@@ -36,6 +36,13 @@ const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage')
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
 const ListingDetailPage = lazy(() => import('@/features/browse/pages/ListingDetailPage'));
+const BuyerHomePage = lazy(() => import('@/features/dashboards/pages/BuyerHomePage'));
+const DemandRequestsPage = lazy(() => import('@/features/demand/pages/DemandRequestsPage'));
+const NewDemandRequestPage = lazy(() => import('@/features/demand/pages/NewDemandRequestPage'));
+const DemandRequestDetailPage = lazy(() => import('@/features/demand/pages/DemandRequestDetailPage'));
+const DemandBoardPage = lazy(() => import('@/features/demand/pages/DemandBoardPage'));
+const DemandBoardDetailPage = lazy(() => import('@/features/demand/pages/DemandBoardDetailPage'));
+const MyOffersPage = lazy(() => import('@/features/demand/pages/MyOffersPage'));
 const FarmerHomePage = lazy(() => import('@/features/dashboards/pages/FarmerHomePage'));
 const PayoutMethodPage = lazy(() => import('@/features/payouts/pages/PayoutMethodPage'));
 const PayoutsPage = lazy(() => import('@/features/payouts/pages/PayoutsPage'));
@@ -94,6 +101,9 @@ export default function AppRoutes() {
                 <Route path="/farmer/listings/new" element={<NewListingPage />} />
                 <Route path="/farmer/listings/:id" element={<FarmerListingDetailPage />} />
                 <Route path="/farmer/listings/:id/edit" element={<EditListingPage />} />
+                <Route path="/farmer/demand-board" element={<DemandBoardPage />} />
+                <Route path="/farmer/demand-board/:id" element={<DemandBoardDetailPage />} />
+                <Route path="/farmer/offers" element={<MyOffersPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.FARMER, ROLES.BUYER]} />}>
                 <Route path="/chats" element={<ChatsPage />} />
@@ -108,8 +118,10 @@ export default function AppRoutes() {
                 <Route path="/orders/:id/checkout" element={<CheckoutPage />} />
                 <Route path="/orders/:id/complaint" element={<ComplaintFormPage />} />
                 <Route path="/payments/result" element={<PaymentResultPage />} />
-                {/* Temporary until the buyer home is built. */}
-                <Route path="/buyer" element={<Navigate to="/browse" replace />} />
+                <Route path="/buyer" element={<BuyerHomePage />} />
+                <Route path="/buyer/demand-requests" element={<DemandRequestsPage />} />
+                <Route path="/buyer/demand-requests/new" element={<NewDemandRequestPage />} />
+                <Route path="/buyer/demand-requests/:id" element={<DemandRequestDetailPage />} />
               </Route>
             </Route>
           </Route>
