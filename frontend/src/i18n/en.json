@@ -1,0 +1,350 @@
+{
+  "common": {
+    "appName": "HarvestX",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "search": "Search",
+    "seeAll": "See all",
+    "loadMore": "Load more",
+    "yes": "Yes",
+    "no": "No",
+    "language": "Language",
+    "bangla": "বাংলা",
+    "english": "English",
+    "empty": "Nothing found",
+    "total": "Total",
+    "notAvailable": "Not applicable",
+    "goHome": "Go to the home page",
+    "reload": "Reload the page",
+    "list": "List",
+    "pagination": "Change page",
+    "totalCount": "Total {{total}}",
+    "previous": "Previous",
+    "pageOf": "{{page}} / {{pages}}",
+    "reason": "Reason",
+    "tagline": "From the farmer’s field to the buyer’s hands"
+  },
+  "nav": {
+    "home": "Home",
+    "browse": "Browse",
+    "listings": "My listings",
+    "orders": "Orders",
+    "chat": "Messages",
+    "demand": "Demand",
+    "payouts": "Payouts",
+    "notifications": "Notifications",
+    "account": "My account",
+    "delivery": "Delivery",
+    "admin": "Admin",
+    "prices": "Prices",
+    "support": "Support",
+    "logout": "Log out",
+    "apply": "Apply",
+    "demandRequests": "Demand requests",
+    "demandBoard": "Demand board",
+    "main": "Main menu",
+    "toggleMenu": "Open or close the menu"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "No internet connection. Try again.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "We could not find this.",
+    "serverUnreachable": "Cannot reach the server.",
+    "VALIDATION_FAILED": "Some details are wrong. Check the fields.",
+    "RATE_LIMITED": "Too many tries, wait a moment.",
+    "UNAUTHENTICATED": "Please log in again.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "CONCURRENT_UPDATE": "It changed at the same time. Try again.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "INVALID_REFRESH_TOKEN": "Your session has ended. Please log in again.",
+    "EMAIL_NOT_VERIFIED": "Verify your email address before logging in.",
+    "ACCOUNT_BANNED": "This account is banned.",
+    "ACCOUNT_DEACTIVATED": "This account is deactivated.",
+    "ACCOUNT_SUSPENDED": "Your account is suspended. You can look around but cannot place or change orders.",
+    "ORIGIN_NOT_ALLOWED": "You cannot sign in from this address.",
+    "NOT_FOUND": "We could not find this.",
+    "GOOGLE_ACCOUNT_MISMATCH": "This email is linked to a different Google account.",
+    "STOCK_UNAVAILABLE": "There is not enough stock for this.",
+    "LISTING_NOT_AVAILABLE": "This listing is not available now.",
+    "PAYMENT_IN_PROGRESS": "A payment is already in progress for this order.",
+    "POLICY_VERSION_MISMATCH": "The policies changed. Read them again and tick to accept.",
+    "PAYMENT_MISMATCH": "The payment did not match. We are checking it. Please contact support.",
+    "REPORT_TOO_LARGE": "Too many rows. Choose a shorter date range.",
+    "PAYMENT_GATEWAY_UNAVAILABLE": "Payments are not available now. Try again later.",
+    "PAYMENT_GATEWAY_OFF": "Payments are not available now. Try again later.",
+    "NETWORK_ERROR": "No internet connection. Try again.",
+    "forbiddenTitle": "No permission",
+    "notFoundTitle": "Not found"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No new notifications",
+    "markAllRead": "Mark all as read"
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "email": "Enter a valid email",
+    "minLength": "Enter at least {{count}} characters",
+    "maxLength": "Enter at most {{count}} characters",
+    "number": "Enter a valid number",
+    "positive": "Must be more than zero"
+  },
+  "dev": {
+    "title": "Design check",
+    "colours": "Colours",
+    "type": "Type scale",
+    "buttons": "Buttons",
+    "badges": "Status badges",
+    "inputs": "Inputs",
+    "skeletons": "Loading shapes",
+    "pageTitle": "Page title",
+    "sectionTitle": "Section title",
+    "body": "Body text, such as a product description.",
+    "secondary": "Secondary text or a hint.",
+    "primary": "Primary",
+    "outline": "Outline",
+    "ghost": "Ghost",
+    "destructive": "Delete",
+    "disabled": "Disabled",
+    "name": "Name",
+    "namePlaceholder": "Type your name",
+    "note": "Note",
+    "notePlaceholder": "Write here",
+    "pickOne": "Pick one",
+    "agree": "I agree to the terms",
+    "on": "On",
+    "money": "Money amount",
+    "variants": "All variants",
+    "sharedComponents": "Shared components",
+    "orderNumber": "Order number",
+    "status": "Status",
+    "states": "State pages",
+    "dialogs": "Dialogs and buttons",
+    "openConfirm": "Open confirm",
+    "openReason": "Open dialog with reason",
+    "confirmTitle": "Accept this order?",
+    "reasonTitle": "Cancel this order?",
+    "confirmBody": "The buyer will be told.",
+    "table": "Table",
+    "timeline": "Timeline",
+    "dashboard": "Dashboard",
+    "chart": "Orders",
+    "pickers": "Pickers"
+  },
+  "status": {
+    "order": {
+      "completed": "Completed",
+      "changes_proposed": "Changes proposed",
+      "awaiting_payment": "Awaiting payment",
+      "cancellation_requested": "Cancellation requested",
+      "requested": "Requested",
+      "awaiting_aggregation": "Awaiting aggregation",
+      "confirmed": "Confirmed",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "payment": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "partially_refunded": "Partially refunded",
+      "unpaid": "Unpaid",
+      "refunded": "Refunded"
+    },
+    "delivery": {
+      "delivered": "Delivered",
+      "delivery_attempted": "Delivery attempted",
+      "scheduled": "Scheduled",
+      "ready_for_pickup": "Ready for pickup",
+      "picked_up": "Picked up",
+      "in_transit": "In transit",
+      "not_scheduled": "Not scheduled",
+      "delivery_exception": "Delivery exception"
+    },
+    "acceptance": {
+      "accepted": "Accepted",
+      "auto_accepted": "Auto-accepted",
+      "pending": "Pending",
+      "not_applicable": "Not applicable",
+      "complained": "Complained"
+    },
+    "listing": {
+      "live": "Live",
+      "pending_approval": "Pending approval",
+      "changes_requested": "Changes requested",
+      "draft": "Draft",
+      "paused": "Paused",
+      "archived": "Archived",
+      "rejected": "Rejected",
+      "removed": "Removed"
+    },
+    "application": {
+      "approved": "Approved",
+      "correction_requested": "Correction requested",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "paymentTxn": {
+      "succeeded": "Succeeded",
+      "pending": "Pending",
+      "initiated": "Initiated",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
+    },
+    "refund": {
+      "processed": "Processed",
+      "requested": "Requested",
+      "approved": "Approved",
+      "failed": "Failed"
+    },
+    "payout": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "processing": "Processing",
+      "failed": "Failed",
+      "reversed": "Reversed"
+    },
+    "shipment": {
+      "delivered": "Delivered",
+      "delivery_attempted": "Delivery attempted",
+      "scheduled": "Scheduled",
+      "picked_up": "Picked up",
+      "in_transit": "In transit",
+      "delivery_exception": "Delivery exception"
+    },
+    "aiCheck": {
+      "match": "Match",
+      "uncertain": "Uncertain",
+      "pending": "Pending",
+      "mismatch": "Mismatch",
+      "failed": "Failed"
+    },
+    "demand": {
+      "open": "Open",
+      "active": "Active",
+      "locked": "Locked",
+      "expired": "Expired",
+      "closed": "Closed",
+      "withdrawn": "Withdrawn",
+      "removed": "Removed"
+    },
+    "support": {
+      "action_taken": "Action taken",
+      "resolved": "Resolved",
+      "open": "Open",
+      "waiting_on_user": "Waiting on user",
+      "under_review": "Under review",
+      "in_progress": "In progress",
+      "dismissed": "Dismissed",
+      "closed": "Closed"
+    },
+    "account": {
+      "active": "Active",
+      "pending_email_verification": "Pending email verification",
+      "deactivated": "Deactivated",
+      "suspended": "Suspended",
+      "banned": "Banned"
+    }
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "price": {
+    "retail": "Retail price"
+  },
+  "location": {
+    "district": "District",
+    "upazila": "Upazila",
+    "pickDistrict": "Choose a district",
+    "pickUpazila": "Choose an upazila"
+  },
+  "crop": {
+    "pick": "Choose a crop",
+    "search": "Type a crop name"
+  },
+  "unit": {
+    "pick": "Choose a unit"
+  },
+  "account": {
+    "suspendedBanner": "Your account is suspended. You can look around but cannot place or change orders.",
+    "suspendedMore": "Details"
+  },
+  "auth": {
+    "login": "Log in"
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "role": {
+      "general_user": "Browse the market, or apply to become a farmer or buyer.",
+      "farmer": "Your listings and orders will be here.",
+      "buyer": "Browse the market and place orders.",
+      "admin": "Run the platform.",
+      "logistics_operator": "Run deliveries."
+    }
+  },
+  "landing": {
+    "title": "From the farmer’s field to the buyer’s hands",
+    "subtitle": "Buy fresh crops straight from farmers in your district, or sell yours."
+  },
+  "staff": {
+    "groups": {
+      "overview": "Overview",
+      "people": "People",
+      "listings": "Listings",
+      "communication": "Communication",
+      "money": "Orders and money",
+      "catalogue": "Catalogue and settings",
+      "logistics": "Logistics"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "logisticsDashboard": "Logistics dashboard",
+      "users": "Users",
+      "staff": "Staff",
+      "applications": "Applications",
+      "audit": "Audit log",
+      "listings": "Listings",
+      "flaggedImages": "Flagged images",
+      "demand": "Demand",
+      "reports": "Reports",
+      "maskingEvents": "Masked content",
+      "support": "Support",
+      "orders": "Orders",
+      "cancellations": "Cancellation requests",
+      "refunds": "Refunds",
+      "latePayments": "Late payments",
+      "complaints": "Complaints",
+      "payoutMethods": "Payout methods",
+      "settlements": "Settlements",
+      "payouts": "Payouts",
+      "reconciliation": "Reconciliation",
+      "reportsExport": "Report downloads",
+      "crops": "Crops",
+      "units": "Units",
+      "locations": "Locations",
+      "markets": "Markets",
+      "priceEntries": "Price entries",
+      "settings": "Settings",
+      "policies": "Policies",
+      "promotions": "Promotions",
+      "coverage": "Delivery coverage",
+      "aggregation": "Aggregation",
+      "deliveryOrders": "Delivery orders",
+      "pools": "Pools",
+      "partners": "Partners",
+      "runs": "Pickup runs",
+      "shipments": "Shipments"
+    }
+  }
+}

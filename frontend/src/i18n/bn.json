@@ -1,0 +1,350 @@
+{
+  "common": {
+    "appName": "HarvestX",
+    "loading": "লোড হচ্ছে…",
+    "retry": "আবার চেষ্টা করুন",
+    "cancel": "বাতিল",
+    "confirm": "নিশ্চিত করুন",
+    "save": "সংরক্ষণ করুন",
+    "submit": "জমা দিন",
+    "back": "পেছনে",
+    "next": "পরের ধাপ",
+    "close": "বন্ধ করুন",
+    "search": "খুঁজুন",
+    "seeAll": "সব দেখুন",
+    "loadMore": "আরও দেখুন",
+    "yes": "হ্যাঁ",
+    "no": "না",
+    "language": "ভাষা",
+    "bangla": "বাংলা",
+    "english": "English",
+    "empty": "কিছু পাওয়া যায়নি",
+    "total": "মোট",
+    "notAvailable": "প্রযোজ্য নয়",
+    "goHome": "হোম পেজে যান",
+    "reload": "পেজ রিলোড করুন",
+    "list": "তালিকা",
+    "pagination": "পাতা বদলান",
+    "totalCount": "মোট {{total}}টি",
+    "previous": "আগের",
+    "pageOf": "{{page}} / {{pages}}",
+    "reason": "কারণ",
+    "tagline": "কৃষকের মাঠ থেকে ক্রেতার হাতে"
+  },
+  "nav": {
+    "home": "হোম",
+    "browse": "বাজার",
+    "listings": "আমার পণ্য",
+    "orders": "অর্ডার",
+    "chat": "বার্তা",
+    "demand": "চাহিদা",
+    "payouts": "পেআউট",
+    "notifications": "বিজ্ঞপ্তি",
+    "account": "আমার অ্যাকাউন্ট",
+    "delivery": "ডেলিভারি",
+    "admin": "অ্যাডমিন",
+    "prices": "বাজারদর",
+    "support": "সহায়তা",
+    "logout": "লগআউট",
+    "apply": "আবেদন",
+    "demandRequests": "চাহিদার অনুরোধ",
+    "demandBoard": "চাহিদা বোর্ড",
+    "main": "প্রধান মেনু",
+    "toggleMenu": "মেনু খুলুন বা বন্ধ করুন"
+  },
+  "errors": {
+    "generic": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "network": "ইন্টারনেট সংযোগ নেই। আবার চেষ্টা করুন।",
+    "forbidden": "আপনার এই কাজের অনুমতি নেই।",
+    "notFound": "এটি খুঁজে পাওয়া যায়নি।",
+    "serverUnreachable": "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না।",
+    "VALIDATION_FAILED": "দেওয়া তথ্যে ভুল আছে। ঘরগুলো দেখুন।",
+    "RATE_LIMITED": "অনেকবার চেষ্টা করা হয়েছে, একটু অপেক্ষা করুন।",
+    "UNAUTHENTICATED": "আবার লগইন করুন।",
+    "FORBIDDEN": "আপনার এই কাজের অনুমতি নেই।",
+    "CONCURRENT_UPDATE": "একই সময়ে পরিবর্তন হয়েছে, আবার চেষ্টা করুন।",
+    "INVALID_CREDENTIALS": "ইমেইল বা পাসওয়ার্ড ভুল।",
+    "INVALID_REFRESH_TOKEN": "আপনার সেশন শেষ হয়েছে। আবার লগইন করুন।",
+    "EMAIL_NOT_VERIFIED": "লগইন করার আগে ইমেইল যাচাই করুন।",
+    "ACCOUNT_BANNED": "এই অ্যাকাউন্ট নিষিদ্ধ করা হয়েছে।",
+    "ACCOUNT_DEACTIVATED": "এই অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে।",
+    "ACCOUNT_SUSPENDED": "আপনার অ্যাকাউন্ট স্থগিত। দেখা যাবে, কিন্তু অর্ডার করা বা বদলানো যাবে না।",
+    "ORIGIN_NOT_ALLOWED": "এই ঠিকানা থেকে সাইন ইন করা যাবে না।",
+    "NOT_FOUND": "এটি খুঁজে পাওয়া যায়নি।",
+    "GOOGLE_ACCOUNT_MISMATCH": "এই ইমেইল অন্য একটি গুগল অ্যাকাউন্টের সাথে যুক্ত।",
+    "STOCK_UNAVAILABLE": "এর জন্য যথেষ্ট মজুত নেই।",
+    "LISTING_NOT_AVAILABLE": "এই তালিকাটি এখন পাওয়া যাচ্ছে না।",
+    "PAYMENT_IN_PROGRESS": "এই অর্ডারের একটি পেমেন্ট চলছে।",
+    "POLICY_VERSION_MISMATCH": "নীতিমালা বদলেছে। আবার পড়ে টিক দিন।",
+    "PAYMENT_MISMATCH": "পেমেন্ট মেলেনি। আমরা যাচাই করছি। সহায়তার সাথে যোগাযোগ করুন।",
+    "REPORT_TOO_LARGE": "অনেক বেশি সারি। ছোট তারিখের সীমা বেছে নিন।",
+    "PAYMENT_GATEWAY_UNAVAILABLE": "এখন পেমেন্ট করা যাচ্ছে না। পরে চেষ্টা করুন।",
+    "PAYMENT_GATEWAY_OFF": "এখন পেমেন্ট করা যাচ্ছে না। পরে চেষ্টা করুন।",
+    "NETWORK_ERROR": "ইন্টারনেট সংযোগ নেই। আবার চেষ্টা করুন।",
+    "forbiddenTitle": "অনুমতি নেই",
+    "notFoundTitle": "পাওয়া যায়নি"
+  },
+  "notifications": {
+    "title": "বিজ্ঞপ্তি",
+    "empty": "কোনো নতুন বিজ্ঞপ্তি নেই",
+    "markAllRead": "সব পড়া হিসেবে চিহ্নিত করুন"
+  },
+  "validation": {
+    "required": "এই ঘরটি পূরণ করুন",
+    "email": "সঠিক ইমেইল দিন",
+    "minLength": "কমপক্ষে {{count}} অক্ষর দিন",
+    "maxLength": "সর্বোচ্চ {{count}} অক্ষর দিতে পারবেন",
+    "number": "সঠিক সংখ্যা দিন",
+    "positive": "শূন্যের চেয়ে বেশি হতে হবে"
+  },
+  "dev": {
+    "title": "ডিজাইন যাচাই",
+    "colours": "রং",
+    "type": "লেখার মাপ",
+    "buttons": "বাটন",
+    "badges": "স্ট্যাটাস ব্যাজ",
+    "inputs": "ইনপুট",
+    "skeletons": "লোডিং আকার",
+    "pageTitle": "পৃষ্ঠার শিরোনাম",
+    "sectionTitle": "অংশের শিরোনাম",
+    "body": "সাধারণ লেখা, যেমন পণ্যের বিবরণ।",
+    "secondary": "দ্বিতীয় স্তরের লেখা বা পরামর্শ।",
+    "primary": "প্রধান",
+    "outline": "রেখা",
+    "ghost": "হালকা",
+    "destructive": "মুছুন",
+    "disabled": "নিষ্ক্রিয়",
+    "name": "নাম",
+    "namePlaceholder": "আপনার নাম লিখুন",
+    "note": "মন্তব্য",
+    "notePlaceholder": "এখানে লিখুন",
+    "pickOne": "একটি বেছে নিন",
+    "agree": "আমি শর্তে সম্মত",
+    "on": "চালু",
+    "money": "টাকার অঙ্ক",
+    "variants": "সব ধরন",
+    "sharedComponents": "সাধারণ কম্পোনেন্ট",
+    "orderNumber": "অর্ডার নম্বর",
+    "status": "অবস্থা",
+    "states": "অবস্থার পেজ",
+    "dialogs": "ডায়ালগ ও বাটন",
+    "openConfirm": "নিশ্চিতকরণ খুলুন",
+    "openReason": "কারণসহ ডায়ালগ খুলুন",
+    "confirmTitle": "অর্ডারটি গ্রহণ করবেন?",
+    "reasonTitle": "অর্ডারটি বাতিল করবেন?",
+    "confirmBody": "এটি করলে ক্রেতাকে জানানো হবে।",
+    "table": "টেবিল",
+    "timeline": "সময়রেখা",
+    "dashboard": "ড্যাশবোর্ড",
+    "chart": "অর্ডারের সংখ্যা",
+    "pickers": "বাছাইয়ের ঘর"
+  },
+  "status": {
+    "order": {
+      "completed": "সম্পন্ন",
+      "changes_proposed": "পরিবর্তনের প্রস্তাব",
+      "awaiting_payment": "পেমেন্টের অপেক্ষায়",
+      "cancellation_requested": "বাতিলের অনুরোধ",
+      "requested": "অনুরোধ করা হয়েছে",
+      "awaiting_aggregation": "একত্রিত হওয়ার অপেক্ষায়",
+      "confirmed": "নিশ্চিত",
+      "expired": "মেয়াদ শেষ",
+      "cancelled": "বাতিল",
+      "rejected": "প্রত্যাখ্যাত"
+    },
+    "payment": {
+      "paid": "পরিশোধিত",
+      "pending": "অপেক্ষমাণ",
+      "partially_refunded": "আংশিক ফেরত",
+      "unpaid": "অপরিশোধিত",
+      "refunded": "ফেরত দেওয়া হয়েছে"
+    },
+    "delivery": {
+      "delivered": "সরবরাহ হয়েছে",
+      "delivery_attempted": "সরবরাহের চেষ্টা হয়েছে",
+      "scheduled": "নির্ধারিত",
+      "ready_for_pickup": "সংগ্রহের জন্য প্রস্তুত",
+      "picked_up": "সংগ্রহ করা হয়েছে",
+      "in_transit": "পথে আছে",
+      "not_scheduled": "নির্ধারিত হয়নি",
+      "delivery_exception": "সরবরাহে সমস্যা"
+    },
+    "acceptance": {
+      "accepted": "গৃহীত",
+      "auto_accepted": "স্বয়ংক্রিয়ভাবে গৃহীত",
+      "pending": "অপেক্ষমাণ",
+      "not_applicable": "প্রযোজ্য নয়",
+      "complained": "অভিযোগ করা হয়েছে"
+    },
+    "listing": {
+      "live": "চালু",
+      "pending_approval": "অনুমোদনের অপেক্ষায়",
+      "changes_requested": "পরিবর্তন চাওয়া হয়েছে",
+      "draft": "খসড়া",
+      "paused": "বিরতিতে",
+      "archived": "সংরক্ষিত",
+      "rejected": "প্রত্যাখ্যাত",
+      "removed": "সরানো হয়েছে"
+    },
+    "application": {
+      "approved": "অনুমোদিত",
+      "correction_requested": "সংশোধন চাওয়া হয়েছে",
+      "pending": "অপেক্ষমাণ",
+      "rejected": "প্রত্যাখ্যাত"
+    },
+    "paymentTxn": {
+      "succeeded": "সফল",
+      "pending": "অপেক্ষমাণ",
+      "initiated": "শুরু হয়েছে",
+      "cancelled": "বাতিল",
+      "failed": "ব্যর্থ"
+    },
+    "refund": {
+      "processed": "সম্পন্ন",
+      "requested": "অনুরোধ করা হয়েছে",
+      "approved": "অনুমোদিত",
+      "failed": "ব্যর্থ"
+    },
+    "payout": {
+      "paid": "পরিশোধিত",
+      "pending": "অপেক্ষমাণ",
+      "processing": "প্রক্রিয়াধীন",
+      "failed": "ব্যর্থ",
+      "reversed": "ফেরত নেওয়া হয়েছে"
+    },
+    "shipment": {
+      "delivered": "সরবরাহ হয়েছে",
+      "delivery_attempted": "সরবরাহের চেষ্টা হয়েছে",
+      "scheduled": "নির্ধারিত",
+      "picked_up": "সংগ্রহ করা হয়েছে",
+      "in_transit": "পথে আছে",
+      "delivery_exception": "সরবরাহে সমস্যা"
+    },
+    "aiCheck": {
+      "match": "মিলেছে",
+      "uncertain": "অনিশ্চিত",
+      "pending": "অপেক্ষমাণ",
+      "mismatch": "মেলেনি",
+      "failed": "ব্যর্থ"
+    },
+    "demand": {
+      "open": "খোলা",
+      "active": "সক্রিয়",
+      "locked": "বন্ধ করা",
+      "expired": "মেয়াদ শেষ",
+      "closed": "বন্ধ",
+      "withdrawn": "প্রত্যাহার করা",
+      "removed": "সরানো হয়েছে"
+    },
+    "support": {
+      "action_taken": "ব্যবস্থা নেওয়া হয়েছে",
+      "resolved": "সমাধান হয়েছে",
+      "open": "খোলা",
+      "waiting_on_user": "আপনার উত্তরের অপেক্ষায়",
+      "under_review": "পর্যালোচনাধীন",
+      "in_progress": "চলমান",
+      "dismissed": "খারিজ",
+      "closed": "বন্ধ"
+    },
+    "account": {
+      "active": "সক্রিয়",
+      "pending_email_verification": "ইমেইল যাচাইয়ের অপেক্ষায়",
+      "deactivated": "নিষ্ক্রিয়",
+      "suspended": "স্থগিত",
+      "banned": "নিষিদ্ধ"
+    }
+  },
+  "theme": {
+    "label": "থিম",
+    "light": "লাইট",
+    "dark": "ডার্ক",
+    "system": "সিস্টেম"
+  },
+  "price": {
+    "retail": "বাজারদর"
+  },
+  "location": {
+    "district": "জেলা",
+    "upazila": "উপজেলা",
+    "pickDistrict": "জেলা বেছে নিন",
+    "pickUpazila": "উপজেলা বেছে নিন"
+  },
+  "crop": {
+    "pick": "ফসল বেছে নিন",
+    "search": "ফসলের নাম লিখুন"
+  },
+  "unit": {
+    "pick": "একক বেছে নিন"
+  },
+  "account": {
+    "suspendedBanner": "আপনার অ্যাকাউন্ট স্থগিত। আপনি দেখতে পারবেন, কিন্তু অর্ডার করা বা বদলানো যাবে না।",
+    "suspendedMore": "বিস্তারিত"
+  },
+  "auth": {
+    "login": "লগইন"
+  },
+  "home": {
+    "welcome": "স্বাগতম, {{name}}",
+    "role": {
+      "general_user": "বাজার দেখুন, অথবা কৃষক বা ক্রেতা হতে আবেদন করুন।",
+      "farmer": "আপনার পণ্য ও অর্ডার এখানে দেখবেন।",
+      "buyer": "বাজার ঘুরে দেখুন এবং অর্ডার করুন।",
+      "admin": "প্ল্যাটফর্ম পরিচালনা।",
+      "logistics_operator": "ডেলিভারি পরিচালনা।"
+    }
+  },
+  "landing": {
+    "title": "কৃষকের মাঠ থেকে ক্রেতার হাতে",
+    "subtitle": "আপনার জেলার কৃষকের তাজা ফসল সরাসরি কিনুন বা বিক্রি করুন।"
+  },
+  "staff": {
+    "groups": {
+      "overview": "সারসংক্ষেপ",
+      "people": "মানুষ",
+      "listings": "পণ্য তালিকা",
+      "communication": "যোগাযোগ",
+      "money": "অর্ডার ও টাকা",
+      "catalogue": "তালিকা ও সেটিংস",
+      "logistics": "লজিস্টিকস"
+    },
+    "nav": {
+      "dashboard": "ড্যাশবোর্ড",
+      "logisticsDashboard": "লজিস্টিকস ড্যাশবোর্ড",
+      "users": "ব্যবহারকারী",
+      "staff": "কর্মী",
+      "applications": "আবেদন",
+      "audit": "অডিট",
+      "listings": "পণ্য",
+      "flaggedImages": "চিহ্নিত ছবি",
+      "demand": "চাহিদা",
+      "reports": "রিপোর্ট",
+      "maskingEvents": "লুকানো তথ্য",
+      "support": "সহায়তা",
+      "orders": "অর্ডার",
+      "cancellations": "বাতিলের অনুরোধ",
+      "refunds": "রিফান্ড",
+      "latePayments": "দেরিতে পেমেন্ট",
+      "complaints": "অভিযোগ",
+      "payoutMethods": "পেআউট পদ্ধতি",
+      "settlements": "নিষ্পত্তি",
+      "payouts": "পেআউট",
+      "reconciliation": "হিসাব মেলানো",
+      "reportsExport": "রিপোর্ট ডাউনলোড",
+      "crops": "ফসল",
+      "units": "একক",
+      "locations": "এলাকা",
+      "markets": "বাজার",
+      "priceEntries": "বাজারদর এন্ট্রি",
+      "settings": "সেটিংস",
+      "policies": "নীতিমালা",
+      "promotions": "প্রচার",
+      "coverage": "ডেলিভারি এলাকা",
+      "aggregation": "একত্রীকরণ",
+      "deliveryOrders": "ডেলিভারি অর্ডার",
+      "pools": "পুল",
+      "partners": "পার্টনার",
+      "runs": "পিকআপ রান",
+      "shipments": "শিপমেন্ট"
+    }
+  }
+}

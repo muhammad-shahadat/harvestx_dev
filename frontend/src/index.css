@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+@import '@fontsource/hind-siliguri/400.css';
+@import '@fontsource/hind-siliguri/500.css';
+@import '@fontsource/hind-siliguri/600.css';
+@import '@fontsource/hind-siliguri/700.css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: var(--color-slate-50);
+  --foreground: var(--color-slate-900);
+  --card: var(--color-white);
+  --card-foreground: var(--color-slate-900);
+  --popover: var(--color-white);
+  --popover-foreground: var(--color-slate-900);
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-600);
+  --border: var(--color-slate-200);
+  --input: var(--color-slate-300);
+  --primary: var(--color-blue-600);
+  --primary-foreground: var(--color-white);
+  --primary-hover: var(--color-blue-700);
+  --secondary: var(--color-blue-50);
+  --secondary-foreground: var(--color-blue-800);
+  --accent: var(--color-indigo-50);
+  --accent-foreground: var(--color-indigo-800);
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-white);
+  --destructive-bg: var(--color-red-50);
+  --destructive-text: var(--color-red-700);
+  --success: var(--color-green-700);
+  --success-bg: var(--color-green-50);
+  --warning: var(--color-amber-700);
+  --warning-bg: var(--color-amber-50);
+  --info: var(--color-sky-700);
+  --info-bg: var(--color-sky-50);
+  --progress: var(--color-violet-700);
+  --progress-bg: var(--color-violet-50);
+  --ring: var(--color-blue-500);
+  --chart-1: var(--color-blue-600);
+  --chart-2: var(--color-sky-500);
+  --chart-3: var(--color-indigo-500);
+  --chart-4: var(--color-teal-500);
+  --chart-5: var(--color-violet-500);
+  --sidebar: var(--color-white);
+  --sidebar-foreground: var(--color-slate-900);
+  --sidebar-primary: var(--color-blue-600);
+  --sidebar-primary-foreground: var(--color-white);
+  --sidebar-accent: var(--color-blue-50);
+  --sidebar-accent-foreground: var(--color-blue-800);
+  --sidebar-border: var(--color-slate-200);
+  --sidebar-ring: var(--color-blue-500);
+  --skeleton: var(--color-slate-200);
+  --skeleton-shine: var(--color-slate-50);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: var(--color-slate-950);
+  --foreground: var(--color-slate-100);
+  --card: var(--color-slate-900);
+  --card-foreground: var(--color-slate-100);
+  --popover: var(--color-slate-900);
+  --popover-foreground: var(--color-slate-100);
+  --muted: var(--color-slate-800);
+  --muted-foreground: var(--color-slate-400);
+  --border: var(--color-slate-800);
+  --input: var(--color-slate-700);
+  --primary: var(--color-blue-400);
+  --primary-foreground: var(--color-slate-950);
+  --primary-hover: var(--color-blue-300);
+  --secondary: var(--color-blue-950);
+  --secondary-foreground: var(--color-blue-200);
+  --accent: var(--color-indigo-950);
+  --accent-foreground: var(--color-indigo-200);
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-white);
+  --destructive-bg: var(--color-red-950);
+  --destructive-text: var(--color-red-300);
+  --success: var(--color-green-300);
+  --success-bg: var(--color-green-950);
+  --warning: var(--color-amber-300);
+  --warning-bg: var(--color-amber-950);
+  --info: var(--color-sky-300);
+  --info-bg: var(--color-sky-950);
+  --progress: var(--color-violet-300);
+  --progress-bg: var(--color-violet-950);
+  --ring: var(--color-blue-400);
+  --chart-1: var(--color-blue-400);
+  --chart-2: var(--color-sky-400);
+  --chart-3: var(--color-indigo-400);
+  --chart-4: var(--color-teal-400);
+  --chart-5: var(--color-violet-400);
+  --sidebar: var(--color-slate-900);
+  --sidebar-foreground: var(--color-slate-100);
+  --sidebar-primary: var(--color-blue-400);
+  --sidebar-primary-foreground: var(--color-slate-950);
+  --sidebar-accent: var(--color-slate-800);
+  --sidebar-accent-foreground: var(--color-slate-100);
+  --sidebar-border: var(--color-slate-800);
+  --sidebar-ring: var(--color-blue-400);
+  --skeleton: var(--color-slate-800);
+  --skeleton-shine: var(--color-slate-700);
+}
+
+@theme inline {
+  --font-sans: 'Hind Siliguri', system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-progress: var(--progress);
+  --color-progress-bg: var(--progress-bg);
+  --color-success-bg: var(--success-bg);
+  --color-ring: var(--ring);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-size: 16px;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    line-height: 1.6;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@layer components {
+  .skeleton {
+    background-color: var(--skeleton);
+    background-image: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.5s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
