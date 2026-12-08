@@ -6,7 +6,18 @@ import { useAuthStore } from '@/stores/authStore';
 
 export const ME_KEY = ['auth', 'me'];
 
-const fetchMe = () => api.get('/users/me');
+/**
+ * GET /users/me. The signed-in user in the store (from login or refresh) is updated from it, so a role that changed
+ * (an approved application) or a suspension shows at once, not at the next refresh.
+ */
+const fetchMe = async () => {
+  const me = await api.get('/users/me');
+  const fresh = Object.fromEntries(
+    ['role', 'account_status', 'full_name', 'preferred_language'].filter((key) => me[key] !== undefined).map((key) => [key, me[key]]),
+  );
+  useAuthStore.setState((state) => (state.user ? { user: { ...state.user, ...fresh } } : state));
+  return me;
+};
 
 /** The signed-in user's full record: permissions, farmer_profile, buyer_profile, latest_application. */
 export function useMe() {

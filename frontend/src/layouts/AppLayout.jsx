@@ -1,12 +1,14 @@
 import { NavLink, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from '@/components/ui/sonner';
+import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitch from '@/components/common/LanguageSwitch';
 import SuspendedBanner from '@/components/common/SuspendedBanner';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import TopProgressBar from '@/components/common/TopProgressBar';
 import Logo from '@/layouts/Logo';
 import UserMenu from '@/layouts/UserMenu';
+import { useNotificationSocket } from '@/features/notifications/useNotificationSocket';
 import { useAuthStore } from '@/stores/authStore';
 import { APP_TABS } from '@/lib/navigation';
 import { homePathForRole } from '@/lib/roleHome';
@@ -17,6 +19,7 @@ export default function AppLayout() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const tabs = APP_TABS[user?.role] ?? [];
+  useNotificationSocket();
 
   return (
     <div className="min-h-svh bg-background">
@@ -25,7 +28,7 @@ export default function AppLayout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 md:px-6">
           <Logo to={homePathForRole(user?.role)} />
           <div className="flex items-center gap-2">
-            {/* NotificationBell goes here (FE-Step 5). */}
+            <NotificationBell />
             <LanguageSwitch />
             <ThemeToggle />
             <UserMenu />

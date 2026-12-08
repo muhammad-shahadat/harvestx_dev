@@ -89,7 +89,140 @@
   "notifications": {
     "title": "Notifications",
     "empty": "No new notifications",
-    "markAllRead": "Mark all as read"
+    "markAllRead": "Mark all as read",
+    "unread": "Unread",
+    "bellWithCount": "Notifications, {{count}} unread",
+    "sheetHelp": "Your latest notifications.",
+    "emptyTitle": "No notifications",
+    "emptyText": "When something happens, you will see it here.",
+    "fallback": "You have a new update.",
+    "reasonPrefix": "Reason",
+    "order": {
+      "requested": "New order {{number}} is waiting for you.",
+      "accepted": "Order {{number}} was accepted. Pay before {{date}}.",
+      "rejected": "Order {{number}} was not accepted.",
+      "changes_proposed": "Changes are proposed for order {{number}}. Answer before {{date}}.",
+      "changes_confirmed": "The changes to order {{number}} are confirmed.",
+      "changes_declined": "The changes to order {{number}} were declined.",
+      "cancelled": "Order {{number}} was cancelled.",
+      "expired": "Order {{number}} expired.",
+      "changes_expired": "The proposed changes to order {{number}} expired.",
+      "delivery_plan_set": "The delivery plan for order {{number}} is ready.",
+      "delivery_plan_updated": "The delivery plan for order {{number}} was updated.",
+      "paid": "Payment of {{amount}} for order {{number}} is received.",
+      "payment_expired": "The payment time for order {{number}} ran out.",
+      "cancellation_requested": "A cancellation was requested for order {{number}}.",
+      "cancellation_approved": "The cancellation of order {{number}} was approved.",
+      "cancellation_rejected": "The cancellation of order {{number}} was not approved.",
+      "ready_for_pickup": "Order {{number}} is ready for pickup.",
+      "delivery_accepted": "Delivery of order {{number}} was accepted.",
+      "delivery_auto_accepted": "Delivery of order {{number}} was accepted automatically.",
+      "aggregation_confirmed": "Order {{number}} is confirmed. Pay before {{date}}.",
+      "aggregation_shortfall": "Orders for this crop reached {{total}} kg of {{threshold}} kg. Choose what to do for order {{number}} before {{date}}.",
+      "aggregation_waiting": "Order {{number}} is waiting for more orders until {{date}}.",
+      "aggregation_expired": "Order {{number}} ended because the needed amount was not reached.",
+      "cancelled_after_payment": "Order {{number}} was cancelled after payment."
+    },
+    "aggregation": {
+      "threshold_reached": "A crop pool reached its needed amount.",
+      "pool_reduced": "A crop pool went down.",
+      "pool_restored": "A crop pool went back up."
+    },
+    "payment": {
+      "failed": "The payment for order {{number}} did not go through.",
+      "late_refund_required": "A late payment of {{amount}} for order {{number}} will be refunded.",
+      "late_received": "A late payment came in for order {{number}}.",
+      "discrepancy": "A payment for order {{number}} does not match. Please check."
+    },
+    "shipment": {
+      "assigned": "A delivery partner is assigned to order {{number}}.",
+      "run_cancelled": "The pickup run for order {{number}} was cancelled.",
+      "pickup_failed": "Pickup of order {{number}} did not work out.",
+      "picked_up": "Order {{number}} was picked up.",
+      "in_transit": "Order {{number}} is on the way.",
+      "delivery_attempted": "A delivery of order {{number}} was tried.",
+      "delivered": "Order {{number}} was delivered.",
+      "rescheduled": "Delivery of order {{number}} has a new time.",
+      "exception": "There is a delivery problem with order {{number}}."
+    },
+    "quantity_adjustment": {
+      "recorded": "The picked-up amount of order {{number}} was recorded.",
+      "decision_needed": "The amount of order {{number}} is different. Please decide.",
+      "approved": "The amount change of order {{number}} was approved.",
+      "declined": "The amount change of order {{number}} was declined.",
+      "extra_paid": "The extra amount of order {{number}} was paid."
+    },
+    "complaint": {
+      "created": "A problem was reported for order {{number}}.",
+      "response_added": "There is a new reply on the problem with order {{number}}.",
+      "resolved": "The problem with order {{number}} is resolved."
+    },
+    "refund": {
+      "requested": "A refund of {{amount}} was requested for order {{number}}.",
+      "approved": "The refund of {{amount}} for order {{number}} was approved.",
+      "processed": "The refund of {{amount}} for order {{number}} was paid back.",
+      "failed": "The refund of {{amount}} for order {{number}} did not go through."
+    },
+    "payout": {
+      "pending": "A payout of {{amount}} for order {{number}} is on its way.",
+      "processing": "The payout of {{amount}} for order {{number}} is being sent.",
+      "paid": "The payout of {{amount}} for order {{number}} was sent.",
+      "failed": "The payout of {{amount}} for order {{number}} failed.",
+      "reversed": "The payout of {{amount}} for order {{number}} was taken back."
+    },
+    "payout_method": {
+      "verified": "Your payout account ending {{last4}} is verified.",
+      "rejected": "Your payout account ending {{last4}} was not accepted."
+    },
+    "cancellation_request": {
+      "created": "A cancellation request for order {{number}} needs a decision."
+    },
+    "settlement": {
+      "recovery_needed": "Order {{number}} was paid out too much. Money must be recovered."
+    },
+    "application": {
+      "approved": "Your application was approved. Your account is now updated.",
+      "rejected": "Your application was not approved.",
+      "correction_requested": "Your application needs a correction."
+    },
+    "verification": {
+      "withdrawn": "Your farmer verification was withdrawn."
+    },
+    "account": {
+      "suspended": "Your account was suspended.",
+      "banned": "Your account was banned.",
+      "reinstated": "Your account is active again."
+    },
+    "listing": {
+      "approved": "Your listing was approved.",
+      "rejected": "Your listing was not approved.",
+      "changes_requested": "Your listing needs changes.",
+      "removed": "Your listing was removed.",
+      "photo_approved": "A photo of your listing was approved.",
+      "photo_replacement_required": "A photo of your listing must be replaced.",
+      "photo_rejected": "A photo of your listing was not accepted."
+    },
+    "report": {
+      "resolved": "Your report was looked at."
+    },
+    "message": {
+      "received": "You have a new message."
+    },
+    "demand_offer": {
+      "received": "You received a new offer on your demand request.",
+      "updated": "An offer on your demand request was changed.",
+      "withdrawn": "An offer on your demand request was withdrawn.",
+      "listing_linked": "A listing was linked to an offer.",
+      "removed": "Your offer was removed."
+    },
+    "demand_request": {
+      "removed": "Your demand request was removed."
+    },
+    "support": {
+      "reply_added": "There is a new reply on your support request.",
+      "status_changed": "Your support request has a new status.",
+      "assigned": "A support request was assigned to you."
+    }
   },
   "validation": {
     "required": "Fill in this field",
@@ -104,7 +237,9 @@
     "passwordMatch": "The two passwords do not match",
     "mobile": "Enter a Bangladesh mobile number, like 01712345678",
     "nameTooLong": "The name is too long",
-    "termsRequired": "Tick this box to continue"
+    "termsRequired": "Tick this box to continue",
+    "tooLong": "This is too long",
+    "badCharacters": "This has characters that are not allowed"
   },
   "dev": {
     "title": "Design check",
@@ -287,7 +422,63 @@
   },
   "account": {
     "suspendedBanner": "Your account is suspended. You can look around but cannot place or change orders.",
-    "suspendedMore": "Details"
+    "suspendedMore": "Details",
+    "saved": "Your profile is saved.",
+    "profile": "Your profile",
+    "mobileOptional": "You can leave this empty.",
+    "language": "Language",
+    "saveProfile": "Save profile",
+    "role": "Role",
+    "status": "Account status",
+    "roles": {
+      "general_user": "General user",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "admin": "Admin",
+      "logistics_operator": "Logistics"
+    },
+    "links": {
+      "addresses": "My addresses",
+      "blocks": "Blocked people",
+      "reports": "My reports",
+      "applications": "My applications",
+      "support": "Help and support",
+      "policies": "Policies"
+    },
+    "suspendedTitle": "Your account is suspended",
+    "suspendedNow": "You can look, but not order, sell or chat",
+    "suspendedExplain": "While your account is suspended you can browse and read your own records. You cannot place or change orders, sell crops or send messages.",
+    "notSuspended": "Your account is not suspended",
+    "notSuspendedExplain": "Everything works as usual.",
+    "canDo": "You can still look at crops, orders and your messages.",
+    "cannotDo": "You cannot place orders, sell, pay or chat until the account is active again.",
+    "suspendedReason": "Reason",
+    "contactSupport": "Contact support",
+    "address": {
+      "label": "Name (optional)",
+      "labelHint": "For example Home, Shop or Farm.",
+      "line": "Address",
+      "landmark": "Landmark (optional)",
+      "purpose": "Used for",
+      "purposes": {
+        "both": "Pickup and delivery",
+        "delivery": "Delivery",
+        "pickup": "Pickup"
+      },
+      "makeDefault": "Use as my main address",
+      "add": "Add an address",
+      "edit": "Edit address",
+      "archive": "Remove address",
+      "archiveTitle": "Remove this address?",
+      "archiveText": "It will no longer be offered when you order. Orders you already placed keep it.",
+      "archived": "Address removed.",
+      "saved": "Address saved.",
+      "emptyTitle": "No addresses yet",
+      "emptyText": "Add an address to use it for delivery or pickup.",
+      "default": "Main",
+      "unnamed": "Address",
+      "sheetHelp": "Fill in the address and save."
+    }
   },
   "auth": {
     "login": "Log in",
@@ -349,7 +540,8 @@
       "buyer": "Browse the market and place orders.",
       "admin": "Run the platform.",
       "logistics_operator": "Run deliveries."
-    }
+    },
+    "browseCrops": "Browse crops"
   },
   "landing": {
     "title": "From the farmer’s field to the buyer’s hands",
@@ -438,5 +630,113 @@
       "runs": "Pickup runs",
       "shipments": "Shipments"
     }
+  },
+  "fileUploader": {
+    "wrongType": "{{name}}: only JPEG, PNG or WebP photos are allowed.",
+    "tooLarge": "{{name}} is too big. The most is {{max}}.",
+    "tooMany": "You can add at most {{count}} files.",
+    "rules": "{{types}} photos, up to {{max}} each",
+    "takePhoto": "Take or choose a photo",
+    "choose": "Choose a file",
+    "retry": "Try {{name}} again",
+    "remove": "Remove {{name}}",
+    "uploading": "Sending {{name}}",
+    "done": "Sent"
+  },
+  "applications": {
+    "noneTitle": "You have not applied yet",
+    "noneText": "Apply to sell crops as a farmer or to buy as a business.",
+    "kind": {
+      "farmer": "Farmer application",
+      "buyer": "Buyer application"
+    },
+    "statusText": {
+      "pending": "We are looking at your application. We will tell you the result.",
+      "approved": "Your application was approved.",
+      "rejected": "Your application was not approved.",
+      "correction_requested": "Please fix what we asked and send it again."
+    },
+    "reason": "Reason",
+    "submittedAt": "Sent",
+    "decidedAt": "Decided",
+    "fixAndResubmit": "Fix and send again",
+    "applyAgain": "Apply again",
+    "applyTitle": "Apply",
+    "applyIntro": "Choose how you want to use HarvestX.",
+    "pendingNotice": "Your application is being looked at. You can apply again after the result.",
+    "choose": {
+      "farmer": {
+        "title": "I am a farmer",
+        "text": "Sell your crops to buyers. We check your farmer card first.",
+        "button": "Apply as a farmer"
+      },
+      "buyer": {
+        "title": "I am a buyer",
+        "text": "Buy crops for your shop, restaurant or business.",
+        "button": "Apply as a buyer"
+      }
+    },
+    "historyTitle": "My applications",
+    "emptyTitle": "No applications",
+    "emptyText": "You have not sent an application.",
+    "cardEnding": "Card ending {{last4}}",
+    "businessType": {
+      "wholesaler": "Wholesaler",
+      "retailer": "Retailer",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "other": "Other"
+    },
+    "submitted": "Your application is sent.",
+    "send": "Send application",
+    "cardNumberInvalid": "Enter 6 to 20 digits",
+    "frontRequired": "Add a photo of the front of your farmer card",
+    "farmer": {
+      "title": "Apply as a farmer",
+      "intro": "Four short steps. It takes about five minutes.",
+      "steps": {
+        "details": "Your details",
+        "location": "Your place",
+        "photos": "Card photos",
+        "review": "Check and send"
+      },
+      "farmAddress": "Farm address",
+      "farmAddressHint": "Village, union or any place people know.",
+      "cardNumber": "Farmer card number",
+      "cardNumberHint": "Digits only. Only the last four digits are shown after you send.",
+      "photosHelp": "Take clear photos of your farmer card. The whole card must be in the picture.",
+      "cardFront": "Card front",
+      "cardBack": "Card back (optional)",
+      "reviewHelp": "Check everything, then send."
+    },
+    "buyer": {
+      "title": "Apply as a buyer",
+      "intro": "Tell us about your business.",
+      "business": "Business",
+      "businessName": "Business name",
+      "businessType": "Business type",
+      "pickType": "Choose a type",
+      "contactPerson": "Contact person",
+      "mobile": "Business mobile number",
+      "location": "Place",
+      "addressLine": "Business address",
+      "documents": "Documents (optional)",
+      "documentsHelp": "A trade license or other papers help us approve faster.",
+      "tradeLicense": "Trade license",
+      "otherDocuments": "Other documents"
+    }
+  },
+  "policies": {
+    "title": "Policies",
+    "intro": "The rules for cancelling, changing quantities and paying farmers.",
+    "emptyTitle": "No policies yet",
+    "emptyText": "The policies are not published yet.",
+    "kind": {
+      "cancellation": "Cancellation",
+      "adjustment": "Quantity change",
+      "settlement": "Settlement and payouts"
+    },
+    "version": "Version {{version}}",
+    "effectiveFrom": "In effect from"
   }
 }

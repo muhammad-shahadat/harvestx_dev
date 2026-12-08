@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import PublicLayout from '@/layouts/PublicLayout';
 import AppLayout from '@/layouts/AppLayout';
+import RoleLayout from '@/layouts/RoleLayout';
 import StaffLayout from '@/layouts/StaffLayout';
 import RequireAuth from '@/routes/RequireAuth';
 import RequireRole from '@/routes/RequireRole';
@@ -19,6 +20,16 @@ const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
 const RoleHomePage = lazy(() => import('@/pages/RoleHomePage'));
+const GeneralHomePage = lazy(() => import('@/features/dashboards/pages/GeneralHomePage'));
+const AccountPage = lazy(() => import('@/features/account/pages/AccountPage'));
+const SuspendedPage = lazy(() => import('@/features/account/pages/SuspendedPage'));
+const AddressesPage = lazy(() => import('@/features/account/pages/AddressesPage'));
+const NotificationsPage = lazy(() => import('@/features/notifications/pages/NotificationsPage'));
+const ApplyPage = lazy(() => import('@/features/applications/pages/ApplyPage'));
+const FarmerApplicationPage = lazy(() => import('@/features/applications/pages/FarmerApplicationPage'));
+const BuyerApplicationPage = lazy(() => import('@/features/applications/pages/BuyerApplicationPage'));
+const ApplicationsPage = lazy(() => import('@/features/applications/pages/ApplicationsPage'));
+const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const DevUiPage = import.meta.env.DEV ? lazy(() => import('@/pages/DevUiPage')) : null;
 
@@ -42,7 +53,10 @@ export default function AppRoutes() {
           <Route element={<RequireRole roles={[ROLES.GENERAL_USER, ROLES.FARMER, ROLES.BUYER]} />}>
             <Route element={<AppLayout />}>
               <Route element={<RequireRole roles={[ROLES.GENERAL_USER]} />}>
-                <Route path="/home" element={<RoleHomePage />} />
+                <Route path="/home" element={<GeneralHomePage />} />
+                <Route path="/apply" element={<ApplyPage />} />
+                <Route path="/apply/farmer" element={<FarmerApplicationPage />} />
+                <Route path="/apply/buyer" element={<BuyerApplicationPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.FARMER]} />}>
                 <Route path="/farmer" element={<RoleHomePage />} />
@@ -51,6 +65,16 @@ export default function AppRoutes() {
                 <Route path="/buyer" element={<RoleHomePage />} />
               </Route>
             </Route>
+          </Route>
+
+          {/* Every signed-in role: the layout follows the role */}
+          <Route element={<RoleLayout />}>
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/account/suspended" element={<SuspendedPage />} />
+            <Route path="/account/addresses" element={<AddressesPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/policies" element={<PoliciesPage />} />
           </Route>
 
           {/* Admin and logistics */}

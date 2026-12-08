@@ -17,11 +17,13 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import NotificationBell from '@/components/common/NotificationBell';
 import LanguageSwitch from '@/components/common/LanguageSwitch';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import TopProgressBar from '@/components/common/TopProgressBar';
 import Logo from '@/layouts/Logo';
 import UserMenu from '@/layouts/UserMenu';
+import { useNotificationSocket } from '@/features/notifications/useNotificationSocket';
 import { useAccess } from '@/features/auth/useAccess';
 import { visibleStaffNav } from '@/lib/navigation';
 import { homePathForRole } from '@/lib/roleHome';
@@ -31,6 +33,7 @@ export default function StaffLayout() {
   const { t } = useTranslation();
   const { user, ready, can } = useAccess();
   const { pathname } = useLocation();
+  useNotificationSocket();
   const groups = visibleStaffNav({ role: user?.role, can });
 
   const isActive = (item) => (item.end ? pathname === item.to : pathname.startsWith(item.to));
@@ -76,6 +79,7 @@ export default function StaffLayout() {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-4 md:px-6">
           <SidebarTrigger className="size-11" aria-label={t('nav.toggleMenu')} />
           <div className="flex-1" />
+          <NotificationBell />
           <LanguageSwitch />
           <ThemeToggle />
           <UserMenu />

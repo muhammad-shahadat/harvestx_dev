@@ -13,6 +13,9 @@ import { logout } from '@/features/auth/api';
 import LoginPage from '@/features/auth/pages/LoginPage';
 import RegisterPage from '@/features/auth/pages/RegisterPage';
 
+// These tests do not render Google's button, whatever VITE_GOOGLE_CLIENT_ID is in the local .env.
+vi.mock('@/features/auth/googleEnabled', () => ({ GOOGLE_ENABLED: false }));
+
 const postMessage = vi.fn();
 vi.stubGlobal(
   'BroadcastChannel',
