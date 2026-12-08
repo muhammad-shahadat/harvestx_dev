@@ -82,7 +82,9 @@
     "PAYMENT_GATEWAY_OFF": "Payments are not available now. Try again later.",
     "NETWORK_ERROR": "No internet connection. Try again.",
     "forbiddenTitle": "No permission",
-    "notFoundTitle": "Not found"
+    "notFoundTitle": "Not found",
+    "INVALID_GOOGLE_TOKEN": "Google sign-in did not work. Try again.",
+    "INVALID_OR_EXPIRED_TOKEN": "The link is wrong or has expired."
   },
   "notifications": {
     "title": "Notifications",
@@ -95,7 +97,14 @@
     "minLength": "Enter at least {{count}} characters",
     "maxLength": "Enter at most {{count}} characters",
     "number": "Enter a valid number",
-    "positive": "Must be more than zero"
+    "positive": "Must be more than zero",
+    "emailTooLong": "The email is too long",
+    "passwordMin": "Use at least 8 characters",
+    "passwordMax": "The password is too long",
+    "passwordMatch": "The two passwords do not match",
+    "mobile": "Enter a Bangladesh mobile number, like 01712345678",
+    "nameTooLong": "The name is too long",
+    "termsRequired": "Tick this box to continue"
   },
   "dev": {
     "title": "Design check",
@@ -281,7 +290,56 @@
     "suspendedMore": "Details"
   },
   "auth": {
-    "login": "Log in"
+    "login": "Log in",
+    "loginTitle": "Log in to HarvestX",
+    "loginIntro": "Welcome back. Enter your email and password.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "fullName": "Full name",
+    "mobile": "Mobile number",
+    "mobileHint": "A Bangladesh number, for example 01712345678.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "At least 8 characters. Mix letters and numbers.",
+    "strength": {
+      "1": "Weak password",
+      "2": "Fair password",
+      "3": "Strong password"
+    },
+    "forgotLink": "Forgot your password?",
+    "or": "or",
+    "noAccount": "New to HarvestX?",
+    "registerLink": "Create an account",
+    "haveAccount": "Already have an account?",
+    "registerTitle": "Create your account",
+    "registerIntro": "Join as a farmer or a buyer. You choose your role after you log in.",
+    "terms": "I agree to the terms of use and the privacy policy.",
+    "createAccount": "Create account",
+    "checkEmailTitle": "Check your email",
+    "checkEmailText": "If this email can be registered, we sent a link to it. Open the link to verify your email, then log in.",
+    "backToLogin": "Back to log in",
+    "verifyingTitle": "Verifying your email",
+    "verifying": "Please wait…",
+    "verifiedTitle": "Email verified",
+    "verifiedText": "Your email is verified. You can log in now.",
+    "verifyFailedTitle": "This link did not work",
+    "verifyExpired": "The link is wrong or has expired. Enter your email and we will send a new one.",
+    "verifyFirst": "Verify your email first. We can send the link again.",
+    "resendLink": "Send the link again",
+    "resendDone": "If this email has an account that is not verified yet, we sent a new link.",
+    "forgotTitle": "Forgot your password?",
+    "forgotIntro": "Enter your email. We will send a link to choose a new password.",
+    "sendResetLink": "Send reset link",
+    "forgotDone": "If this email has an account, we sent a link to reset the password.",
+    "resetTitle": "Choose a new password",
+    "resetIntro": "Pick a password you do not use anywhere else.",
+    "resetSubmit": "Save new password",
+    "resetDoneTitle": "Password changed",
+    "resetDoneText": "Your password is changed and you were logged out everywhere. Log in with the new password.",
+    "resetInvalidTitle": "This link did not work",
+    "resetInvalid": "The reset link is wrong or has expired."
   },
   "home": {
     "welcome": "Welcome, {{name}}",
@@ -295,7 +353,41 @@
   },
   "landing": {
     "title": "From the farmer’s field to the buyer’s hands",
-    "subtitle": "Buy fresh crops straight from farmers in your district, or sell yours."
+    "subtitle": "Buy fresh crops straight from farmers in your district, or sell yours.",
+    "ctaFarmer": "I want to sell",
+    "ctaBuyer": "I want to buy",
+    "haveAccount": "Already have an account?",
+    "whatTitle": "What HarvestX gives you",
+    "stepsTitle": "How it works",
+    "stepNumber": "{{n, number}}",
+    "points": {
+      "district": {
+        "title": "Farmers by district",
+        "text": "Farmers list their crops by district, so you buy from people near the field."
+      },
+      "bulk": {
+        "title": "Order in bulk",
+        "text": "Buyers order large quantities at a clear price, with no middle layers."
+      },
+      "delivery": {
+        "title": "Delivery handled",
+        "text": "We plan the pickup and delivery, so you do not have to."
+      }
+    },
+    "steps": {
+      "one": {
+        "title": "Create an account",
+        "text": "Register and verify your email. It takes a minute."
+      },
+      "two": {
+        "title": "List or order",
+        "text": "Farmers list their crops. Buyers find them and place an order."
+      },
+      "three": {
+        "title": "Pay and receive",
+        "text": "Pay safely on the site. The crop is picked up and delivered."
+      }
+    }
   },
   "staff": {
     "groups": {
