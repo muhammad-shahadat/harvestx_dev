@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, uploadFile } from '@/lib/api';
 
 export const listingKeys = {
   all: ['listings'],
@@ -82,4 +82,55 @@ export function useAdjustStock() {
     mutationFn: ({ id, delta, reason }) => api.post(`/listings/${id}/stock-adjustments`, { delta, reason }),
     onSettled: afterChange,
   });
+}
+
+/** GET /listing-upload-rules (farmer only) -> { max_bytes, max_count, allowed_types: ['image/jpeg', ...] }. */
+export function useUploadRules() {
+  return useQuery({
+    queryKey: ['listings', 'uploadRules'],
+    queryFn: () => api.get('/listing-upload-rules'),
+    staleTime: 10 * 60 * 1000,
+  });
+}
+
+/**
+ * POST /listings -> 201 listing detail plus `masked_fields` (contact details or links the server hid).
+ * Every field of the first save is required by the server (crop, unit, place, quantities, date).
+ */
+export function useCreateListing() {
+  const afterChange = useAfterChange();
+  return useMutation({ mutationFn: (body) => api.post('/listings', body), onSuccess: afterChange });
+}
+
+/** PATCH /listings/:id/content (crop, variety, description, place, packaging). Returns the detail plus `masked_fields`. */
+export function useUpdateListingContent() {
+  return useMutation({ mutationFn: ({ id, body }) => api.patch(`/listings/${id}/content`, body) });
+}
+
+/** PATCH /listings/:id (unit, quantities, date, price, grade). */
+export function useUpdateListing() {
+  return useMutation({ mutationFn: ({ id, body }) => api.patch(`/listings/${id}`, body) });
+}
+
+/**
+ * POST /listings/:id/photos (multipart: photo, capture_source, captured_at?, gps_lat?, gps_lng?). One photo a request.
+ * Resolves with the saved photo { id, position, url, width, height, ai_result, ai_checked_at, ... }.
+ */
+export function useUploadListingPhoto() {
+  return useMutation({ mutationFn: ({ id, formData, onProgress }) => uploadFile(`/listings/${id}/photos`, formData, { onProgress }) });
+}
+
+/** DELETE /listings/:id/photos/:photo_id */
+export function useDeleteListingPhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, photoId }) => api.delete(`/listings/${id}/photos/${photoId}`),
+    onSuccess: (_data, { id }) => queryClient.invalidateQueries({ queryKey: listingKeys.detail(id) }),
+  });
+}
+
+/** POST /listings/:id/submit -> listing detail. 409 NO_DRAFT_REVISION, PHOTO_REPLACEMENT_REQUIRED; 422 on `photos`. */
+export function useSubmitListing() {
+  const afterChange = useAfterChange();
+  return useMutation({ mutationFn: (id) => api.post(`/listings/${id}/submit`), onSettled: afterChange });
 }

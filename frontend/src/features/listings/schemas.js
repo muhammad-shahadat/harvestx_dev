@@ -21,3 +21,133 @@ export function toStockBody(values) {
   const amount = values.amount.trim();
   return { delta: values.direction === 'remove' ? `-${amount}` : amount, reason: values.reason.trim() };
 }
+
+// ---- Create wizard. Rules mirror backend/src/validators/listingValidator.js. ----
+export const PACKAGING_TYPES = ['sack', 'crate', 'bag', 'carton', 'bundle', 'loose', 'other'];
+export const GRADES = ['A', 'B', 'C'];
+const MAX_PACKAGING = 10;
+// The server accepts no leading zeros ("05") and counts decimals.
+const QUANTITY = /^(0|[1-9]\d{0,10})(\.\d{1,3})?$/;
+const PRICE = /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/;
+const isZero = (v) => /^0+(\.0+)?$/.test(v);
+const noControlChars = (value) => !/\p{Cc}/u.test(value);
+// Description keeps its line breaks.
+const noControlExceptLines = (value) => !/[^\P{Cc}\n\r\t]/u.test(value);
+
+const optionalText = (max) =>
+  z.string().trim().max(max, 'validation.tooLong').refine(noControlChars, 'validation.badCharacters');
+
+/** Step 1: crop, variety, description. */
+export const contentStepSchema = z.object({
+  crop_id: z.string().min(1, 'validation.required'),
+  variety: optionalText(100),
+  description: z
+    .string()
+    .trim()
+    .max(2000, 'validation.tooLong')
+    .refine(noControlExceptLines, 'validation.badCharacters'),
+});
+
+const packagingRow = z.object({
+  packaging_type: z.enum(PACKAGING_TYPES, { error: 'validation.required' }),
+  weight_kg: z
+    .string()
+    .trim()
+    .min(1, 'validation.required')
+    .regex(QUANTITY, 'validation.number')
+    .refine((v) => !isZero(v), 'validation.positive'),
+});
+
+/** Step 2: quantity, price, place, packaging. An empty price means "price negotiable" (the server takes null). */
+export const detailsStepSchema = z.object({
+  unit_id: z.string().min(1, 'validation.required'),
+  available_quantity: z.string().trim().min(1, 'validation.required').regex(QUANTITY, 'validation.number'),
+  min_purchase_quantity: z
+    .string()
+    .trim()
+    .min(1, 'validation.required')
+    .regex(QUANTITY, 'validation.number')
+    .refine((v) => !isZero(v), 'validation.positive'),
+  asking_price: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || PRICE.test(v), 'validation.number')
+    .refine((v) => v === '' || !isZero(v), 'validation.positive'),
+  farmer_grade: z.enum(['', ...GRADES]),
+  availability_date: z
+    .string()
+    .min(1, 'validation.required')
+    .regex(/^20\d{2}-\d{2}-\d{2}$/, 'validation.date'),
+  district_id: z.string().min(1, 'validation.required'),
+  upazila_id: z.string().min(1, 'validation.required'),
+  pickup_area: optionalText(200),
+  packaging: z.array(packagingRow).max(MAX_PACKAGING, 'validation.tooMany'),
+});
+
+export const createListingSchema = contentStepSchema.extend(detailsStepSchema.shape);
+export const CONTENT_STEP_FIELDS = ['crop_id', 'variety', 'description'];
+export const DETAILS_STEP_FIELDS = Object.keys(detailsStepSchema.shape);
+
+export const emptyListingForm = {
+  crop_id: '',
+  variety: '',
+  description: '',
+  unit_id: '',
+  available_quantity: '',
+  min_purchase_quantity: '',
+  asking_price: '',
+  farmer_grade: '',
+  availability_date: '',
+  district_id: '',
+  upazila_id: '',
+  pickup_area: '',
+  packaging: [],
+};
+
+const orNull = (v) => (v.trim() === '' ? null : v.trim());
+const packagingBody = (rows) => rows.map((r) => ({ packaging_type: r.packaging_type, weight_kg: r.weight_kg.trim() }));
+
+/** Body of POST /listings. Text left empty is left out; an empty price is null (negotiable). */
+export function toCreateBody(v) {
+  const body = {
+    crop_id: Number(v.crop_id),
+    unit_id: Number(v.unit_id),
+    district_id: Number(v.district_id),
+    upazila_id: Number(v.upazila_id),
+    available_quantity: v.available_quantity.trim(),
+    min_purchase_quantity: v.min_purchase_quantity.trim(),
+    availability_date: v.availability_date,
+    asking_price: orNull(v.asking_price),
+  };
+  if (v.farmer_grade) body.farmer_grade = v.farmer_grade;
+  for (const field of ['variety', 'description', 'pickup_area']) {
+    if (v[field].trim()) body[field] = v[field].trim();
+  }
+  if (v.packaging.length > 0) body.packaging = packagingBody(v.packaging);
+  return body;
+}
+
+/** PATCH /listings/:id/content, step 1 part: an empty text clears the field. */
+export const toContentStepBody = (v) => ({
+  crop_id: Number(v.crop_id),
+  variety: orNull(v.variety),
+  description: orNull(v.description),
+});
+
+/** PATCH /listings/:id/content, step 2 part (these are revision fields, so they live on the content endpoint). */
+export const toPlaceBody = (v) => ({
+  district_id: Number(v.district_id),
+  upazila_id: Number(v.upazila_id),
+  pickup_area: orNull(v.pickup_area),
+  packaging: packagingBody(v.packaging),
+});
+
+/** PATCH /listings/:id, the operational fields. */
+export const toOperationalBody = (v) => ({
+  unit_id: Number(v.unit_id),
+  available_quantity: v.available_quantity.trim(),
+  min_purchase_quantity: v.min_purchase_quantity.trim(),
+  availability_date: v.availability_date,
+  asking_price: orNull(v.asking_price),
+  farmer_grade: v.farmer_grade || null,
+});

@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Plus, Sprout } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import EmptyState from '@/components/common/EmptyState';
@@ -38,9 +38,11 @@ export default function FarmerListingsPage() {
   }
 
   const newListing = (
-    <Button className="h-11" disabled title={t('farmerListings.comingSoon')}>
-      <Plus className="size-5" aria-hidden="true" />
-      {t('farmerListings.new')}
+    <Button asChild className="h-11">
+      <Link to="/farmer/listings/new">
+        <Plus className="size-5" aria-hidden="true" />
+        {t('farmerListings.new')}
+      </Link>
     </Button>
   );
 

@@ -239,7 +239,9 @@
     "nameTooLong": "The name is too long",
     "termsRequired": "Tick this box to continue",
     "tooLong": "This is too long",
-    "badCharacters": "This has characters that are not allowed"
+    "badCharacters": "This has characters that are not allowed",
+    "date": "Choose a date",
+    "tooMany": "Too many rows"
   },
   "dev": {
     "title": "Design check",
@@ -1016,5 +1018,62 @@
       "reasonHint": "For example: new harvest, spoilage, sold elsewhere.",
       "save": "Save stock"
     }
+  },
+  "newListing": {
+    "title": "New listing",
+    "subtitle": "Four short steps. You can come back to a draft later.",
+    "steps": {
+      "crop": "Crop",
+      "details": "Quantity and price",
+      "photos": "Photos",
+      "review": "Review"
+    },
+    "crop": "Crop",
+    "variety": "Variety",
+    "varietyHint": "For example Diamond or Cardinal. Optional.",
+    "description": "Description",
+    "maskingNote": "Do not write phone numbers, links or email addresses. They are hidden automatically, and all chats happen inside HarvestX.",
+    "unit": "Unit",
+    "unitHint": "You cannot change the unit after you send the listing for review.",
+    "quantity": "Quantity for sale",
+    "minOrder": "Smallest order",
+    "price": "Asking price per unit (৳)",
+    "priceHint": "Leave empty if the price is negotiable.",
+    "negotiable": "Price negotiable",
+    "grade": "Grade",
+    "gradeHint": "Your own grading. Optional.",
+    "gradeNone": "Not set",
+    "harvestDate": "Harvest or available date",
+    "harvestDateHint": "When the crop is ready.",
+    "location": "Where the crop is",
+    "pickupArea": "Pickup area",
+    "pickupAreaHint": "A village or landmark. Optional.",
+    "packaging": "Packaging",
+    "packagingHint": "If you pack the crop, say how heavy each pack is. Optional.",
+    "packagingType": "Pack type",
+    "packagingWeight": "Weight of one (kg)",
+    "packagingAdd": "Add packaging",
+    "packagingRemove": "Remove this packaging",
+    "photosHelp": "Add clear photos of the crop. At least one is needed. An automatic check compares each photo with the crop name.",
+    "photosRequired": "Add at least one photo to continue.",
+    "photoCount": "{{count}} photo(s)",
+    "flaggedNote": "The automatic check was unsure about a photo. You can still send the listing, but the review may take longer.",
+    "submitHelp": "After you send it, our team reviews the listing. It goes live once approved.",
+    "next": "Next",
+    "submit": "Send for review",
+    "submitted": "Your listing was sent for review",
+    "masked": "Some contact details or links were hidden from your text."
+  },
+  "listingPhotos": {
+    "rules": "{{types}} photos, up to {{max}} each, at most {{count}} photos.",
+    "camera": "Take a photo",
+    "gallery": "Choose from gallery",
+    "full": "You have added the most photos allowed ({{count}}).",
+    "tooLarge": "This photo is still bigger than {{max}} after shrinking. Choose a smaller one.",
+    "alt": "Crop photo",
+    "automated": "Automatic check",
+    "remove": "Delete this photo",
+    "waiting": "Waiting to send",
+    "flaggedNote": "The check was unsure. You can still send the listing; the review may take longer."
   }
 }
