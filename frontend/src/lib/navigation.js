@@ -80,6 +80,7 @@ export const MENU_LINKS = {
 /**
  * Staff sidebar. An item shows when the staff member has `permission`, or any of `anyOf`;
  * `role` limits an item to one role. No condition: shown to every staff member.
+ * `built: true` marks an item whose screens exist; the others stay hidden until their step sets the flag.
  */
 export const STAFF_NAV = [
   {
@@ -94,7 +95,7 @@ export const STAFF_NAV = [
     items: [
       { to: '/admin/users', label: 'staff.nav.users', icon: Users, permission: P.USER_MANAGEMENT },
       { to: '/admin/staff', label: 'staff.nav.staff', icon: UserCog, permission: P.USER_MANAGEMENT },
-      { to: '/admin/applications', label: 'staff.nav.applications', icon: FileCheck, permission: P.APPROVALS },
+      { to: '/admin/applications', label: 'staff.nav.applications', icon: FileCheck, permission: P.APPROVALS, built: true },
       { to: '/admin/audit', label: 'staff.nav.audit', icon: ScrollText, permission: P.AUDIT_VIEW },
     ],
   },
@@ -164,6 +165,7 @@ export const STAFF_NAV = [
 /** Items the staff member may see, with empty groups removed. */
 export function visibleStaffNav({ role, can }) {
   const allowed = (item) =>
+    item.built &&
     (!item.role || item.role === role) &&
     (!item.permission || can(item.permission)) &&
     (!item.anyOf || item.anyOf.some(can));

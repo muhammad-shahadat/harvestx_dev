@@ -738,5 +738,53 @@
     },
     "version": "Version {{version}}",
     "effectiveFrom": "In effect from"
+  },
+  "admin": {
+    "applications": {
+      "title": "Applications",
+      "subtitle": "Farmer and buyer applications, oldest first.",
+      "allStatuses": "All statuses",
+      "allKinds": "All kinds",
+      "kind": "Kind",
+      "status": "Status",
+      "emptyTitle": "No applications",
+      "emptyText": "No application matches these filters.",
+      "applicant": "Applicant",
+      "applicantTitle": "Applicant",
+      "formTitle": "Application details",
+      "email": "Email",
+      "mobile": "Mobile number",
+      "fullName": "Full name",
+      "place": "Place",
+      "address": "Address",
+      "documents": "Documents",
+      "noDocuments": "No documents were sent.",
+      "openDocument": "Open",
+      "docType": {
+        "farmer_card_front": "Farmer card, front",
+        "farmer_card_back": "Farmer card, back",
+        "trade_license": "Trade license",
+        "other": "Other document"
+      },
+      "decision": "Decision",
+      "submittedOn": "Sent",
+      "decisionHelp": "Check the details and the documents, then decide.",
+      "decided": "This application has been decided.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "requestCorrection": "Ask for a correction",
+      "approveTitle": "Approve this application?",
+      "approveText": {
+        "farmer": "The applicant becomes a farmer and can sell crops.",
+        "buyer": "The applicant becomes a buyer and can place orders."
+      },
+      "rejectTitle": "Reject this application?",
+      "rejectText": "The applicant is told it was not approved, with your reason.",
+      "correctionTitle": "Ask for a correction?",
+      "correctionText": "The applicant is told what to fix and can send the application again.",
+      "approved": "Application approved",
+      "rejected": "Application rejected",
+      "correctionSent": "Correction requested"
+    }
   }
 }

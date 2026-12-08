@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import PublicLayout from '@/layouts/PublicLayout';
 import AppLayout from '@/layouts/AppLayout';
@@ -29,6 +29,8 @@ const ApplyPage = lazy(() => import('@/features/applications/pages/ApplyPage'));
 const FarmerApplicationPage = lazy(() => import('@/features/applications/pages/FarmerApplicationPage'));
 const BuyerApplicationPage = lazy(() => import('@/features/applications/pages/BuyerApplicationPage'));
 const ApplicationsPage = lazy(() => import('@/features/applications/pages/ApplicationsPage'));
+const AdminApplicationsPage = lazy(() => import('@/features/admin/pages/AdminApplicationsPage'));
+const AdminApplicationDetailPage = lazy(() => import('@/features/admin/pages/AdminApplicationDetailPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const DevUiPage = import.meta.env.DEV ? lazy(() => import('@/pages/DevUiPage')) : null;
@@ -59,10 +61,12 @@ export default function AppRoutes() {
                 <Route path="/apply/buyer" element={<BuyerApplicationPage />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.FARMER]} />}>
-                <Route path="/farmer" element={<RoleHomePage />} />
+                {/* Temporary until the farmer home is built. */}
+                <Route path="/farmer" element={<Navigate to="/farmer/listings" replace />} />
               </Route>
               <Route element={<RequireRole roles={[ROLES.BUYER]} />}>
-                <Route path="/buyer" element={<RoleHomePage />} />
+                {/* Temporary until the buyer home is built. */}
+                <Route path="/buyer" element={<Navigate to="/browse" replace />} />
               </Route>
             </Route>
           </Route>
@@ -81,7 +85,12 @@ export default function AppRoutes() {
           <Route element={<RequireRole roles={STAFF_ROLES} />}>
             <Route element={<StaffLayout />}>
               <Route element={<RequireRole roles={[ROLES.ADMIN]} />}>
-                <Route path="/admin" element={<RoleHomePage />} />
+                {/* Temporary until the admin dashboard is built. */}
+                <Route path="/admin" element={<Navigate to="/admin/applications" replace />} />
+                <Route element={<RequirePermission permission={PERMISSIONS.APPROVALS} />}>
+                  <Route path="/admin/applications" element={<AdminApplicationsPage />} />
+                  <Route path="/admin/applications/:id" element={<AdminApplicationDetailPage />} />
+                </Route>
               </Route>
               <Route element={<RequirePermission permission={PERMISSIONS.LOGISTICS} />}>
                 <Route path="/logistics" element={<RoleHomePage />} />

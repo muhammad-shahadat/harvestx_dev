@@ -738,5 +738,53 @@
     },
     "version": "সংস্করণ {{version}}",
     "effectiveFrom": "কার্যকর হওয়ার তারিখ"
+  },
+  "admin": {
+    "applications": {
+      "title": "আবেদন",
+      "subtitle": "কৃষক ও ক্রেতার আবেদন, পুরোনোটি আগে।",
+      "allStatuses": "সব অবস্থা",
+      "allKinds": "সব ধরন",
+      "kind": "ধরন",
+      "status": "অবস্থা",
+      "emptyTitle": "কোনো আবেদন নেই",
+      "emptyText": "এই ফিল্টারে কোনো আবেদন মেলেনি।",
+      "applicant": "আবেদনকারী",
+      "applicantTitle": "আবেদনকারী",
+      "formTitle": "আবেদনের তথ্য",
+      "email": "ইমেইল",
+      "mobile": "মোবাইল নম্বর",
+      "fullName": "পূর্ণ নাম",
+      "place": "স্থান",
+      "address": "ঠিকানা",
+      "documents": "কাগজপত্র",
+      "noDocuments": "কোনো কাগজ পাঠানো হয়নি।",
+      "openDocument": "খুলুন",
+      "docType": {
+        "farmer_card_front": "কৃষক কার্ড, সামনে",
+        "farmer_card_back": "কৃষক কার্ড, পেছনে",
+        "trade_license": "ট্রেড লাইসেন্স",
+        "other": "অন্য কাগজ"
+      },
+      "decision": "সিদ্ধান্ত",
+      "submittedOn": "পাঠানো হয়েছে",
+      "decisionHelp": "তথ্য ও কাগজ দেখে সিদ্ধান্ত নিন।",
+      "decided": "এই আবেদনে সিদ্ধান্ত হয়ে গেছে।",
+      "approve": "অনুমোদন",
+      "reject": "বাতিল",
+      "requestCorrection": "সংশোধন চান",
+      "approveTitle": "আবেদনটি অনুমোদন করবেন?",
+      "approveText": {
+        "farmer": "আবেদনকারী কৃষক হবেন এবং ফসল বিক্রি করতে পারবেন।",
+        "buyer": "আবেদনকারী ক্রেতা হবেন এবং অর্ডার দিতে পারবেন।"
+      },
+      "rejectTitle": "আবেদনটি বাতিল করবেন?",
+      "rejectText": "আপনার কারণসহ আবেদনকারীকে জানানো হবে যে আবেদন অনুমোদিত হয়নি।",
+      "correctionTitle": "সংশোধন চাইবেন?",
+      "correctionText": "আবেদনকারীকে কী ঠিক করতে হবে জানানো হবে; তিনি আবার আবেদন পাঠাতে পারবেন।",
+      "approved": "আবেদন অনুমোদিত হয়েছে",
+      "rejected": "আবেদন বাতিল হয়েছে",
+      "correctionSent": "সংশোধন চাওয়া হয়েছে"
+    }
   }
 }
