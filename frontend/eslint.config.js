@@ -8,7 +8,7 @@ export default [
   { ignores: ['dist', 'node_modules', 'src/components/ui/**', 'src/hooks/use-mobile.js'] },
   js.configs.recommended,
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: { ...globals.browser, ...globals.node },

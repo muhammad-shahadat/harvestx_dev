@@ -167,6 +167,18 @@
   body {
     @apply bg-background text-foreground font-sans;
     line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  /* Long Bengali compounds, emails and ids must wrap instead of widening the page at 360 px. */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  dd,
+  dt,
+  label {
+    overflow-wrap: anywhere;
   }
 }
 

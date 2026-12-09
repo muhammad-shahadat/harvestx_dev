@@ -1,0 +1,27 @@
+# Render static site for the frontend. Create it from this file (Blueprint) or copy the values into the dashboard.
+# Set VITE_API_URL and VITE_SOCKET_URL for your chosen layout (see README.md); they are read at build time.
+services:
+  - type: web
+    runtime: static
+    name: harvestx-frontend
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # Option B only: uncomment and replace the host. Rewrites run in order, so keep these above the SPA fallback.
+      # - type: rewrite
+      #   source: /api/*
+      #   destination: https://<api host>/api/*
+      # - type: rewrite
+      #   source: /socket.io/*
+      #   destination: https://<api host>/socket.io/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_SOCKET_URL
+        sync: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
