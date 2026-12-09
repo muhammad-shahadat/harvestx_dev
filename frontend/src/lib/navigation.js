@@ -93,7 +93,7 @@ export const STAFF_NAV = [
     group: 'staff.groups.overview',
     items: [
       { to: '/admin', label: 'staff.nav.dashboard', icon: LayoutDashboard, role: ROLES.ADMIN, end: true, built: true },
-      { to: '/logistics', label: 'staff.nav.logisticsDashboard', icon: Gauge, permission: P.LOGISTICS, end: true },
+      { to: '/logistics', label: 'staff.nav.logisticsDashboard', icon: Gauge, permission: P.LOGISTICS, end: true, built: true },
     ],
   },
   {
@@ -160,11 +160,11 @@ export const STAFF_NAV = [
   {
     group: 'staff.groups.logistics',
     items: [
-      { to: '/logistics/orders', label: 'staff.nav.deliveryOrders', icon: Boxes, permission: P.LOGISTICS },
-      { to: '/logistics/pools', label: 'staff.nav.pools', icon: Warehouse, permission: P.LOGISTICS },
-      { to: '/logistics/partners', label: 'staff.nav.partners', icon: Tags, permission: P.LOGISTICS },
-      { to: '/logistics/runs', label: 'staff.nav.runs', icon: Truck, permission: P.LOGISTICS },
-      { to: '/logistics/shipments', label: 'staff.nav.shipments', icon: Package, permission: P.LOGISTICS },
+      { to: '/logistics/orders', label: 'staff.nav.deliveryOrders', icon: Boxes, permission: P.LOGISTICS, built: true },
+      { to: '/logistics/pools', label: 'staff.nav.pools', icon: Warehouse, permission: P.LOGISTICS, built: true },
+      { to: '/logistics/partners', label: 'staff.nav.partners', icon: Tags, permission: P.LOGISTICS, built: true },
+      { to: '/logistics/runs', label: 'staff.nav.runs', icon: Truck, permission: P.LOGISTICS, built: true },
+      { to: '/logistics/shipments', label: 'staff.nav.shipments', icon: Package, permission: P.LOGISTICS, built: true },
     ],
   },
 ];

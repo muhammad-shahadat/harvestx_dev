@@ -95,6 +95,12 @@ export const STATUS_VARIANTS = {
     in_transit: 'progress',
     delivery_exception: 'danger',
   },
+  run: {
+    completed: 'success',
+    planned: 'info',
+    dispatched: 'progress',
+    cancelled: 'danger',
+  },
   complaint: {
     resolved: 'success',
     open: 'warning',

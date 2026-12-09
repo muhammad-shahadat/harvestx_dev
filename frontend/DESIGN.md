@@ -132,6 +132,7 @@ Badge variants: `success` (green), `warning` (amber), `info` (sky), `neutral` (g
 | complaint | resolved | open | farmer_responded | — | — | — |
 | payout | paid | pending | — | processing | — | failed, reversed |
 | shipment | delivered | delivery_attempted | scheduled | picked_up, in_transit | — | delivery_exception |
+| delivery run | completed | — | planned | dispatched | — | cancelled |
 | AI check | match | uncertain | pending | — | — | mismatch, failed |
 | demand / offer | open, active | locked | — | — | expired, closed, withdrawn | removed |
 | report, support | action_taken, resolved | open, waiting_on_user | under_review, in_progress | — | dismissed, closed | — |

@@ -166,6 +166,7 @@ describe('staff sidebar', () => {
   it('shows every built item to an admin who holds every permission', () => {
     expect(paths(() => true)).toEqual([
       '/admin',
+      '/logistics',
       '/admin/users',
       '/admin/staff',
       '/admin/applications',
@@ -190,6 +191,11 @@ describe('staff sidebar', () => {
       '/admin/promotions',
       '/admin/coverage',
       '/admin/aggregation',
+      '/logistics/orders',
+      '/logistics/pools',
+      '/logistics/partners',
+      '/logistics/runs',
+      '/logistics/shipments',
     ]);
   });
 

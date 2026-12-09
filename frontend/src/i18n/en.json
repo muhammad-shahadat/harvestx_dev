@@ -136,7 +136,29 @@
     "PAYOUT_ALREADY_RETRIED": "This payout was already retried.",
     "SETTLEMENT_NOT_CURRENT": "A newer version of this statement exists. Refresh and try again.",
     "ITEM_ALREADY_RESOLVED": "This item was already resolved.",
-    "RECORD_NOT_FOUND": "No payment, refund or payout has this id."
+    "RECORD_NOT_FOUND": "No payment, refund or payout has this id.",
+    "DELIVERY_RUN_NOT_FOUND": "We could not find this run.",
+    "DELIVERY_PARTNER_NOT_FOUND": "We could not find this delivery partner.",
+    "DELIVERY_PARTNER_INACTIVE": "This delivery partner is switched off.",
+    "ORDER_ALREADY_ASSIGNED": "This order is already on a run.",
+    "RUN_DATE_PASSED": "The run date is already past.",
+    "DELIVERY_RUN_WRONG_STATUS": "This run cannot take that step in its current status.",
+    "DELIVERY_RUN_EMPTY": "This run has no order left to deliver.",
+    "DELIVERY_RUN_PICKED_UP": "This run can no longer be cancelled: pickup has begun.",
+    "DELIVERY_RUN_HAS_OPEN_SHIPMENTS": "Every shipment must be delivered or in exception first.",
+    "DELIVERY_RUN_NOT_DISPATCHED": "This shipment is not on a dispatched run.",
+    "INVALID_SHIPMENT_STATUS": "The shipment is not in a status that allows this step.",
+    "RECEIPT_PROOF_REQUIRED": "Record the proof of receipt first.",
+    "INVALID_CONFIRMATION_CODE": "This is not the code in the buyer's account.",
+    "RESCHEDULE_REQUIRED": "Say when the next attempt is.",
+    "HANDOVER_EVIDENCE_REQUIRED": "Add a handover photo or tick that the farmer acknowledged it.",
+    "EXCESS_DECISION_PENDING": "The buyer has not decided yet whether to take the extra quantity.",
+    "EXTRA_PAYMENT_PENDING": "The buyer has not paid for the extra quantity yet.",
+    "QUANTITY_TOO_LARGE": "This quantity is too large for the order.",
+    "POOL_NOT_FOUND": "We could not find this pool.",
+    "POOL_ALREADY_CLOSED": "This pool is already closed.",
+    "POOL_NOT_REACHED": "This pool has not reached its threshold yet.",
+    "SHIPMENT_NOT_FOUND": "We could not find this shipment."
   },
   "notifications": {
     "title": "Notifications",
@@ -492,6 +514,12 @@
       "collecting": "Collecting orders",
       "reached": "Enough orders",
       "closed": "Closed"
+    },
+    "run": {
+      "planned": "Planned",
+      "dispatched": "Dispatched",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     }
   },
   "theme": {
@@ -3304,6 +3332,386 @@
       "updated": "Request updated.",
       "staffReply": "HarvestX support",
       "closed": "This request is closed. The user can open a new one."
+    }
+  },
+  "logistics": {
+    "noNumber": "No number saved",
+    "openPhoto": "Photo {{n}}",
+    "home": {
+      "title": "Logistics",
+      "subtitle": "Orders to plan, runs to send out and shipments on the road.",
+      "cards": {
+        "awaiting_delivery_plan": "Orders awaiting a plan",
+        "awaiting_assignment": "Paid, awaiting a run",
+        "delivery_exceptions": "Delivery exceptions",
+        "pickups": "Pickups waiting",
+        "threshold_notices": "New threshold notices"
+      },
+      "charts": {
+        "runs": "Runs by status",
+        "shipments": "Shipments by status"
+      },
+      "lists": {
+        "plan": "Orders awaiting a delivery plan",
+        "assignment": "Paid orders awaiting a run",
+        "exceptions": "Delivery exceptions",
+        "pickups": "Pickups waiting",
+        "notices": "Pools that reached their threshold"
+      },
+      "empty": {
+        "plan": "No order is waiting for a plan.",
+        "assignment": "No paid order is waiting for a run.",
+        "exceptions": "No shipment is in exception.",
+        "pickups": "No pickup is waiting.",
+        "notices": "No new notice."
+      }
+    },
+    "orders": {
+      "title": "Delivery orders",
+      "subtitle": "Price and schedule agreed orders, then put the paid ones on a run.",
+      "tabs": {
+        "awaiting_plan": "Awaiting plan",
+        "awaiting_assignment": "Awaiting assignment"
+      },
+      "empty": {
+        "awaiting_plan": {
+          "title": "No order waits for a plan",
+          "text": "Agreed orders with no delivery charge or schedule show up here."
+        },
+        "awaiting_assignment": {
+          "title": "No paid order waits for a run",
+          "text": "Paid orders that are not on a run show up here."
+        }
+      },
+      "from": "Pickup from",
+      "to": "Deliver to",
+      "payBy": "Payment due",
+      "aggregationBy": "District total due",
+      "paidAt": "Paid",
+      "pickupPlace": "Pickup place",
+      "readiness": "Farmer",
+      "ready": "Ready for pickup",
+      "notReady": "Not marked ready yet",
+      "charge": "Delivery charge",
+      "pickupWindow": "Pickup window",
+      "deliveryWindow": "Delivery window",
+      "setPlan": "Set delivery plan",
+      "addToRun": "Add to a run",
+      "contacts": "Contacts"
+    },
+    "plan": {
+      "title": "Delivery plan for {{number}}",
+      "help": "Set the delivery charge and when the crop is collected and delivered. The buyer and the farmer are told.",
+      "feeGuide": "Route fee guide",
+      "useFee": "Use this fee",
+      "routeOff": "this route is switched off",
+      "noRoute": "No route fee is set for this pair of districts. The server may refuse the plan.",
+      "charge": "Delivery charge (৳)",
+      "chargeHint": "The total the buyer pays is worked out by the server.",
+      "farmerWindow": "The farmer is available",
+      "pickupStart": "Pickup from",
+      "pickupEnd": "Pickup until",
+      "deliveryStart": "Delivery from",
+      "deliveryEnd": "Delivery until",
+      "windowHint": "Times are in Bangladesh time. Delivery cannot start before pickup starts or end before pickup ends.",
+      "save": "Save delivery plan",
+      "saved": "Delivery plan saved.",
+      "errors": {
+        "pickupEndBeforeStart": "The pickup must end after it starts",
+        "pickupEndPast": "The pickup must end in the future",
+        "deliveryBeforePickup": "Delivery cannot start before pickup starts",
+        "deliveryEndBeforeStart": "The delivery must end after it starts",
+        "deliveryEndBeforePickupEnd": "Delivery cannot end before pickup ends"
+      }
+    },
+    "contacts": {
+      "title": "Contacts for {{number}}",
+      "help": "Phone numbers are for operations staff only. Do not pass them on except to the delivery partner.",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "businessNumber": "Business number",
+      "pickupPlace": "Pickup place",
+      "pickupWindow": "Pickup window",
+      "packaging": "Packaging",
+      "packages": "Packages",
+      "ready": "Ready for pickup",
+      "notReady": "Not marked ready yet",
+      "notSet": "Not set yet",
+      "deliverTo": "Deliver to",
+      "street": "Street",
+      "landmark": "Landmark"
+    },
+    "pools": {
+      "title": "Aggregation pools",
+      "subtitle": "District totals per crop. Close a pool when its run has been dispatched.",
+      "all": "All",
+      "pool": "Crop and district",
+      "status": "Status",
+      "reduced": "Reduced",
+      "total": "Total",
+      "ofThreshold": "{{total}} of {{threshold}}",
+      "orders": "Orders",
+      "orderCounts": "{{waiting}} waiting, {{confirmed}} confirmed",
+      "released": "Left the pool",
+      "deadline": "Reached or due",
+      "close": "Close pool",
+      "closeTitle": "Close this pool?",
+      "closeText": "Close it when the run for this crop has been dispatched. A closed pool takes no more orders.",
+      "closed": "Pool closed.",
+      "emptyTitle": "No pools here",
+      "emptyText": "Pools appear when buyers order crops that need a district total."
+    },
+    "partners": {
+      "title": "Delivery partners",
+      "subtitle": "The transport partners that carry your runs.",
+      "add": "Add a partner",
+      "addTitle": "Add a delivery partner",
+      "addHelp": "A name, a phone number and the vehicle.",
+      "editTitle": "Edit delivery partner",
+      "name": "Name",
+      "phone": "Phone number",
+      "phoneHint": "A Bangladesh mobile number, like 01712345678.",
+      "vehicle": "Vehicle",
+      "vehicleType": "Vehicle type",
+      "vehicleReg": "Vehicle registration",
+      "notes": "Notes",
+      "active": "Active",
+      "activeHint": "A switched-off partner cannot be given a run.",
+      "emptyTitle": "No delivery partners",
+      "emptyText": "Add a partner before you create a run."
+    },
+    "runs": {
+      "title": "Pickup runs",
+      "subtitle": "A run gives paid orders to one partner on one day.",
+      "new": "New run",
+      "date": "Date",
+      "partner": "Partner",
+      "district": "District",
+      "orders": "Orders",
+      "status": "Status",
+      "phone": "Partner phone",
+      "vehicle": "Vehicle",
+      "emptyTitle": "No runs found",
+      "emptyText": "Create a run to give paid orders to a partner.",
+      "createTitle": "Create a run",
+      "createHelp": "Choose the partner, the day and the paid orders. All the orders go on the run, or none does.",
+      "create": "Create run",
+      "created": "Run created.",
+      "pickPartner": "Choose a partner",
+      "districtHint": "The district the crops are collected in.",
+      "vehicleReg": "Vehicle registration (optional)",
+      "vehicleHint": "Left empty, the partner's own vehicle is used.",
+      "pickOrders": "Paid orders",
+      "noOrdersToAdd": "No paid order is waiting for a run here.",
+      "errors": {
+        "datePast": "The run date is already past",
+        "noOrders": "Choose at least one order"
+      },
+      "addOrder": "Add order",
+      "addOrderTitle": "Put {{number}} on a run",
+      "addOrderHelp": "Choose a planned run. Only runs that have not left take orders.",
+      "addToThisHelp": "Choose a paid order that is waiting for a run.",
+      "pickRun": "Choose a run",
+      "pickOrder": "Choose an order",
+      "noPlanned": "No planned run. Create one first.",
+      "newRunInstead": "Create a new run with this order",
+      "orderCount": "{{count}} orders",
+      "orderAdded": "Order added to the run.",
+      "detailTitle": "Run of {{date}}",
+      "shipments": "Orders on this run ({{count}})",
+      "noShipmentsTitle": "No orders on this run",
+      "noShipmentsText": "Add a paid order to this run.",
+      "orderCancelled": "This order was cancelled. It will not be sent.",
+      "openShipment": "Open shipment",
+      "dispatch": "Dispatch run",
+      "complete": "Complete run",
+      "cancel": "Cancel run",
+      "leftOut": "{{count}} cancelled order(s) were left out.",
+      "done": {
+        "dispatch": "Run dispatched. The partner can collect the crops.",
+        "complete": "Run completed.",
+        "cancel": "Run cancelled. Its orders wait for another run."
+      },
+      "confirm": {
+        "dispatch": {
+          "title": "Dispatch this run?",
+          "text": "The run leaves. After this no order can be added, and pickup can begin. Cancelled orders are left out."
+        },
+        "complete": {
+          "title": "Complete this run?",
+          "text": "Every shipment on it must be delivered or in exception first."
+        },
+        "cancel": {
+          "title": "Cancel this run?",
+          "text": "Every order goes back to waiting for a run and both sides are told. You can cancel only before any pickup."
+        }
+      }
+    },
+    "shipments": {
+      "title": "Shipments",
+      "subtitle": "Every shipment, the latest change first.",
+      "exceptions": "Exceptions",
+      "order": "Order",
+      "crop": "Crop",
+      "partner": "Partner",
+      "runDate": "Run date",
+      "status": "Status",
+      "orderStatus": "Order status",
+      "attempts": "Failed attempts",
+      "updated": "Updated",
+      "onlyRun": "Showing one run only.",
+      "openRun": "Open the run",
+      "clearRun": "Show all",
+      "emptyTitle": "No shipments found",
+      "emptyText": "Try another filter."
+    },
+    "shipment": {
+      "nextTitle": "Next step",
+      "next": {
+        "scheduled": "Waiting for pickup. Collect the crop, then record what you collected.",
+        "picked_up": "The crop is with you. Mark it in transit when you leave.",
+        "in_transit": "On the road. Record the proof of receipt at the door, then mark it delivered.",
+        "delivery_attempted": "A delivery failed. Try again, or mark it in transit.",
+        "delivered": "Delivered. Nothing more to do here.",
+        "delivery_exception": "This shipment is in exception and waits for a decision."
+      },
+      "actions": {
+        "pickup": "Record pickup",
+        "failedPickup": "Pickup failed",
+        "inTransit": "Mark in transit",
+        "failedDelivery": "Delivery failed",
+        "proof": "Record proof of receipt",
+        "delivered": "Mark delivered",
+        "resolve": "Resolve exception"
+      },
+      "needProof": "Record the proof of receipt first.",
+      "adminDecides": "An administrator decides what happens next.",
+      "runNotDispatched": "The run has not been dispatched yet, so nothing can be recorded.",
+      "orderNotActive": "This order is not in progress, so nothing can be recorded.",
+      "noSteps": "There is nothing to do on this shipment now.",
+      "openRun": "Open the run",
+      "updated": {
+        "in_transit": "Marked in transit.",
+        "delivered": "Marked delivered. The buyer has been told."
+      },
+      "deliveredTitle": "Mark {{number}} as delivered?",
+      "deliveredText": "The buyer is told and their time to check the goods starts.",
+      "details": "Details",
+      "run": "Run",
+      "scheduledAt": "Scheduled",
+      "deliveredAt": "Delivered",
+      "buyerCode": "Buyer has a receipt code",
+      "orderStatus": "Order",
+      "pickupRecord": "What was collected",
+      "pickedUpAt": "Collected at",
+      "photos": "Photos",
+      "attempts": "Failed attempts",
+      "proofs": "Proof of receipt",
+      "history": "History"
+    },
+    "pickup": {
+      "title": "Record pickup for {{number}}",
+      "help": "Write what you collected, not what was ordered. Add a photo of the handover, or tick that the farmer acknowledged it.",
+      "ordered": "Ordered",
+      "quantity": "Quantity collected",
+      "quantityHint": "In the unit of the order. Up to 3 decimals.",
+      "packages": "Number of packages",
+      "grade": "Grade",
+      "photos": "Handover photos",
+      "photosHint": "Up to {{count}} photos of the goods being handed over.",
+      "ack": "The farmer acknowledged the handover",
+      "ackHint": "Tick this when the farmer confirmed it in person. It stands in for photos.",
+      "notes": "Notes (optional)",
+      "save": "Save pickup",
+      "done": "Pickup recorded.",
+      "differs": "The collected quantity differs from the order. The buyer has been told.",
+      "errors": {
+        "count": "Enter a whole number from 1 to 100,000",
+        "evidence": "Add a handover photo, or tick that the farmer acknowledged it"
+      }
+    },
+    "attempt": {
+      "kind": {
+        "pickup": "Pickup attempt",
+        "delivery": "Delivery attempt"
+      },
+      "title": {
+        "pickup": "Pickup failed for {{number}}",
+        "delivery": "Delivery failed for {{number}}"
+      },
+      "help": {
+        "pickup": "Say why nothing was collected and when you will try again. Both sides are told.",
+        "delivery": "Say why the goods were not received and when you will try again. Both sides are told."
+      },
+      "reason": "What happened",
+      "reasonHint": "Do not write phone numbers here. They are hidden.",
+      "next": "Next attempt",
+      "nextHint": "Needed, unless this was the last attempt the order allows.",
+      "photo": "Photo (optional)",
+      "photoHint": "For example, the closed door or the empty farm.",
+      "save": "Save failed attempt",
+      "done": "Failed attempt recorded.",
+      "nowException": "That was the last attempt. The shipment is now in exception and an administrator decides.",
+      "errors": {
+        "past": "The time must be in the future"
+      }
+    },
+    "proof": {
+      "title": "Proof of receipt for {{number}}",
+      "help": "Record one proof before you mark the shipment delivered.",
+      "method": "How did the buyer receive it?",
+      "methods": {
+        "confirmation_code": "The buyer's code",
+        "photo": "A photo",
+        "signature": "A picture of a signature",
+        "recipient_confirmation": "Recipient confirmed"
+      },
+      "code": "Code from the buyer",
+      "codeHint": "The buyer reads {{digits}} digits from their account.",
+      "fileLabel": {
+        "photo": "Photo of the delivery",
+        "signature": "Picture of the signature"
+      },
+      "fileHint": {
+        "photo": "A photo of the goods at the door.",
+        "signature": "A photo of the signed paper."
+      },
+      "save": "Save proof",
+      "done": "Proof of receipt saved. You can mark it delivered now.",
+      "errors": {
+        "code": "Enter the 6-digit code",
+        "file": "Add a picture first"
+      }
+    },
+    "resolve": {
+      "title": "Resolve exception for {{number}}",
+      "help": "Only administrators decide this. The buyer and the farmer are told.",
+      "choice": "What should happen?",
+      "options": {
+        "reschedule": {
+          "label": "Send it out again",
+          "hint": "Another round of delivery attempts at a new time."
+        },
+        "cancel": {
+          "label": "Cancel the order",
+          "hint": "The order is cancelled and the refund you decide is paid back."
+        }
+      },
+      "reason": "Reason",
+      "next": "New time",
+      "nextHint": "When the next attempt is made, in Bangladesh time.",
+      "refund": "Refund amount (৳)",
+      "refundHint": "Use 0 for no refund. The server checks it against what was paid.",
+      "willRefund": "This will refund",
+      "notes": "Notes (optional)",
+      "confirm": {
+        "reschedule": "Reschedule",
+        "cancel": "Cancel order"
+      },
+      "done": {
+        "reschedule": "Shipment rescheduled.",
+        "cancel": "Order cancelled."
+      }
     }
   }
 }

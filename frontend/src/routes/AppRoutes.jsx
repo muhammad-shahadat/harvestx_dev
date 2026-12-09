@@ -20,7 +20,6 @@ const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'));
-const RoleHomePage = lazy(() => import('@/pages/RoleHomePage'));
 const GeneralHomePage = lazy(() => import('@/features/dashboards/pages/GeneralHomePage'));
 const AccountPage = lazy(() => import('@/features/account/pages/AccountPage'));
 const SuspendedPage = lazy(() => import('@/features/account/pages/SuspendedPage'));
@@ -68,6 +67,14 @@ const AdminReconciliationPage = lazy(() => import('@/features/admin/pages/AdminR
 const AdminReportsExportPage = lazy(() => import('@/features/admin/pages/AdminReportsExportPage'));
 const AdminSupportPage = lazy(() => import('@/features/admin/pages/AdminSupportPage'));
 const AdminSupportDetailPage = lazy(() => import('@/features/admin/pages/AdminSupportDetailPage'));
+const LogisticsHomePage = lazy(() => import('@/features/logistics/pages/LogisticsHomePage'));
+const LogisticsOrdersPage = lazy(() => import('@/features/logistics/pages/LogisticsOrdersPage'));
+const LogisticsPoolsPage = lazy(() => import('@/features/logistics/pages/LogisticsPoolsPage'));
+const LogisticsPartnersPage = lazy(() => import('@/features/logistics/pages/LogisticsPartnersPage'));
+const LogisticsRunsPage = lazy(() => import('@/features/logistics/pages/LogisticsRunsPage'));
+const LogisticsRunDetailPage = lazy(() => import('@/features/logistics/pages/LogisticsRunDetailPage'));
+const LogisticsShipmentsPage = lazy(() => import('@/features/logistics/pages/LogisticsShipmentsPage'));
+const LogisticsShipmentDetailPage = lazy(() => import('@/features/logistics/pages/LogisticsShipmentDetailPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -275,7 +282,14 @@ export default function AppRoutes() {
                 <Route path="/admin/coverage" element={<AdminCoveragePage />} />
               </Route>
               <Route element={<RequirePermission permission={PERMISSIONS.LOGISTICS} />}>
-                <Route path="/logistics" element={<RoleHomePage />} />
+                <Route path="/logistics" element={<LogisticsHomePage />} />
+                <Route path="/logistics/orders" element={<LogisticsOrdersPage />} />
+                <Route path="/logistics/pools" element={<LogisticsPoolsPage />} />
+                <Route path="/logistics/partners" element={<LogisticsPartnersPage />} />
+                <Route path="/logistics/runs" element={<LogisticsRunsPage />} />
+                <Route path="/logistics/runs/:id" element={<LogisticsRunDetailPage />} />
+                <Route path="/logistics/shipments" element={<LogisticsShipmentsPage />} />
+                <Route path="/logistics/shipments/:id" element={<LogisticsShipmentDetailPage />} />
               </Route>
             </Route>
           </Route>
