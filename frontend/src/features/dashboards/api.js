@@ -27,3 +27,12 @@ export function useFarmerDashboard() {
 export function useBuyerDashboard() {
   return useQuery({ queryKey: ['dashboards', 'buyer'], queryFn: () => api.get('/dashboards/buyer') });
 }
+
+/**
+ * GET /dashboards/admin. Only the sections the admin has a permission for are present:
+ * pending_approvals, flagged_images, reports, open_complaints, payment_discrepancies ({ count, items }),
+ * refunds, payouts, aggregation_progress ({ counts: { status: n }, items }).
+ */
+export function useAdminDashboard() {
+  return useQuery({ queryKey: ['dashboards', 'admin'], queryFn: () => api.get('/dashboards/admin') });
+}

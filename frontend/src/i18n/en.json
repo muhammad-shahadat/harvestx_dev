@@ -468,7 +468,21 @@
       "rejected": "Not accepted",
       "superseded": "Replaced"
     },
-    "offer": {}
+    "offer": {},
+    "adminQueue": {
+      "pending_approvals": "Applications",
+      "flagged_images": "Flagged images",
+      "reports": "Reports",
+      "open_complaints": "Complaints",
+      "payment_discrepancies": "Mismatches",
+      "refunds": "Refunds",
+      "payouts": "Payouts"
+    },
+    "pool": {
+      "collecting": "Collecting orders",
+      "reached": "Enough orders",
+      "closed": "Closed"
+    }
   },
   "theme": {
     "label": "Theme",
@@ -857,6 +871,182 @@
       "approved": "Application approved",
       "rejected": "Application rejected",
       "correctionSent": "Correction requested"
+    },
+    "permissions": {
+      "approvals": "Approve applications",
+      "listing_moderation": "Review listings",
+      "reports": "Handle reports and support",
+      "refunds": "Refunds and complaints",
+      "payouts": "Payouts",
+      "price_entries": "Price entries",
+      "master_data": "Crops, units and places",
+      "settings": "Settings and policies",
+      "reconciliation": "Reconciliation and reports",
+      "logistics": "Logistics",
+      "user_management": "Users and staff",
+      "audit_view": "Audit log"
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Every account, newest first.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "searchPlaceholder": "Search by name or email",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "emptyTitle": "No users",
+      "emptyText": "No account matches these filters.",
+      "mobile": "Mobile number",
+      "language": "Language",
+      "languages": {
+        "bn": "Bengali",
+        "en": "English"
+      },
+      "emailVerified": "Email verified",
+      "lastLogin": "Last login",
+      "verifiedFarmer": "Verified as farmer",
+      "business": "Business",
+      "contactPerson": "Contact person",
+      "businessMobile": "Business mobile",
+      "profile": "Profile",
+      "history": "Restriction history",
+      "noHistory": "This account has never been suspended or banned.",
+      "restriction": {
+        "suspend": "Suspended",
+        "ban": "Banned",
+        "reinstate": "Reinstated"
+      },
+      "actionsTitle": "Actions",
+      "staffNote": "Staff accounts are deactivated on the Staff page.",
+      "noActions": "No action is possible in the current state.",
+      "actions": {
+        "suspend": {
+          "button": "Suspend",
+          "title": "Suspend this account?",
+          "text": "{{name}} can still log in and read, but cannot place or change orders. Orders in progress continue. They are told the reason.",
+          "done": "Account suspended."
+        },
+        "ban": {
+          "button": "Ban",
+          "title": "Ban this account?",
+          "text": "{{name}} is logged out everywhere and cannot log in again until reinstated. They are told the reason.",
+          "done": "Account banned."
+        },
+        "reinstate": {
+          "button": "Reinstate",
+          "title": "Reinstate this account?",
+          "text": "{{name}} can use the account again. They are told the reason.",
+          "done": "Account reinstated."
+        },
+        "withdraw-verification": {
+          "button": "Withdraw verification",
+          "title": "Withdraw farmer verification?",
+          "text": "{{name}} becomes a general user and can no longer sell. Their listings stop showing. They are told the reason.",
+          "done": "Verification withdrawn."
+        }
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "subtitle": "Admin and logistics accounts and what each may do.",
+      "create": "Add staff",
+      "createTitle": "Add a staff member",
+      "createText": "They get an email with a link to set a password.",
+      "created": "Staff account created.",
+      "fullName": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "permissions": "Permissions",
+      "noPermissions": "None",
+      "actions": "Actions",
+      "editPermissions": "Edit permissions",
+      "permissionsSaved": "Permissions saved.",
+      "emptyTitle": "No staff",
+      "emptyText": "No staff account yet.",
+      "deactivate": {
+        "button": "Deactivate",
+        "title": "Deactivate this account?",
+        "text": "{{name}} will be logged out and cannot log in. You can reactivate the account later. You may add a reason.",
+        "done": "Account deactivated."
+      },
+      "reactivate": {
+        "button": "Reactivate",
+        "title": "Reactivate this account?",
+        "text": "{{name}} can log in again. You may add a reason.",
+        "done": "Account reactivated."
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Who changed what, newest first.",
+      "time": "Time",
+      "actor": "Who",
+      "actorPlaceholder": "User id",
+      "actorInvalid": "This is not a valid user id",
+      "actorTypes": {
+        "user": "User",
+        "system": "System"
+      },
+      "action": "Action",
+      "entity": "Record",
+      "entityType": "Record type",
+      "entityId": "Record id",
+      "allEntityTypes": "All record types",
+      "from": "From date",
+      "to": "To date",
+      "rangeInvalid": "The end date is before the start date",
+      "apply": "Apply filters",
+      "clear": "Clear",
+      "reason": "Reason",
+      "ip": "IP address",
+      "before": "Before",
+      "after": "After",
+      "noValues": "Nothing recorded.",
+      "emptyTitle": "No entries",
+      "emptyText": "No entry matches these filters.",
+      "entityTypes": {
+        "user": "User",
+        "role_application": "Application",
+        "listing": "Listing",
+        "listing_revision": "Listing change",
+        "listing_photo": "Listing photo",
+        "conversation": "Chat",
+        "message": "Message",
+        "report": "Report",
+        "aggregation_threshold": "Aggregation threshold",
+        "aggregation_pool": "Aggregation pool",
+        "order": "Order",
+        "order_change_proposal": "Order change",
+        "cancellation_request": "Cancellation request",
+        "payment": "Payment",
+        "invoice": "Invoice",
+        "refund": "Refund",
+        "shipment": "Shipment",
+        "delivery_run": "Pickup run",
+        "complaint": "Complaint",
+        "payout_method": "Payout method",
+        "settlement": "Settlement",
+        "payout": "Payout",
+        "price_entry": "Price entry",
+        "demand_request": "Demand request",
+        "demand_offer": "Demand offer",
+        "support_request": "Support request",
+        "business_setting": "Setting",
+        "policy_document": "Policy",
+        "promotion": "Promotion",
+        "reconciliation_item": "Reconciliation item",
+        "district": "District",
+        "upazila": "Upazila",
+        "market": "Market",
+        "crop": "Crop",
+        "unit": "Unit",
+        "service_area": "Service area",
+        "delivery_route": "Delivery route",
+        "delivery_partner": "Delivery partner"
+      }
     }
   },
   "browse": {
@@ -2194,6 +2384,25 @@
       "label": "Your message",
       "send": "Send reply",
       "done": "Your reply was sent"
+    }
+  },
+  "adminHome": {
+    "title": "Admin dashboard",
+    "subtitle": "What needs your attention now.",
+    "emptyTitle": "Nothing to show",
+    "emptyText": "Your account has no permission that has a work queue.",
+    "cards": {
+      "pending_approvals": "Applications waiting",
+      "flagged_images": "Flagged images",
+      "reports": "Open reports",
+      "open_complaints": "Open complaints",
+      "payment_discrepancies": "Payment mismatches",
+      "refunds": "Refunds to finish",
+      "payouts": "Payouts to finish"
+    },
+    "charts": {
+      "queues": "Work waiting",
+      "pools": "Aggregation pools"
     }
   }
 }

@@ -161,14 +161,21 @@ describe('application documents', () => {
 });
 
 describe('staff sidebar', () => {
-  it('shows only the applications item for now', () => {
-    const groups = visibleStaffNav({ role: ROLES.ADMIN, can: () => true });
-    const items = groups.flatMap((g) => g.items.map((i) => i.to));
-    expect(items).toEqual(['/admin/applications']);
+  const paths = (can, role = ROLES.ADMIN) => visibleStaffNav({ role, can }).flatMap((g) => g.items.map((i) => i.to));
+
+  it('shows every built item to an admin who holds every permission', () => {
+    expect(paths(() => true)).toEqual(['/admin', '/admin/users', '/admin/staff', '/admin/applications', '/admin/audit']);
   });
 
-  it('hides it without the approvals permission', () => {
-    const groups = visibleStaffNav({ role: ROLES.ADMIN, can: (p) => p !== PERMISSIONS.APPROVALS });
-    expect(groups).toEqual([]);
+  it('hides each item that needs a permission the admin lacks', () => {
+    expect(paths((p) => p !== PERMISSIONS.APPROVALS)).not.toContain('/admin/applications');
+    expect(paths((p) => p !== PERMISSIONS.USER_MANAGEMENT)).not.toContain('/admin/users');
+    expect(paths((p) => p !== PERMISSIONS.USER_MANAGEMENT)).not.toContain('/admin/staff');
+    expect(paths((p) => p !== PERMISSIONS.AUDIT_VIEW)).not.toContain('/admin/audit');
+  });
+
+  it('shows only the dashboard to an admin with no permission, and nothing to logistics', () => {
+    expect(paths(() => false)).toEqual(['/admin']);
+    expect(paths(() => false, ROLES.LOGISTICS_OPERATOR)).toEqual([]);
   });
 });

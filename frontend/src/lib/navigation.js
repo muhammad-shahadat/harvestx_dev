@@ -92,17 +92,17 @@ export const STAFF_NAV = [
   {
     group: 'staff.groups.overview',
     items: [
-      { to: '/admin', label: 'staff.nav.dashboard', icon: LayoutDashboard, role: ROLES.ADMIN, end: true },
+      { to: '/admin', label: 'staff.nav.dashboard', icon: LayoutDashboard, role: ROLES.ADMIN, end: true, built: true },
       { to: '/logistics', label: 'staff.nav.logisticsDashboard', icon: Gauge, permission: P.LOGISTICS, end: true },
     ],
   },
   {
     group: 'staff.groups.people',
     items: [
-      { to: '/admin/users', label: 'staff.nav.users', icon: Users, permission: P.USER_MANAGEMENT },
-      { to: '/admin/staff', label: 'staff.nav.staff', icon: UserCog, permission: P.USER_MANAGEMENT },
+      { to: '/admin/users', label: 'staff.nav.users', icon: Users, permission: P.USER_MANAGEMENT, built: true },
+      { to: '/admin/staff', label: 'staff.nav.staff', icon: UserCog, permission: P.USER_MANAGEMENT, built: true },
       { to: '/admin/applications', label: 'staff.nav.applications', icon: FileCheck, permission: P.APPROVALS, built: true },
-      { to: '/admin/audit', label: 'staff.nav.audit', icon: ScrollText, permission: P.AUDIT_VIEW },
+      { to: '/admin/audit', label: 'staff.nav.audit', icon: ScrollText, permission: P.AUDIT_VIEW, built: true },
     ],
   },
   {

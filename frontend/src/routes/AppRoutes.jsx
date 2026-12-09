@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import PublicLayout from '@/layouts/PublicLayout';
 import AppLayout from '@/layouts/AppLayout';
@@ -32,6 +32,11 @@ const BuyerApplicationPage = lazy(() => import('@/features/applications/pages/Bu
 const ApplicationsPage = lazy(() => import('@/features/applications/pages/ApplicationsPage'));
 const AdminApplicationsPage = lazy(() => import('@/features/admin/pages/AdminApplicationsPage'));
 const AdminApplicationDetailPage = lazy(() => import('@/features/admin/pages/AdminApplicationDetailPage'));
+const AdminHomePage = lazy(() => import('@/features/dashboards/pages/AdminHomePage'));
+const AdminUsersPage = lazy(() => import('@/features/admin/pages/AdminUsersPage'));
+const AdminUserDetailPage = lazy(() => import('@/features/admin/pages/AdminUserDetailPage'));
+const AdminStaffPage = lazy(() => import('@/features/admin/pages/AdminStaffPage'));
+const AdminAuditPage = lazy(() => import('@/features/admin/pages/AdminAuditPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -160,8 +165,15 @@ export default function AppRoutes() {
           <Route element={<RequireRole roles={STAFF_ROLES} />}>
             <Route element={<StaffLayout />}>
               <Route element={<RequireRole roles={[ROLES.ADMIN]} />}>
-                {/* Temporary until the admin dashboard is built. */}
-                <Route path="/admin" element={<Navigate to="/admin/applications" replace />} />
+                <Route path="/admin" element={<AdminHomePage />} />
+                <Route element={<RequirePermission permission={PERMISSIONS.USER_MANAGEMENT} />}>
+                  <Route path="/admin/users" element={<AdminUsersPage />} />
+                  <Route path="/admin/users/:id" element={<AdminUserDetailPage />} />
+                  <Route path="/admin/staff" element={<AdminStaffPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.AUDIT_VIEW} />}>
+                  <Route path="/admin/audit" element={<AdminAuditPage />} />
+                </Route>
                 <Route element={<RequirePermission permission={PERMISSIONS.APPROVALS} />}>
                   <Route path="/admin/applications" element={<AdminApplicationsPage />} />
                   <Route path="/admin/applications/:id" element={<AdminApplicationDetailPage />} />
