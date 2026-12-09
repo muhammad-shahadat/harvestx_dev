@@ -61,6 +61,13 @@ const AdminRefundsPage = lazy(() => import('@/features/admin/pages/AdminRefundsP
 const AdminLatePaymentsPage = lazy(() => import('@/features/admin/pages/AdminLatePaymentsPage'));
 const AdminComplaintsPage = lazy(() => import('@/features/admin/pages/AdminComplaintsPage'));
 const AdminComplaintDetailPage = lazy(() => import('@/features/admin/pages/AdminComplaintDetailPage'));
+const AdminPayoutMethodsPage = lazy(() => import('@/features/admin/pages/AdminPayoutMethodsPage'));
+const AdminSettlementsPage = lazy(() => import('@/features/admin/pages/AdminSettlementsPage'));
+const AdminPayoutsPage = lazy(() => import('@/features/admin/pages/AdminPayoutsPage'));
+const AdminReconciliationPage = lazy(() => import('@/features/admin/pages/AdminReconciliationPage'));
+const AdminReportsExportPage = lazy(() => import('@/features/admin/pages/AdminReportsExportPage'));
+const AdminSupportPage = lazy(() => import('@/features/admin/pages/AdminSupportPage'));
+const AdminSupportDetailPage = lazy(() => import('@/features/admin/pages/AdminSupportDetailPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -212,6 +219,17 @@ export default function AppRoutes() {
                   <Route path="/admin/reports" element={<AdminReportsPage />} />
                   <Route path="/admin/reports/:id" element={<AdminReportDetailPage />} />
                   <Route path="/admin/masking-events" element={<AdminMaskingEventsPage />} />
+                  <Route path="/admin/support" element={<AdminSupportPage />} />
+                  <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.PAYOUTS} />}>
+                  <Route path="/admin/payout-methods" element={<AdminPayoutMethodsPage />} />
+                  <Route path="/admin/settlements" element={<AdminSettlementsPage />} />
+                  <Route path="/admin/payouts" element={<AdminPayoutsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.RECONCILIATION} />}>
+                  <Route path="/admin/reconciliation" element={<AdminReconciliationPage />} />
+                  <Route path="/admin/reports-export" element={<AdminReportsExportPage />} />
                 </Route>
                 <Route
                   element={
