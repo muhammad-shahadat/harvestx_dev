@@ -1047,6 +1047,232 @@
         "delivery_route": "Delivery route",
         "delivery_partner": "Delivery partner"
       }
+    },
+    "listings": {
+      "title": "Listings",
+      "subtitle": "Listings waiting for review come first, oldest first.",
+      "crop": "Crop",
+      "status": "Status",
+      "waiting": "Waiting since",
+      "nothingWaiting": "Nothing waiting",
+      "updated": "Last change",
+      "allStatuses": "All statuses",
+      "anyReview": "Any review state",
+      "waitingOnly": "Waiting for review",
+      "notWaiting": "Not waiting",
+      "emptyTitle": "No listings",
+      "emptyText": "No listing matches these filters.",
+      "compareTitle": "Version waiting for review",
+      "currentVersion": "Current version",
+      "liveVersion": "Live version",
+      "newVersion": "New version",
+      "noLive": "No approved version yet",
+      "changed": "Changed",
+      "notSet": "Not set",
+      "photoCount": "{{n}} photos",
+      "noPhotos": "No photos",
+      "photos": "Photos",
+      "fields": {
+        "crop": "Crop",
+        "variety": "Variety",
+        "description": "Description",
+        "district": "District",
+        "upazila": "Upazila",
+        "pickup_area": "Pickup area",
+        "packaging": "Packaging",
+        "photos": "Photos"
+      },
+      "listingInfo": "Stock and price",
+      "askingPrice": "Asking price",
+      "stock": "Stock",
+      "minPurchase": "Smallest order",
+      "availableFrom": "Available from",
+      "grade": "Grade",
+      "adminNote": "Staff note",
+      "submittedAt": "Sent for review",
+      "actions": "Decision",
+      "decisionHelp": "Approve to show this version to buyers. Send it back with a reason the farmer can act on.",
+      "approveBlocked": "A photo in this version was refused. Decide on the photo first.",
+      "noDecision": "Nothing is waiting for a decision on this listing.",
+      "approve": "Approve",
+      "requestChanges": "Ask for changes",
+      "reject": "Reject",
+      "remove": "Remove listing",
+      "removeHelp": "Removing hides the listing from buyers. Open orders are not changed.",
+      "rejectTitle": "Reject this version?",
+      "rejectText": "The farmer is told why. A live version stays live; a first submission is rejected.",
+      "changesTitle": "Ask the farmer for changes?",
+      "changesText": "The farmer reads your reason and can send the listing again.",
+      "removeTitle": "Remove this listing?",
+      "removeText": "Buyers will not see it. The farmer is told why. This is recorded in the audit log.",
+      "done": {
+        "approve": "Version approved",
+        "reject": "Version rejected",
+        "request-changes": "Changes requested",
+        "remove": "Listing removed"
+      }
+    },
+    "photos": {
+      "title": "Flagged images",
+      "subtitle": "Photos the automatic check doubted, or the farmer sent for a person to look at.",
+      "automated": "Automated check",
+      "automatedHelp": "The photo check is automatic and only a guide. You make the decision.",
+      "seenAs": "Seen as: {{crop}}",
+      "gpsMissing": "No GPS",
+      "gpsPresent": "GPS present",
+      "sentByFarmer": "Sent by the farmer",
+      "decision": {
+        "approved": "Approved",
+        "replacement_required": "Replacement required",
+        "rejected": "Rejected"
+      },
+      "viewListing": "Open the listing",
+      "approve": "Approve photo",
+      "replace": "Ask for a new photo",
+      "reject": "Reject photo",
+      "emptyTitle": "No flagged images",
+      "emptyText": "Every photo has been looked at.",
+      "done": {
+        "approved": "Photo approved",
+        "replacement_required": "New photo requested",
+        "rejected": "Photo rejected"
+      },
+      "dialog": {
+        "approved": {
+          "title": "Approve this photo?",
+          "text": "The photo can be used. You may add a note.",
+          "confirm": "Approve photo"
+        },
+        "replacement_required": {
+          "title": "Ask for a new photo?",
+          "text": "The farmer must replace the photo. A version waiting for review goes back to the farmer.",
+          "confirm": "Ask for a new photo"
+        },
+        "rejected": {
+          "title": "Reject this photo?",
+          "text": "This rejects the listing: buyers no longer see it and the farmer must send it again. If the photo is only in an edit that is not approved yet, only that edit is rejected.",
+          "confirm": "Reject photo"
+        }
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "What users reported, oldest first.",
+      "target": "About",
+      "reason": "Reason",
+      "reporter": "Reported by",
+      "status": "Status",
+      "sent": "Sent",
+      "allStatuses": "All statuses",
+      "allTypes": "All kinds",
+      "emptyTitle": "No reports",
+      "emptyText": "No report matches these filters.",
+      "reportTitle": "Report",
+      "sentBy": "Sent by {{name}}",
+      "note": "Note from the reporter",
+      "outcome": "Decision",
+      "handledAt": "Closed",
+      "targetTitle": "What was reported",
+      "targetGone": "This record is no longer there.",
+      "messageText": "Message",
+      "sentAt": "Sent",
+      "wasMasked": "Contact details hidden",
+      "maskingCount": "Times content was masked",
+      "quantity": "Quantity",
+      "requiredBy": "Needed by",
+      "notes": "Notes",
+      "price": "Price",
+      "availableOn": "Available on",
+      "open": {
+        "user": "Open the user",
+        "listing": "Open the listing",
+        "demand": "Open demand actions"
+      },
+      "actions": "Actions",
+      "startReview": "Start review",
+      "startHelp": "Mark this report as being looked at.",
+      "started": "Review started",
+      "readChat": "Read full chat",
+      "readChatHelp": "Only this message is shown now. Reading the whole chat is recorded.",
+      "readChatTitle": "Read the full chat?",
+      "readChatText": "Say why you need to read it. Your name, the reason and the time are saved in the audit log.",
+      "recordedWarning": "This read is recorded. Read only what you need.",
+      "readReason": "Reason",
+      "readReasonHint": "At least 10 characters.",
+      "reasonShort": "Give a reason of at least 10 characters",
+      "resolve": "Resolve report",
+      "resolveHelp": "Close the report and tell the reporter what was decided. Take any action on the user, listing or demand first.",
+      "resolveTitle": "Resolve this report",
+      "resolveText": "The reporter reads the outcome you write.",
+      "resolution": "What was decided",
+      "resolutions": {
+        "action_taken": "Action taken",
+        "dismissed": "Dismissed, no action needed"
+      },
+      "outcomeLabel": "Outcome",
+      "outcomeHint": "A short note for the reporter.",
+      "resolved": "Report closed",
+      "closed": "This report is closed.",
+      "chatTitle": "Full chat",
+      "recordedNotice": "Every page you read is recorded in the audit log.",
+      "noMessages": "No messages.",
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "unknownSender": "Unknown sender",
+      "reportedMessage": "Reported message",
+      "loadMoreHelp": "Loading more is recorded again."
+    },
+    "masking": {
+      "title": "Masked content",
+      "subtitle": "How often a user's text had a phone number, email or link hidden. Most first.",
+      "user": "User",
+      "count": "Times",
+      "kinds": "What was hidden",
+      "contexts": "Where",
+      "last": "Last time",
+      "since": "Since (day)",
+      "emptyTitle": "Nothing masked",
+      "emptyText": "No content was masked in this period.",
+      "kind": {
+        "email": "Email",
+        "url": "Link",
+        "phone": "Phone number"
+      },
+      "context": {
+        "message": "Chat",
+        "listing_description": "Listing",
+        "order_note": "Order note",
+        "demand": "Demand request",
+        "offer": "Offer"
+      }
+    },
+    "demand": {
+      "title": "Remove demand content",
+      "subtitle": "Take down a demand request or an offer. Open it from a report, or paste its id.",
+      "formTitle": "What to remove",
+      "kind": "Kind",
+      "kinds": {
+        "request": "Demand request",
+        "offer": "Offer"
+      },
+      "idLabel": "Id",
+      "idHint": "The id is in the report link.",
+      "idInvalid": "This id has the wrong format",
+      "remove": "Remove",
+      "done": {
+        "request": "Demand request removed",
+        "offer": "Offer removed"
+      },
+      "confirm": {
+        "request": {
+          "title": "Remove this demand request?",
+          "text": "Its offers are removed too and the people involved are told why. This is recorded in the audit log."
+        },
+        "offer": {
+          "title": "Remove this offer?",
+          "text": "The farmer is told why. This is recorded in the audit log."
+        }
+      }
     }
   },
   "browse": {

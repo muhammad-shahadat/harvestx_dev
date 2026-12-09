@@ -143,3 +143,159 @@ export function useAuditEntries(params) {
     placeholderData: (previous) => previous,
   });
 }
+
+export const adminListingKeys = {
+  all: ['admin', 'listings'],
+  list: (params) => ['admin', 'listings', 'list', params],
+  detail: (id) => ['admin', 'listings', 'detail', id],
+  flagged: (params) => ['admin', 'listings', 'flagged', params],
+};
+
+/**
+ * GET /admin/listings (listing_moderation). Params: status, has_pending_revision ('true' | 'false'), page, limit.
+ * Item: { id, farmer_id, status, live_revision_id, pending_revision_id, crop_name_bn, crop_name_en, variety,
+ * revision_status, submitted_at, ai_check_summary, created_at, updated_at }. Waiting listings come first, oldest first.
+ */
+export function useAdminListings(params) {
+  return useQuery({
+    queryKey: adminListingKeys.list(params),
+    queryFn: () => api.get('/admin/listings', { params }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * GET /admin/listings/:id. The listing row (status, unit_code, available_quantity, min_purchase_quantity,
+ * availability_date, asking_price, farmer_grade, admin_note, live_revision_id, pending_revision_id, farmer_id...)
+ * plus `live_revision` and `latest_revision` (null when it is the live one). A revision has crop, variety,
+ * description, district, upazila, pickup_area, packaging[], photos[] (url, gps_missing, ai_result,
+ * ai_crop_name_checked, admin_image_decision, farmer_sent_to_review, ai_check_automated).
+ */
+export function useAdminListing(id) {
+  return useQuery({ queryKey: adminListingKeys.detail(id), queryFn: () => api.get(`/admin/listings/${id}`) });
+}
+
+function useModerationMutation(mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: adminListingKeys.all });
+    queryClient.invalidateQueries({ queryKey: ['dashboards'] });
+  };
+  // A 409 means someone else decided first: the screen reads the real state again.
+  return useMutation({ mutationFn, onSuccess: refresh, onError: refresh });
+}
+
+/**
+ * POST /admin/listing-revisions/:id/{approve|reject|request-changes}. `id` is the revision id; `action` the last path
+ * part; `reason` is required for reject and request-changes (500 characters), not sent for approve.
+ * 409 REVISION_NOT_PENDING, PHOTO_REPLACEMENT_REQUIRED, LISTING_NOT_EDITABLE.
+ */
+export const useRevisionDecision = () =>
+  useModerationMutation(({ id, action, reason }) =>
+    api.post(`/admin/listing-revisions/${id}/${action}`, reason ? { reason } : undefined),
+  );
+
+/** POST /admin/listings/:id/remove body { reason } (required, 500). 409 LISTING_ALREADY_REMOVED. */
+export const useRemoveListing = () =>
+  useModerationMutation(({ id, reason }) => api.post(`/admin/listings/${id}/remove`, { reason }));
+
+/**
+ * GET /admin/flagged-images (listing_moderation), paged, oldest first. Item: { id, listing_id, farmer_id, listing_status,
+ * url, crop_name_bn, crop_name_en, capture_source, captured_at, gps_missing, ai_result, ai_checked_at,
+ * ai_crop_name_checked, farmer_sent_to_review, uploaded_at, ai_check_automated }.
+ */
+export function useFlaggedImages(params) {
+  return useQuery({
+    queryKey: adminListingKeys.flagged(params),
+    queryFn: () => api.get('/admin/flagged-images', { params }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * POST /admin/listing-photos/:id/decision body { decision: approved | replacement_required | rejected, reason }.
+ * A reason is required unless the decision is `approved`. 409 PHOTO_ALREADY_DECIDED, PHOTO_NOT_IN_USE.
+ */
+export const useDecidePhoto = () =>
+  useModerationMutation(({ id, decision, reason }) =>
+    api.post(`/admin/listing-photos/${id}/decision`, reason ? { decision, reason } : { decision }),
+  );
+
+export const adminReportKeys = {
+  all: ['admin', 'reports'],
+  list: (params) => ['admin', 'reports', 'list', params],
+  detail: (id) => ['admin', 'reports', 'detail', id],
+};
+
+/**
+ * GET /admin/reports (reports). Params: status, target_type, page, limit. Oldest first.
+ * Item: { id, target_type, target_id, reason, note, status, outcome, handled_at, created_at, updated_at,
+ * reporter_id, reporter_name, handled_by }.
+ */
+export function useAdminReports(params) {
+  return useQuery({
+    queryKey: adminReportKeys.list(params),
+    queryFn: () => api.get('/admin/reports', { params }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** GET /admin/reports/:id. The list item plus reporter { id, full_name, role } and `target` (by type; null if gone). */
+export function useAdminReport(id) {
+  return useQuery({ queryKey: adminReportKeys.detail(id), queryFn: () => api.get(`/admin/reports/${id}`) });
+}
+
+function useReportMutation(mutationFn) {
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: adminReportKeys.all });
+    queryClient.invalidateQueries({ queryKey: ['dashboards'] });
+  };
+  return useMutation({ mutationFn, onSuccess: refresh, onError: refresh });
+}
+
+/** POST /admin/reports/:id/start-review (no body): open -> under_review. 409 INVALID_REPORT_STATE. */
+export const useStartReportReview = () => useReportMutation((id) => api.post(`/admin/reports/${id}/start-review`));
+/** POST /admin/reports/:id/resolve body { status: action_taken | dismissed, outcome } (outcome up to 1000; the reporter reads it). */
+export const useResolveReport = () =>
+  useReportMutation(({ id, status, outcome }) => api.post(`/admin/reports/${id}/resolve`, { status, outcome }));
+
+/**
+ * POST /admin/conversations/:id/transcript-accesses body { reason (10 to 500), report_id, cursor?, limit? }.
+ * Every call is recorded in the audit log, so it is a mutation: nothing is cached. Returns
+ * { conversation: { id, buyer, farmer, ... }, items: [{ id, sender_id, body, was_masked, created_at }], next_cursor }.
+ * The messages arrive oldest first; `next_cursor` is the id of the last item or null.
+ * 422 when the report is not open or does not concern this conversation.
+ */
+export const useReadTranscript = () =>
+  useMutation({
+    mutationFn: ({ conversationId, reason, reportId, cursor }) =>
+      api.post(`/admin/conversations/${conversationId}/transcript-accesses`, {
+        reason,
+        report_id: reportId,
+        ...(cursor ? { cursor } : {}),
+      }),
+    gcTime: 0,
+  });
+
+/**
+ * GET /admin/masking-events (reports). Params: since (UTC ISO), user_id, page, limit. Most masked first.
+ * Item: { user_id, full_name, role, account_status, event_count, last_event_at, kinds[], contexts[] }.
+ */
+export function useMaskingEvents(params) {
+  return useQuery({
+    queryKey: ['admin', 'masking', params],
+    queryFn: () => api.get('/admin/masking-events', { params }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * POST /admin/demand-requests/:id/remove or /admin/demand-offers/:id/remove body { reason } (required, 500).
+ * `kind` is `request` or `offer`.
+ */
+export const useRemoveDemand = () =>
+  useMutation({
+    mutationFn: ({ kind, id, reason }) =>
+      api.post(`/admin/${kind === 'offer' ? 'demand-offers' : 'demand-requests'}/${id}/remove`, { reason }),
+  });

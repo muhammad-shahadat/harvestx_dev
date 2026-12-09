@@ -164,7 +164,18 @@ describe('staff sidebar', () => {
   const paths = (can, role = ROLES.ADMIN) => visibleStaffNav({ role, can }).flatMap((g) => g.items.map((i) => i.to));
 
   it('shows every built item to an admin who holds every permission', () => {
-    expect(paths(() => true)).toEqual(['/admin', '/admin/users', '/admin/staff', '/admin/applications', '/admin/audit']);
+    expect(paths(() => true)).toEqual([
+      '/admin',
+      '/admin/users',
+      '/admin/staff',
+      '/admin/applications',
+      '/admin/audit',
+      '/admin/listings',
+      '/admin/flagged-images',
+      '/admin/demand',
+      '/admin/reports',
+      '/admin/masking-events',
+    ]);
   });
 
   it('hides each item that needs a permission the admin lacks', () => {
@@ -172,6 +183,8 @@ describe('staff sidebar', () => {
     expect(paths((p) => p !== PERMISSIONS.USER_MANAGEMENT)).not.toContain('/admin/users');
     expect(paths((p) => p !== PERMISSIONS.USER_MANAGEMENT)).not.toContain('/admin/staff');
     expect(paths((p) => p !== PERMISSIONS.AUDIT_VIEW)).not.toContain('/admin/audit');
+    expect(paths((p) => p !== PERMISSIONS.LISTING_MODERATION)).not.toContain('/admin/flagged-images');
+    expect(paths((p) => p !== PERMISSIONS.REPORTS)).not.toContain('/admin/reports');
   });
 
   it('shows only the dashboard to an admin with no permission, and nothing to logistics', () => {

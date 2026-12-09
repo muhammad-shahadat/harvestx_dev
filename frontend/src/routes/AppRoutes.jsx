@@ -37,6 +37,13 @@ const AdminUsersPage = lazy(() => import('@/features/admin/pages/AdminUsersPage'
 const AdminUserDetailPage = lazy(() => import('@/features/admin/pages/AdminUserDetailPage'));
 const AdminStaffPage = lazy(() => import('@/features/admin/pages/AdminStaffPage'));
 const AdminAuditPage = lazy(() => import('@/features/admin/pages/AdminAuditPage'));
+const AdminListingsPage = lazy(() => import('@/features/admin/pages/AdminListingsPage'));
+const AdminListingDetailPage = lazy(() => import('@/features/admin/pages/AdminListingDetailPage'));
+const AdminFlaggedImagesPage = lazy(() => import('@/features/admin/pages/AdminFlaggedImagesPage'));
+const AdminDemandPage = lazy(() => import('@/features/admin/pages/AdminDemandPage'));
+const AdminReportsPage = lazy(() => import('@/features/admin/pages/AdminReportsPage'));
+const AdminReportDetailPage = lazy(() => import('@/features/admin/pages/AdminReportDetailPage'));
+const AdminMaskingEventsPage = lazy(() => import('@/features/admin/pages/AdminMaskingEventsPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -177,6 +184,17 @@ export default function AppRoutes() {
                 <Route element={<RequirePermission permission={PERMISSIONS.APPROVALS} />}>
                   <Route path="/admin/applications" element={<AdminApplicationsPage />} />
                   <Route path="/admin/applications/:id" element={<AdminApplicationDetailPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.LISTING_MODERATION} />}>
+                  <Route path="/admin/listings" element={<AdminListingsPage />} />
+                  <Route path="/admin/listings/:id" element={<AdminListingDetailPage />} />
+                  <Route path="/admin/flagged-images" element={<AdminFlaggedImagesPage />} />
+                  <Route path="/admin/demand" element={<AdminDemandPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.REPORTS} />}>
+                  <Route path="/admin/reports" element={<AdminReportsPage />} />
+                  <Route path="/admin/reports/:id" element={<AdminReportDetailPage />} />
+                  <Route path="/admin/masking-events" element={<AdminMaskingEventsPage />} />
                 </Route>
               </Route>
               <Route element={<RequirePermission permission={PERMISSIONS.LOGISTICS} />}>

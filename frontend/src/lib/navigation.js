@@ -108,16 +108,16 @@ export const STAFF_NAV = [
   {
     group: 'staff.groups.listings',
     items: [
-      { to: '/admin/listings', label: 'staff.nav.listings', icon: Sprout, permission: P.LISTING_MODERATION },
-      { to: '/admin/flagged-images', label: 'staff.nav.flaggedImages', icon: ImageOff, permission: P.LISTING_MODERATION },
-      { to: '/admin/demand', label: 'staff.nav.demand', icon: ClipboardList, permission: P.LISTING_MODERATION },
+      { to: '/admin/listings', label: 'staff.nav.listings', icon: Sprout, permission: P.LISTING_MODERATION, built: true },
+      { to: '/admin/flagged-images', label: 'staff.nav.flaggedImages', icon: ImageOff, permission: P.LISTING_MODERATION, built: true },
+      { to: '/admin/demand', label: 'staff.nav.demand', icon: ClipboardList, permission: P.LISTING_MODERATION, built: true },
     ],
   },
   {
     group: 'staff.groups.communication',
     items: [
-      { to: '/admin/reports', label: 'staff.nav.reports', icon: Flag, permission: P.REPORTS },
-      { to: '/admin/masking-events', label: 'staff.nav.maskingEvents', icon: MessageSquareWarning, permission: P.REPORTS },
+      { to: '/admin/reports', label: 'staff.nav.reports', icon: Flag, permission: P.REPORTS, built: true },
+      { to: '/admin/masking-events', label: 'staff.nav.maskingEvents', icon: MessageSquareWarning, permission: P.REPORTS, built: true },
       { to: '/admin/support', label: 'staff.nav.support', icon: LifeBuoy, permission: P.REPORTS },
     ],
   },
