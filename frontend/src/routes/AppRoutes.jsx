@@ -44,6 +44,16 @@ const AdminDemandPage = lazy(() => import('@/features/admin/pages/AdminDemandPag
 const AdminReportsPage = lazy(() => import('@/features/admin/pages/AdminReportsPage'));
 const AdminReportDetailPage = lazy(() => import('@/features/admin/pages/AdminReportDetailPage'));
 const AdminMaskingEventsPage = lazy(() => import('@/features/admin/pages/AdminMaskingEventsPage'));
+const AdminCropsPage = lazy(() => import('@/features/admin/pages/AdminCropsPage'));
+const AdminUnitsPage = lazy(() => import('@/features/admin/pages/AdminUnitsPage'));
+const AdminLocationsPage = lazy(() => import('@/features/admin/pages/AdminLocationsPage'));
+const AdminMarketsPage = lazy(() => import('@/features/admin/pages/AdminMarketsPage'));
+const AdminSettingsPage = lazy(() => import('@/features/admin/pages/AdminSettingsPage'));
+const AdminPoliciesPage = lazy(() => import('@/features/admin/pages/AdminPoliciesPage'));
+const AdminPromotionsPage = lazy(() => import('@/features/admin/pages/AdminPromotionsPage'));
+const AdminPriceEntriesPage = lazy(() => import('@/features/admin/pages/AdminPriceEntriesPage'));
+const AdminCoveragePage = lazy(() => import('@/features/admin/pages/AdminCoveragePage'));
+const AdminAggregationPage = lazy(() => import('@/features/admin/pages/AdminAggregationPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -196,6 +206,25 @@ export default function AppRoutes() {
                   <Route path="/admin/reports/:id" element={<AdminReportDetailPage />} />
                   <Route path="/admin/masking-events" element={<AdminMaskingEventsPage />} />
                 </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.MASTER_DATA} />}>
+                  <Route path="/admin/crops" element={<AdminCropsPage />} />
+                  <Route path="/admin/units" element={<AdminUnitsPage />} />
+                  <Route path="/admin/locations" element={<AdminLocationsPage />} />
+                  <Route path="/admin/markets" element={<AdminMarketsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.PRICE_ENTRIES} />}>
+                  <Route path="/admin/price-entries" element={<AdminPriceEntriesPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.SETTINGS} />}>
+                  <Route path="/admin/settings" element={<AdminSettingsPage />} />
+                  <Route path="/admin/policies" element={<AdminPoliciesPage />} />
+                  <Route path="/admin/promotions" element={<AdminPromotionsPage />} />
+                  <Route path="/admin/aggregation" element={<AdminAggregationPage />} />
+                </Route>
+              </Route>
+              {/* Read by operations staff too; the page hides the edit buttons from them. */}
+              <Route element={<RequirePermission anyOf={[PERMISSIONS.SETTINGS, PERMISSIONS.LOGISTICS]} />}>
+                <Route path="/admin/coverage" element={<AdminCoveragePage />} />
               </Route>
               <Route element={<RequirePermission permission={PERMISSIONS.LOGISTICS} />}>
                 <Route path="/logistics" element={<RoleHomePage />} />

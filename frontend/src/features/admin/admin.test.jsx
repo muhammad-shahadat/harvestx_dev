@@ -175,6 +175,16 @@ describe('staff sidebar', () => {
       '/admin/demand',
       '/admin/reports',
       '/admin/masking-events',
+      '/admin/crops',
+      '/admin/units',
+      '/admin/locations',
+      '/admin/markets',
+      '/admin/price-entries',
+      '/admin/settings',
+      '/admin/policies',
+      '/admin/promotions',
+      '/admin/coverage',
+      '/admin/aggregation',
     ]);
   });
 
@@ -185,6 +195,11 @@ describe('staff sidebar', () => {
     expect(paths((p) => p !== PERMISSIONS.AUDIT_VIEW)).not.toContain('/admin/audit');
     expect(paths((p) => p !== PERMISSIONS.LISTING_MODERATION)).not.toContain('/admin/flagged-images');
     expect(paths((p) => p !== PERMISSIONS.REPORTS)).not.toContain('/admin/reports');
+  });
+
+  it('shows delivery coverage to operations staff with the logistics permission', () => {
+    expect(paths((p) => p === PERMISSIONS.LOGISTICS, ROLES.LOGISTICS_OPERATOR)).toContain('/admin/coverage');
+    expect(paths((p) => p === PERMISSIONS.LOGISTICS, ROLES.LOGISTICS_OPERATOR)).not.toContain('/admin/settings');
   });
 
   it('shows only the dashboard to an admin with no permission, and nothing to logistics', () => {
