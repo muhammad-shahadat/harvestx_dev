@@ -62,6 +62,9 @@ const PaymentResultPage = lazy(() => import('@/features/checkout/pages/PaymentRe
 const ComplaintsPage = lazy(() => import('@/features/complaints/pages/ComplaintsPage'));
 const ComplaintDetailPage = lazy(() => import('@/features/complaints/pages/ComplaintDetailPage'));
 const ComplaintFormPage = lazy(() => import('@/features/complaints/pages/ComplaintFormPage'));
+const SupportPage = lazy(() => import('@/features/support/pages/SupportPage'));
+const NewSupportRequestPage = lazy(() => import('@/features/support/pages/NewSupportRequestPage'));
+const SupportDetailPage = lazy(() => import('@/features/support/pages/SupportDetailPage'));
 const MyReportsPage = lazy(() => import('@/features/reports/pages/MyReportsPage'));
 const PricesPage = lazy(() => import('@/features/prices/pages/PricesPage'));
 const CropPricePage = lazy(() => import('@/features/prices/pages/CropPricePage'));
@@ -140,6 +143,9 @@ export default function AppRoutes() {
             <Route path="/account/addresses" element={<AddressesPage />} />
             <Route path="/account/blocks" element={<BlocksPage />} />
             <Route path="/account/reports" element={<MyReportsPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/support/new" element={<NewSupportRequestPage />} />
+            <Route path="/support/:id" element={<SupportDetailPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
             <Route path="/policies" element={<PoliciesPage />} />

@@ -11,7 +11,7 @@ const LINKS = {
   complaint: { built: true, path: (n) => `/complaints/${n.entity_id}` },
   conversation: { built: true, path: (n) => `/chats/${n.entity_id}` },
   role_application: { built: true, path: () => '/applications' },
-  support_request: { built: false, path: (n) => `/support/${n.entity_id}` },
+  support_request: { built: true, path: (n) => `/support/${n.entity_id}` },
   listing: { built: false, path: (n) => `/farmer/listings/${n.entity_id}` },
   demand_request: {
     built: true,

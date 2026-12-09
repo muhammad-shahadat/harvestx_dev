@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
-import { Hourglass } from 'lucide-react';
+import { Link, useParams } from 'react-router';
+import { Hourglass, LifeBuoy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
@@ -11,6 +11,7 @@ import ReasonDialog from '@/components/common/ReasonDialog';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import StatusBadge from '@/components/common/StatusBadge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { useErrorMessage } from '@/features/admin/useErrorMessage';
 import ComplaintNotice from '@/features/complaints/components/ComplaintNotice';
 import ExcessDecisionDialog from '@/features/fulfilment/components/ExcessDecisionDialog';
@@ -206,6 +207,14 @@ export default function OrderDetailPage() {
           </span>
         }
         backTo="/orders"
+        actions={
+          <Button asChild variant="outline" className="h-11">
+            <Link to={`/support/new?order=${id}`}>
+              <LifeBuoy className="size-4" aria-hidden="true" />
+              {t('support.getHelp')}
+            </Link>
+          </Button>
+        }
         badge={
           <span className="flex flex-wrap gap-2">
             <StatusBadge kind="order" value={order.order_status} />

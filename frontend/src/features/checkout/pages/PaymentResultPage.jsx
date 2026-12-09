@@ -47,6 +47,15 @@ function ResultCard({ view, order, children }) {
   );
 }
 
+function SupportLink({ orderId }) {
+  const { t } = useTranslation();
+  return (
+    <Button asChild variant="outline" className="h-11 w-full">
+      <Link to={`/support/new?order=${orderId}`}>{t('support.getHelp')}</Link>
+    </Button>
+  );
+}
+
 function OrderLink({ orderId, variant = 'default' }) {
   const { t } = useTranslation();
   return (
@@ -121,6 +130,7 @@ export default function PaymentResultPage() {
     body = (
       <ResultCard view="mismatch">
         <OrderLink orderId={orderId} />
+        <SupportLink orderId={orderId} />
       </ResultCard>
     );
   } else if (verify.isError) {
@@ -177,6 +187,7 @@ export default function PaymentResultPage() {
         {(view === RESULT_VIEW.LATE || view === RESULT_VIEW.REFUNDED) && (
           <OrderLink orderId={orderId} />
         )}
+        {view === RESULT_VIEW.LATE && <SupportLink orderId={orderId} />}
       </ResultCard>
     );
   }

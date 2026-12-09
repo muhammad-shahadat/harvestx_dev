@@ -2143,5 +2143,57 @@
       "linkText": "Choose an approved listing of this crop. The buyer can then place an order from it.",
       "linked": "The listing is linked."
     }
+  },
+  "support": {
+    "title": "Support",
+    "subtitle": "Ask HarvestX for help and see the answers.",
+    "new": "New request",
+    "getHelp": "Get help",
+    "empty": "No support requests",
+    "emptyHelp": "If something is wrong, send a request and our team will answer here.",
+    "emptyStatus": "No requests with this status",
+    "emptyStatusHelp": "Choose another tab to see more.",
+    "tabs": {
+      "all": "All"
+    },
+    "card": {
+      "aboutChat": "About a chat",
+      "general": "General question"
+    },
+    "closed": "This request is closed. Start a new request if you still need help.",
+    "form": {
+      "title": "Ask for help",
+      "subtitle": "Tell us what happened. We will reply here.",
+      "detailsTitle": "Your question",
+      "linked": {
+        "order": "This request is about your order.",
+        "chat": "This request is about your chat."
+      },
+      "subject": "Subject",
+      "message": "What do you need help with?",
+      "submit": "Send request",
+      "done": "Your request was sent"
+    },
+    "attachments": {
+      "label": "Pictures (optional)",
+      "hint": "Add up to {{count}} pictures, for example a screenshot.",
+      "listLabel": "Pictures",
+      "open": "Open picture {{n}}"
+    },
+    "author": {
+      "you": "You",
+      "staff": "HarvestX support",
+      "staffBadge": "Support team"
+    },
+    "thread": {
+      "title": "Messages",
+      "empty": "No messages yet."
+    },
+    "reply": {
+      "title": "Write a reply",
+      "label": "Your message",
+      "send": "Send reply",
+      "done": "Your reply was sent"
+    }
   }
 }

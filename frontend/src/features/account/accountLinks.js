@@ -12,12 +12,12 @@ export const ACCOUNT_LINKS = [
   { to: '/account/blocks', label: 'account.links.blocks', icon: ShieldBan, ready: true },
   { to: '/account/reports', label: 'account.links.reports', icon: Flag, ready: true },
   { to: '/applications', label: 'account.links.applications', icon: FileText, ready: true, roles: APPLICANT_ROLES },
-  { to: '/support', label: 'account.links.support', icon: LifeBuoy, ready: false },
+  { to: '/support', label: 'account.links.support', icon: LifeBuoy, ready: true },
   { to: '/policies', label: 'account.links.policies', icon: ScrollText, ready: true },
 ];
 
 /** Support page exists (FE-Step 22). The suspended page links to it only then. */
-export const SUPPORT_READY = false;
+export const SUPPORT_READY = true;
 
 export const visibleAccountLinks = (role) =>
   ACCOUNT_LINKS.filter((link) => link.ready && (!link.roles || link.roles.includes(role)));
