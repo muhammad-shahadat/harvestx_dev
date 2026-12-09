@@ -2286,7 +2286,8 @@
       "title": "Reply",
       "help": {
         "farmer": "Tell the buyer and our team your side. Add photos if you have them.",
-        "buyer": "Add more details or photos for the farmer and our team."
+        "buyer": "Add more details or photos for the farmer and our team.",
+        "admin": "Add what you decided or ask for more details. The buyer and the farmer both read it."
       },
       "label": "Your reply",
       "send": "Send reply",
@@ -2897,6 +2898,194 @@
       "removeText": "Orders waiting for this district total may be confirmed at once, and buyers will be asked to pay.",
       "warning": "A lower value, or removing a threshold, can confirm orders that are waiting for the total. Buyers are asked to pay straight away.",
       "replaces": "A new value replaces the current one for this district and crop."
+    }
+  },
+  "adminMoney": {
+    "note": "Note",
+    "affects": {
+      "label": "This lowers the farmer’s share",
+      "help": "Tick this when the money goes back for the product itself. Leave it off for a delivery or service problem."
+    },
+    "orders": {
+      "title": "Orders",
+      "subtitle": "Every order, newest first. Open one to see the people, the money and the history.",
+      "number": "Order",
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "status": "Status",
+      "subtotal": "Item value",
+      "total": "Total to pay",
+      "placed": "Placed",
+      "searchNumber": "Order number (exact)",
+      "allStatuses": "All order statuses",
+      "allPayments": "All payment statuses",
+      "userFilter": "Showing one person’s orders. Show all",
+      "emptyTitle": "No orders found",
+      "emptyText": "Try another filter or order number.",
+      "detailTitle": "Order {{number}}",
+      "parties": "People",
+      "terms": "Terms and amounts",
+      "version": "Version {{n}}",
+      "payoutState": "Payout state",
+      "money": "Payments and refunds",
+      "actions": "Actions",
+      "cancel": "Cancel this order",
+      "noActions": "No action is open for this order.",
+      "cancelHelp": "This order belongs to a suspended or banned person. You can cancel it.",
+      "cancelTitle": "Cancel order {{number}}?",
+      "cancelText": "The order ends and both people are told. Nothing was paid, so nothing is refunded.",
+      "cancelPaidText": "The order ends and both people are told. Enter the amount that goes back to the buyer.",
+      "cancelConfirm": "Cancel order",
+      "refundAmount": "Refund amount (৳)",
+      "refundHint": "Use 0 to cancel without a refund. The server checks it against what was paid.",
+      "willRefund": "The buyer will get back",
+      "roles": {
+        "buyer": "Buyer",
+        "farmer": "Farmer",
+        "general_user": "General user"
+      }
+    },
+    "cancellations": {
+      "title": "Cancellation requests",
+      "subtitle": "People asking to cancel an order that is already paid. Oldest first.",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "emptyTitle": "No requests here",
+      "emptyText": "New requests show up in this list.",
+      "askedBy": "Asked by {{who}}",
+      "role": {
+        "buyer": "the buyer",
+        "farmer": "the farmer",
+        "staff": "staff"
+      },
+      "paid": "Paid so far:",
+      "orderTotal": "Order total:",
+      "decision": "Decision",
+      "approve": "Approve and cancel",
+      "reject": "Reject",
+      "approveTitle": "Approve the cancellation of order {{number}}?",
+      "approveText": "The order is cancelled and stock goes back where it can. Choose how much is refunded.",
+      "approveConfirm": "Approve cancellation",
+      "refundAmount": "Refund amount (৳)",
+      "refundHint": "Use 0 to cancel without a refund. The server checks it against what was paid.",
+      "willRefund": "The buyer will get back",
+      "rejected": "Request rejected. The order continues.",
+      "rejectTitle": "Reject the request for order {{number}}?",
+      "rejectText": "The order goes back to where it was. Tell them why in the note."
+    },
+    "refunds": {
+      "title": "Refunds",
+      "subtitle": "Approve a refund, then process it to send the money back.",
+      "create": "Create refund",
+      "all": "All",
+      "allCategories": "All categories",
+      "categories": {
+        "cancellation": "Cancellation",
+        "shortage": "Shortage",
+        "complaint": "Complaint",
+        "late_payment": "Late payment",
+        "other": "Other"
+      },
+      "emptyTitle": "No refunds here",
+      "emptyText": "Refunds that match this tab show up here.",
+      "ofPaid": "of the payment of",
+      "lowersShare": "Lowers the farmer’s share",
+      "failure": "Why it failed",
+      "approve": "Approve",
+      "process": "Process refund",
+      "approveTitle": "Approve this refund?",
+      "approveText": "The refund is approved. You still have to process it. Amount:",
+      "approved": "Refund approved",
+      "processTitle": "Send this refund now?",
+      "processText": "The payment gateway is asked to send the money back. Do this once. Amount:",
+      "processError": "We did not get the answer",
+      "processErrorHelp": "The refund was not sent again. Check the status in the list before you try once more.",
+      "result": {
+        "processed": {
+          "title": "Refund sent",
+          "text": "The money went back to the buyer:"
+        },
+        "failed": {
+          "title": "The gateway refused the refund",
+          "text": "Nothing was sent. Amount:"
+        },
+        "pending": {
+          "title": "The gateway is still working",
+          "text": "Process it again later to check. Amount:"
+        }
+      },
+      "createTitle": "Create a refund",
+      "createText": "Choose the payment, the amount and why. The server checks the amount against what was paid.",
+      "createConfirm": "Create refund",
+      "paymentId": "Payment ID",
+      "amount": "Amount (৳)",
+      "amountHint": "Money, up to two decimals.",
+      "willCreate": "Refund to create:",
+      "category": "Kind of refund"
+    },
+    "late": {
+      "title": "Late payments",
+      "subtitle": "Payments that came after the time to pay ended. Reinstate the order or refund the money.",
+      "order": "Order",
+      "amount": "Amount",
+      "state": "State",
+      "stock": "Stock",
+      "arrived": "Arrived",
+      "actions": "Actions",
+      "needs": "needs",
+      "has": "has",
+      "reinstate": "Reinstate order",
+      "refund": "Refund",
+      "allResolutions": "All",
+      "resolution": {
+        "refund_required": "Refund needed",
+        "reinstated": "Order reinstated",
+        "refunded": "Refunded"
+      },
+      "emptyTitle": "No late payments",
+      "emptyText": "Nothing is waiting here.",
+      "reinstated": "Order reinstated. Stock is reserved again.",
+      "reinstateTitle": "Reinstate order {{number}}?",
+      "reinstateText": "The order comes back and stock is reserved. If the stock is short, the server will say so. Payment kept:"
+    },
+    "complaints": {
+      "title": "Complaints",
+      "subtitle": "Problems reported on deliveries. The ones waiting longest come first.",
+      "order": "Order",
+      "type": "Problem",
+      "status": "Status",
+      "raised": "Reported",
+      "emptyTitle": "No complaints here",
+      "emptyText": "Nothing matches this tab.",
+      "buyerSide": "What the buyer reported",
+      "decide": "Decision",
+      "decideHelp": "Read both sides and the photos, then decide.",
+      "resolve": "Decide this complaint",
+      "closed": "This complaint is closed.",
+      "resolved": "Complaint decided",
+      "resolveTitle": "Decide the complaint on order {{number}}",
+      "resolveText": "The decision is final. Both people read the reason.",
+      "resolveConfirm": "Save decision",
+      "outcome": "Outcome",
+      "outcomeHelp": {
+        "rejected": "The complaint is not accepted. No money changes.",
+        "adjustment": "Lowers only what the farmer is paid. The buyer gets nothing back.",
+        "partial_refund": "Part of the money goes back to the buyer.",
+        "full_refund": "All the money still held goes back to the buyer. The server splits it by payment."
+      },
+      "amount": {
+        "adjustment": "Amount taken off the farmer’s pay (৳)",
+        "partial_refund": "Amount to refund (৳)"
+      },
+      "willTake": {
+        "adjustment": "Taken off the farmer’s pay:",
+        "partial_refund": "Refund to the buyer:"
+      },
+      "reasonLabel": "Reason",
+      "reasonHint": "Both the buyer and the farmer read this."
     }
   }
 }

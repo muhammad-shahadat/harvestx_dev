@@ -54,6 +54,13 @@ const AdminPromotionsPage = lazy(() => import('@/features/admin/pages/AdminPromo
 const AdminPriceEntriesPage = lazy(() => import('@/features/admin/pages/AdminPriceEntriesPage'));
 const AdminCoveragePage = lazy(() => import('@/features/admin/pages/AdminCoveragePage'));
 const AdminAggregationPage = lazy(() => import('@/features/admin/pages/AdminAggregationPage'));
+const AdminOrdersPage = lazy(() => import('@/features/admin/pages/AdminOrdersPage'));
+const AdminOrderDetailPage = lazy(() => import('@/features/admin/pages/AdminOrderDetailPage'));
+const AdminCancellationRequestsPage = lazy(() => import('@/features/admin/pages/AdminCancellationRequestsPage'));
+const AdminRefundsPage = lazy(() => import('@/features/admin/pages/AdminRefundsPage'));
+const AdminLatePaymentsPage = lazy(() => import('@/features/admin/pages/AdminLatePaymentsPage'));
+const AdminComplaintsPage = lazy(() => import('@/features/admin/pages/AdminComplaintsPage'));
+const AdminComplaintDetailPage = lazy(() => import('@/features/admin/pages/AdminComplaintDetailPage'));
 const PoliciesPage = lazy(() => import('@/features/policies/pages/PoliciesPage'));
 const BrowsePage = lazy(() => import('@/features/browse/pages/BrowsePage'));
 const UpazilaBrowsePage = lazy(() => import('@/features/browse/pages/UpazilaBrowsePage'));
@@ -205,6 +212,29 @@ export default function AppRoutes() {
                   <Route path="/admin/reports" element={<AdminReportsPage />} />
                   <Route path="/admin/reports/:id" element={<AdminReportDetailPage />} />
                   <Route path="/admin/masking-events" element={<AdminMaskingEventsPage />} />
+                </Route>
+                <Route
+                  element={
+                    <RequirePermission
+                      anyOf={[
+                        PERMISSIONS.USER_MANAGEMENT,
+                        PERMISSIONS.REFUNDS,
+                        PERMISSIONS.PAYOUTS,
+                        PERMISSIONS.RECONCILIATION,
+                        PERMISSIONS.REPORTS,
+                      ]}
+                    />
+                  }
+                >
+                  <Route path="/admin/orders" element={<AdminOrdersPage />} />
+                  <Route path="/admin/orders/:id" element={<AdminOrderDetailPage />} />
+                </Route>
+                <Route element={<RequirePermission permission={PERMISSIONS.REFUNDS} />}>
+                  <Route path="/admin/cancellation-requests" element={<AdminCancellationRequestsPage />} />
+                  <Route path="/admin/refunds" element={<AdminRefundsPage />} />
+                  <Route path="/admin/late-payments" element={<AdminLatePaymentsPage />} />
+                  <Route path="/admin/complaints" element={<AdminComplaintsPage />} />
+                  <Route path="/admin/complaints/:id" element={<AdminComplaintDetailPage />} />
                 </Route>
                 <Route element={<RequirePermission permission={PERMISSIONS.MASTER_DATA} />}>
                   <Route path="/admin/crops" element={<AdminCropsPage />} />
