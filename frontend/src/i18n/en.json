@@ -1,0 +1,3789 @@
+{
+  "common": {
+    "appName": "HarvestX",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "search": "Search",
+    "seeAll": "See all",
+    "loadMore": "Load more",
+    "yes": "Yes",
+    "no": "No",
+    "language": "Language",
+    "bangla": "বাংলা",
+    "english": "English",
+    "empty": "Nothing found",
+    "total": "Total",
+    "notAvailable": "Not applicable",
+    "goHome": "Go to the home page",
+    "reload": "Reload the page",
+    "list": "List",
+    "pagination": "Change page",
+    "totalCount": "Total {{total}}",
+    "previous": "Previous",
+    "pageOf": "{{page}} / {{pages}}",
+    "reason": "Reason",
+    "tagline": "From the farmer’s field to the buyer’s hands"
+  },
+  "nav": {
+    "home": "Home",
+    "browse": "Browse",
+    "listings": "My listings",
+    "orders": "Orders",
+    "chat": "Messages",
+    "demand": "Demand",
+    "payouts": "Payouts",
+    "notifications": "Notifications",
+    "account": "My account",
+    "delivery": "Delivery",
+    "admin": "Admin",
+    "prices": "Prices",
+    "support": "Support",
+    "logout": "Log out",
+    "apply": "Apply",
+    "demandRequests": "Demand requests",
+    "demandBoard": "Demand board",
+    "main": "Main menu",
+    "toggleMenu": "Open or close the menu",
+    "complaints": "Reported problems"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "No internet connection. Try again.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "We could not find this.",
+    "serverUnreachable": "Cannot reach the server.",
+    "VALIDATION_FAILED": "Some details are wrong. Check the fields.",
+    "RATE_LIMITED": "Too many tries, wait a moment.",
+    "UNAUTHENTICATED": "Please log in again.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "CONCURRENT_UPDATE": "It changed at the same time. Try again.",
+    "CANCELLATION_ALREADY_REQUESTED": "A cancellation of this order is already waiting for a decision.",
+    "USE_CANCEL": "This order is not paid yet. Cancel it directly.",
+    "ORDER_DELIVERED": "This order was delivered. Report a problem instead.",
+    "INVOICE_NOT_FOUND": "We could not find this document.",
+    "INVALID_CREDENTIALS": "The email or password is wrong.",
+    "INVALID_REFRESH_TOKEN": "Your session has ended. Please log in again.",
+    "EMAIL_NOT_VERIFIED": "Verify your email address before logging in.",
+    "ACCOUNT_BANNED": "This account is banned.",
+    "ACCOUNT_DEACTIVATED": "This account is deactivated.",
+    "ACCOUNT_SUSPENDED": "Your account is suspended. You can look around but cannot place or change orders.",
+    "ORIGIN_NOT_ALLOWED": "You cannot sign in from this address.",
+    "NOT_FOUND": "We could not find this.",
+    "GOOGLE_ACCOUNT_MISMATCH": "This email is linked to a different Google account.",
+    "STOCK_UNAVAILABLE": "There is not enough stock for this.",
+    "LISTING_NOT_AVAILABLE": "This listing is not available now.",
+    "PAYMENT_IN_PROGRESS": "A payment is already in progress for this order.",
+    "POLICY_VERSION_MISMATCH": "The policies changed. Read them again and tick to accept.",
+    "PAYMENT_MISMATCH": "The payment did not match. We are checking it. Please contact support.",
+    "REPORT_TOO_LARGE": "Too many rows. Choose a shorter date range.",
+    "PAYMENT_GATEWAY_UNAVAILABLE": "Payments are not available now. Try again later.",
+    "PAYMENT_GATEWAY_OFF": "Payments are not available now. Try again later.",
+    "NETWORK_ERROR": "No internet connection. Try again.",
+    "forbiddenTitle": "No permission",
+    "notFoundTitle": "Not found",
+    "INVALID_GOOGLE_TOKEN": "Google sign-in did not work. Try again.",
+    "INVALID_OR_EXPIRED_TOKEN": "The link is wrong or has expired.",
+    "CHAT_BLOCKED": "You cannot message this user.",
+    "BUYER_PROFILE_REQUIRED": "Only approved buyers can start a chat.",
+    "OFFER_LISTING_REQUIRED": "The farmer has not linked a listing to this offer yet.",
+    "OFFER_NOT_FOUND": "This offer is not available.",
+    "ROUTE_NOT_SUPPORTED": "We cannot deliver this crop to the chosen address.",
+    "POLICIES_NOT_PUBLISHED": "Ordering opens soon.",
+    "USE_REJECT": "Reject this request instead of cancelling it.",
+    "NO_CHANGES": "This is the same as the current order. Change at least one thing.",
+    "NO_PENDING_CHANGES": "There are no changes waiting for an answer on this order.",
+    "CHANGE_PROPOSAL_MISMATCH": "These changes are not the latest ones. The order has been reloaded.",
+    "CHANGE_PERIOD_ENDED": "The time to answer these changes has ended.",
+    "ORDER_NOT_PAID": "This order is not paid yet.",
+    "ORDER_NOT_DELIVERABLE": "This order is not in progress.",
+    "ORDER_NOT_PREPARABLE": "This order can no longer take pickup details.",
+    "ORDER_CANCELLED": "This order was cancelled.",
+    "ORDER_CANCELLATION_PENDING": "A cancellation of this order is waiting for a decision.",
+    "ALREADY_PICKED_UP": "The goods have already been collected.",
+    "ALREADY_READY": "This order is already marked ready for pickup.",
+    "PICKUP_PREPARATION_MISSING": "Save the pickup details first.",
+    "INSPECTION_PERIOD_ENDED": "The inspection period of this delivery has ended.",
+    "COMPLAINT_ALREADY_RAISED": "A problem was already reported on this delivery.",
+    "DELIVERY_ALREADY_ACCEPTED": "This delivery was already accepted.",
+    "DELIVERY_NOT_AWAITING_ACCEPTANCE": "This order has no delivery to check.",
+    "COMPLAINT_ALREADY_RESOLVED": "This problem was already resolved.",
+    "AFFECTED_QUANTITY_TOO_LARGE": "The affected amount is more than the order.",
+    "EVIDENCE_NOT_FOUND": "We could not find this photo.",
+    "DEMAND_REQUEST_NOT_OPEN": "This request is no longer open.",
+    "DEMAND_REQUEST_NOT_FOUND": "This demand request is not available.",
+    "OFFER_ALREADY_EXISTS": "You already have an offer on this request.",
+    "OFFER_LOCKED": "The buyer has started a chat or order from this offer, so it cannot be changed.",
+    "OFFER_NOT_ACTIVE": "This offer is withdrawn or removed.",
+    "OFFER_NOT_LOCKED": "Edit the offer to link a listing.",
+    "OFFER_LISTING_ALREADY_LINKED": "This offer already has a listing.",
+    "OFFER_BLOCKED": "You cannot send an offer to this buyer.",
+    "LISTING_NOT_APPROVED": "Only an approved listing can be linked.",
+    "LISTING_CROP_MISMATCH": "This listing is for a different crop.",
+    "FARMER_PROFILE_REQUIRED": "Only verified farmers can use demand requests.",
+    "PAYOUT_METHOD_NOT_VERIFIED": "This farmer has no verified payout account yet.",
+    "PAYOUT_METHOD_SUPERSEDED": "The farmer replaced this payout account. Close this and refresh the list.",
+    "PAYOUT_ABOVE_NET_PAYABLE": "The amount is more than what can still be paid for this order.",
+    "PAYOUT_ALREADY_OPEN": "A payout for this order is already on its way.",
+    "PAYOUT_RETRY_REQUIRED": "An earlier payout of this order failed or was reversed. Retry that payout instead.",
+    "PAYOUT_NOT_RETRYABLE": "Only a failed or reversed payout can be retried.",
+    "PAYOUT_ALREADY_RETRIED": "This payout was already retried.",
+    "SETTLEMENT_NOT_CURRENT": "A newer version of this statement exists. Refresh and try again.",
+    "ITEM_ALREADY_RESOLVED": "This item was already resolved.",
+    "RECORD_NOT_FOUND": "No payment, refund or payout has this id.",
+    "DELIVERY_RUN_NOT_FOUND": "We could not find this run.",
+    "DELIVERY_PARTNER_NOT_FOUND": "We could not find this delivery partner.",
+    "DELIVERY_PARTNER_INACTIVE": "This delivery partner is switched off.",
+    "ORDER_ALREADY_ASSIGNED": "This order is already on a run.",
+    "RUN_DATE_PASSED": "The run date is already past.",
+    "DELIVERY_RUN_WRONG_STATUS": "This run cannot take that step in its current status.",
+    "DELIVERY_RUN_EMPTY": "This run has no order left to deliver.",
+    "DELIVERY_RUN_PICKED_UP": "This run can no longer be cancelled: pickup has begun.",
+    "DELIVERY_RUN_HAS_OPEN_SHIPMENTS": "Every shipment must be delivered or in exception first.",
+    "DELIVERY_RUN_NOT_DISPATCHED": "This shipment is not on a dispatched run.",
+    "INVALID_SHIPMENT_STATUS": "The shipment is not in a status that allows this step.",
+    "RECEIPT_PROOF_REQUIRED": "Record the proof of receipt first.",
+    "INVALID_CONFIRMATION_CODE": "This is not the code in the buyer's account.",
+    "RESCHEDULE_REQUIRED": "Say when the next attempt is.",
+    "HANDOVER_EVIDENCE_REQUIRED": "Add a handover photo or tick that the farmer acknowledged it.",
+    "EXCESS_DECISION_PENDING": "The buyer has not decided yet whether to take the extra quantity.",
+    "EXTRA_PAYMENT_PENDING": "The buyer has not paid for the extra quantity yet.",
+    "QUANTITY_TOO_LARGE": "This quantity is too large for the order.",
+    "POOL_NOT_FOUND": "We could not find this pool.",
+    "POOL_ALREADY_CLOSED": "This pool is already closed.",
+    "POOL_NOT_REACHED": "This pool has not reached its threshold yet.",
+    "SHIPMENT_NOT_FOUND": "We could not find this shipment."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No new notifications",
+    "markAllRead": "Mark all as read",
+    "unread": "Unread",
+    "bellWithCount": "Notifications, {{count}} unread",
+    "sheetHelp": "Your latest notifications.",
+    "emptyTitle": "No notifications",
+    "emptyText": "When something happens, you will see it here.",
+    "fallback": "You have a new update.",
+    "reasonPrefix": "Reason",
+    "order": {
+      "requested": "New order {{number}} is waiting for you.",
+      "accepted": "Order {{number}} was accepted. Pay before {{date}}.",
+      "rejected": "Order {{number}} was not accepted.",
+      "changes_proposed": "Changes are proposed for order {{number}}. Answer before {{date}}.",
+      "changes_confirmed": "The changes to order {{number}} are confirmed.",
+      "changes_declined": "The changes to order {{number}} were declined.",
+      "cancelled": "Order {{number}} was cancelled.",
+      "expired": "Order {{number}} expired.",
+      "changes_expired": "The proposed changes to order {{number}} expired.",
+      "delivery_plan_set": "The delivery plan for order {{number}} is ready.",
+      "delivery_plan_updated": "The delivery plan for order {{number}} was updated.",
+      "paid": "Payment of {{amount}} for order {{number}} is received.",
+      "payment_expired": "The payment time for order {{number}} ran out.",
+      "cancellation_requested": "A cancellation was requested for order {{number}}.",
+      "cancellation_approved": "The cancellation of order {{number}} was approved.",
+      "cancellation_rejected": "The cancellation of order {{number}} was not approved.",
+      "ready_for_pickup": "Order {{number}} is ready for pickup.",
+      "delivery_accepted": "Delivery of order {{number}} was accepted.",
+      "delivery_auto_accepted": "Delivery of order {{number}} was accepted automatically.",
+      "aggregation_confirmed": "Order {{number}} is confirmed. Pay before {{date}}.",
+      "aggregation_shortfall": "Orders for this crop reached {{total}} kg of {{threshold}} kg. Choose what to do for order {{number}} before {{date}}.",
+      "aggregation_waiting": "Order {{number}} is waiting for more orders until {{date}}.",
+      "aggregation_expired": "Order {{number}} ended because the needed amount was not reached.",
+      "cancelled_after_payment": "Order {{number}} was cancelled after payment."
+    },
+    "aggregation": {
+      "threshold_reached": "A crop pool reached its needed amount.",
+      "pool_reduced": "A crop pool went down.",
+      "pool_restored": "A crop pool went back up."
+    },
+    "payment": {
+      "failed": "The payment for order {{number}} did not go through.",
+      "late_refund_required": "A late payment of {{amount}} for order {{number}} will be refunded.",
+      "late_received": "A late payment came in for order {{number}}.",
+      "discrepancy": "A payment for order {{number}} does not match. Please check."
+    },
+    "shipment": {
+      "assigned": "A delivery partner is assigned to order {{number}}.",
+      "run_cancelled": "The pickup run for order {{number}} was cancelled.",
+      "pickup_failed": "Pickup of order {{number}} did not work out.",
+      "picked_up": "Order {{number}} was picked up.",
+      "in_transit": "Order {{number}} is on the way.",
+      "delivery_attempted": "A delivery of order {{number}} was tried.",
+      "delivered": "Order {{number}} was delivered.",
+      "rescheduled": "Delivery of order {{number}} has a new time.",
+      "exception": "There is a delivery problem with order {{number}}."
+    },
+    "quantity_adjustment": {
+      "recorded": "The picked-up amount of order {{number}} was recorded.",
+      "decision_needed": "The amount of order {{number}} is different. Please decide.",
+      "approved": "The amount change of order {{number}} was approved.",
+      "declined": "The amount change of order {{number}} was declined.",
+      "extra_paid": "The extra amount of order {{number}} was paid."
+    },
+    "complaint": {
+      "created": "A problem was reported for order {{number}}.",
+      "response_added": "There is a new reply on the problem with order {{number}}.",
+      "resolved": "The problem with order {{number}} is resolved."
+    },
+    "refund": {
+      "requested": "A refund of {{amount}} was requested for order {{number}}.",
+      "approved": "The refund of {{amount}} for order {{number}} was approved.",
+      "processed": "The refund of {{amount}} for order {{number}} was paid back.",
+      "failed": "The refund of {{amount}} for order {{number}} did not go through."
+    },
+    "payout": {
+      "pending": "A payout of {{amount}} for order {{number}} is on its way.",
+      "processing": "The payout of {{amount}} for order {{number}} is being sent.",
+      "paid": "The payout of {{amount}} for order {{number}} was sent.",
+      "failed": "The payout of {{amount}} for order {{number}} failed.",
+      "reversed": "The payout of {{amount}} for order {{number}} was taken back."
+    },
+    "payout_method": {
+      "verified": "Your payout account ending {{last4}} is verified.",
+      "rejected": "Your payout account ending {{last4}} was not accepted."
+    },
+    "cancellation_request": {
+      "created": "A cancellation request for order {{number}} needs a decision."
+    },
+    "settlement": {
+      "recovery_needed": "Order {{number}} was paid out too much. Money must be recovered."
+    },
+    "application": {
+      "approved": "Your application was approved. Your account is now updated.",
+      "rejected": "Your application was not approved.",
+      "correction_requested": "Your application needs a correction."
+    },
+    "verification": {
+      "withdrawn": "Your farmer verification was withdrawn."
+    },
+    "account": {
+      "suspended": "Your account was suspended.",
+      "banned": "Your account was banned.",
+      "reinstated": "Your account is active again."
+    },
+    "listing": {
+      "approved": "Your listing was approved.",
+      "rejected": "Your listing was not approved.",
+      "changes_requested": "Your listing needs changes.",
+      "removed": "Your listing was removed.",
+      "photo_approved": "A photo of your listing was approved.",
+      "photo_replacement_required": "A photo of your listing must be replaced.",
+      "photo_rejected": "A photo of your listing was not accepted."
+    },
+    "report": {
+      "resolved": "Your report was looked at."
+    },
+    "message": {
+      "received": "You have a new message."
+    },
+    "demand_offer": {
+      "received": "You received a new offer on your demand request.",
+      "updated": "An offer on your demand request was changed.",
+      "withdrawn": "An offer on your demand request was withdrawn.",
+      "listing_linked": "A listing was linked to an offer.",
+      "removed": "Your offer was removed."
+    },
+    "demand_request": {
+      "removed": "Your demand request was removed."
+    },
+    "support": {
+      "reply_added": "There is a new reply on your support request.",
+      "status_changed": "Your support request has a new status.",
+      "assigned": "A support request was assigned to you."
+    }
+  },
+  "validation": {
+    "required": "Fill in this field",
+    "email": "Enter a valid email",
+    "minLength": "Enter at least {{count}} characters",
+    "maxLength": "Enter at most {{count}} characters",
+    "number": "Enter a valid number",
+    "positive": "Must be more than zero",
+    "emailTooLong": "The email is too long",
+    "passwordMin": "Use at least 8 characters",
+    "passwordMax": "The password is too long",
+    "passwordMatch": "The two passwords do not match",
+    "mobile": "Enter a Bangladesh mobile number, like 01712345678",
+    "nameTooLong": "The name is too long",
+    "termsRequired": "Tick this box to continue",
+    "tooLong": "This is too long",
+    "badCharacters": "This has characters that are not allowed",
+    "date": "Choose a date",
+    "tooMany": "Too many rows",
+    "dateTime": "Choose a date and time"
+  },
+  "dev": {
+    "title": "Design check",
+    "colours": "Colours",
+    "type": "Type scale",
+    "buttons": "Buttons",
+    "badges": "Status badges",
+    "inputs": "Inputs",
+    "skeletons": "Loading shapes",
+    "pageTitle": "Page title",
+    "sectionTitle": "Section title",
+    "body": "Body text, such as a product description.",
+    "secondary": "Secondary text or a hint.",
+    "primary": "Primary",
+    "outline": "Outline",
+    "ghost": "Ghost",
+    "destructive": "Delete",
+    "disabled": "Disabled",
+    "name": "Name",
+    "namePlaceholder": "Type your name",
+    "note": "Note",
+    "notePlaceholder": "Write here",
+    "pickOne": "Pick one",
+    "agree": "I agree to the terms",
+    "on": "On",
+    "money": "Money amount",
+    "variants": "All variants",
+    "sharedComponents": "Shared components",
+    "orderNumber": "Order number",
+    "status": "Status",
+    "states": "State pages",
+    "dialogs": "Dialogs and buttons",
+    "openConfirm": "Open confirm",
+    "openReason": "Open dialog with reason",
+    "confirmTitle": "Accept this order?",
+    "reasonTitle": "Cancel this order?",
+    "confirmBody": "The buyer will be told.",
+    "table": "Table",
+    "timeline": "Timeline",
+    "dashboard": "Dashboard",
+    "chart": "Orders",
+    "pickers": "Pickers"
+  },
+  "status": {
+    "order": {
+      "completed": "Completed",
+      "changes_proposed": "Changes proposed",
+      "awaiting_payment": "Awaiting payment",
+      "cancellation_requested": "Cancellation requested",
+      "requested": "Requested",
+      "awaiting_aggregation": "Awaiting aggregation",
+      "confirmed": "Confirmed",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "payment": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "partially_refunded": "Partially refunded",
+      "unpaid": "Unpaid",
+      "refunded": "Refunded"
+    },
+    "delivery": {
+      "delivered": "Delivered",
+      "delivery_attempted": "Delivery attempted",
+      "scheduled": "Scheduled",
+      "ready_for_pickup": "Ready for pickup",
+      "picked_up": "Picked up",
+      "in_transit": "In transit",
+      "not_scheduled": "Not scheduled",
+      "delivery_exception": "Delivery exception"
+    },
+    "acceptance": {
+      "accepted": "Accepted",
+      "auto_accepted": "Auto-accepted",
+      "pending": "Pending",
+      "not_applicable": "Not applicable",
+      "complained": "Complained"
+    },
+    "listing": {
+      "live": "Live",
+      "pending_approval": "Pending approval",
+      "changes_requested": "Changes requested",
+      "draft": "Draft",
+      "paused": "Paused",
+      "archived": "Archived",
+      "rejected": "Rejected",
+      "removed": "Removed"
+    },
+    "application": {
+      "approved": "Approved",
+      "correction_requested": "Correction requested",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "paymentTxn": {
+      "succeeded": "Succeeded",
+      "pending": "Pending",
+      "initiated": "Initiated",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
+    },
+    "refund": {
+      "processed": "Processed",
+      "requested": "Requested",
+      "approved": "Approved",
+      "failed": "Failed"
+    },
+    "payout": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "processing": "Processing",
+      "failed": "Failed",
+      "reversed": "Reversed"
+    },
+    "shipment": {
+      "delivered": "Delivered",
+      "delivery_attempted": "Delivery attempted",
+      "scheduled": "Scheduled",
+      "picked_up": "Picked up",
+      "in_transit": "In transit",
+      "delivery_exception": "Delivery exception"
+    },
+    "aiCheck": {
+      "match": "Match",
+      "uncertain": "Uncertain",
+      "pending": "Pending",
+      "mismatch": "Mismatch",
+      "failed": "Failed"
+    },
+    "demand": {
+      "open": "Open",
+      "active": "Active",
+      "locked": "Locked",
+      "expired": "Expired",
+      "closed": "Closed",
+      "withdrawn": "Withdrawn",
+      "removed": "Removed"
+    },
+    "support": {
+      "action_taken": "Action taken",
+      "resolved": "Resolved",
+      "open": "Open",
+      "waiting_on_user": "Waiting on user",
+      "under_review": "Under review",
+      "in_progress": "In progress",
+      "dismissed": "Dismissed",
+      "closed": "Closed"
+    },
+    "account": {
+      "active": "Active",
+      "pending_email_verification": "Pending email verification",
+      "deactivated": "Deactivated",
+      "suspended": "Suspended",
+      "banned": "Banned"
+    },
+    "revision": {
+      "approved": "Approved",
+      "live": "Live",
+      "pending": "In review",
+      "changes_requested": "Changes requested",
+      "draft": "Draft",
+      "superseded": "Replaced",
+      "rejected": "Rejected"
+    },
+    "report": {
+      "open": "Open",
+      "under_review": "Under review",
+      "action_taken": "Action taken",
+      "dismissed": "Dismissed"
+    },
+    "complaint": {
+      "open": "Open",
+      "farmer_responded": "Farmer replied",
+      "resolved": "Resolved"
+    },
+    "payoutMethod": {
+      "pending_verification": "Being checked",
+      "verified": "Verified",
+      "rejected": "Not accepted",
+      "superseded": "Replaced"
+    },
+    "offer": {},
+    "adminQueue": {
+      "pending_approvals": "Applications",
+      "flagged_images": "Flagged images",
+      "reports": "Reports",
+      "open_complaints": "Complaints",
+      "payment_discrepancies": "Mismatches",
+      "refunds": "Refunds",
+      "payouts": "Payouts"
+    },
+    "pool": {
+      "collecting": "Collecting orders",
+      "reached": "Enough orders",
+      "closed": "Closed"
+    },
+    "run": {
+      "planned": "Planned",
+      "dispatched": "Dispatched",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "price": {
+    "retail": "Retail price"
+  },
+  "location": {
+    "district": "District",
+    "upazila": "Upazila",
+    "pickDistrict": "Choose a district",
+    "pickUpazila": "Choose an upazila"
+  },
+  "crop": {
+    "pick": "Choose a crop",
+    "search": "Type a crop name"
+  },
+  "unit": {
+    "pick": "Choose a unit"
+  },
+  "account": {
+    "suspendedBanner": "Your account is suspended. You can look around but cannot place or change orders.",
+    "suspendedMore": "Details",
+    "saved": "Your profile is saved.",
+    "profile": "Your profile",
+    "mobileOptional": "You can leave this empty.",
+    "language": "Language",
+    "saveProfile": "Save profile",
+    "role": "Role",
+    "status": "Account status",
+    "roles": {
+      "general_user": "General user",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "admin": "Admin",
+      "logistics_operator": "Logistics"
+    },
+    "links": {
+      "addresses": "My addresses",
+      "blocks": "Blocked people",
+      "reports": "My reports",
+      "applications": "My applications",
+      "support": "Help and support",
+      "policies": "Policies"
+    },
+    "suspendedTitle": "Your account is suspended",
+    "suspendedNow": "You can look, but not order, sell or chat",
+    "suspendedExplain": "While your account is suspended you can browse and read your own records. You cannot place or change orders, sell crops or send messages.",
+    "notSuspended": "Your account is not suspended",
+    "notSuspendedExplain": "Everything works as usual.",
+    "canDo": "You can still look at crops, orders and your messages.",
+    "cannotDo": "You cannot place orders, sell, pay or chat until the account is active again.",
+    "suspendedReason": "Reason",
+    "contactSupport": "Contact support",
+    "address": {
+      "label": "Name (optional)",
+      "labelHint": "For example Home, Shop or Farm.",
+      "line": "Address",
+      "landmark": "Landmark (optional)",
+      "purpose": "Used for",
+      "purposes": {
+        "both": "Pickup and delivery",
+        "delivery": "Delivery",
+        "pickup": "Pickup"
+      },
+      "makeDefault": "Use as my main address",
+      "add": "Add an address",
+      "edit": "Edit address",
+      "archive": "Remove address",
+      "archiveTitle": "Remove this address?",
+      "archiveText": "It will no longer be offered when you order. Orders you already placed keep it.",
+      "archived": "Address removed.",
+      "saved": "Address saved.",
+      "emptyTitle": "No addresses yet",
+      "emptyText": "Add an address to use it for delivery or pickup.",
+      "default": "Main",
+      "unnamed": "Address",
+      "sheetHelp": "Fill in the address and save."
+    }
+  },
+  "auth": {
+    "login": "Log in",
+    "loginTitle": "Log in to HarvestX",
+    "loginIntro": "Welcome back. Enter your email and password.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "fullName": "Full name",
+    "mobile": "Mobile number",
+    "mobileHint": "A Bangladesh number, for example 01712345678.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "At least 8 characters. Mix letters and numbers.",
+    "strength": {
+      "1": "Weak password",
+      "2": "Fair password",
+      "3": "Strong password"
+    },
+    "forgotLink": "Forgot your password?",
+    "or": "or",
+    "noAccount": "New to HarvestX?",
+    "registerLink": "Create an account",
+    "haveAccount": "Already have an account?",
+    "registerTitle": "Create your account",
+    "registerIntro": "Join as a farmer or a buyer. You choose your role after you log in.",
+    "terms": "I agree to the terms of use and the privacy policy.",
+    "createAccount": "Create account",
+    "checkEmailTitle": "Check your email",
+    "checkEmailText": "If this email can be registered, we sent a link to it. Open the link to verify your email, then log in.",
+    "backToLogin": "Back to log in",
+    "verifyingTitle": "Verifying your email",
+    "verifying": "Please wait…",
+    "verifiedTitle": "Email verified",
+    "verifiedText": "Your email is verified. You can log in now.",
+    "verifyFailedTitle": "This link did not work",
+    "verifyExpired": "The link is wrong or has expired. Enter your email and we will send a new one.",
+    "verifyFirst": "Verify your email first. We can send the link again.",
+    "resendLink": "Send the link again",
+    "resendDone": "If this email has an account that is not verified yet, we sent a new link.",
+    "forgotTitle": "Forgot your password?",
+    "forgotIntro": "Enter your email. We will send a link to choose a new password.",
+    "sendResetLink": "Send reset link",
+    "forgotDone": "If this email has an account, we sent a link to reset the password.",
+    "resetTitle": "Choose a new password",
+    "resetIntro": "Pick a password you do not use anywhere else.",
+    "resetSubmit": "Save new password",
+    "resetDoneTitle": "Password changed",
+    "resetDoneText": "Your password is changed and you were logged out everywhere. Log in with the new password.",
+    "resetInvalidTitle": "This link did not work",
+    "resetInvalid": "The reset link is wrong or has expired."
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "role": {
+      "general_user": "Browse the market, or apply to become a farmer or buyer.",
+      "farmer": "Your orders, listings and payouts at a glance.",
+      "buyer": "Browse the market and place orders.",
+      "admin": "Run the platform.",
+      "logistics_operator": "Run deliveries."
+    },
+    "browseCrops": "Browse crops"
+  },
+  "landing": {
+    "title": "From the farmer’s field to the buyer’s hands",
+    "subtitle": "Buy fresh crops straight from farmers in your district, or sell yours.",
+    "ctaFarmer": "I want to sell",
+    "ctaBuyer": "I want to buy",
+    "haveAccount": "Already have an account?",
+    "whatTitle": "What HarvestX gives you",
+    "stepsTitle": "How it works",
+    "stepNumber": "{{n, number}}",
+    "points": {
+      "district": {
+        "title": "Farmers by district",
+        "text": "Farmers list their crops by district, so you buy from people near the field."
+      },
+      "bulk": {
+        "title": "Order in bulk",
+        "text": "Buyers order large quantities at a clear price, with no middle layers."
+      },
+      "delivery": {
+        "title": "Delivery handled",
+        "text": "We plan the pickup and delivery, so you do not have to."
+      }
+    },
+    "steps": {
+      "one": {
+        "title": "Create an account",
+        "text": "Register and verify your email. It takes a minute."
+      },
+      "two": {
+        "title": "List or order",
+        "text": "Farmers list their crops. Buyers find them and place an order."
+      },
+      "three": {
+        "title": "Pay and receive",
+        "text": "Pay safely on the site. The crop is picked up and delivered."
+      }
+    }
+  },
+  "staff": {
+    "groups": {
+      "overview": "Overview",
+      "people": "People",
+      "listings": "Listings",
+      "communication": "Communication",
+      "money": "Orders and money",
+      "catalogue": "Catalogue and settings",
+      "logistics": "Logistics"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "logisticsDashboard": "Logistics dashboard",
+      "users": "Users",
+      "staff": "Staff",
+      "applications": "Applications",
+      "audit": "Audit log",
+      "listings": "Listings",
+      "flaggedImages": "Flagged images",
+      "demand": "Demand",
+      "reports": "Reports",
+      "maskingEvents": "Masked content",
+      "support": "Support",
+      "orders": "Orders",
+      "cancellations": "Cancellation requests",
+      "refunds": "Refunds",
+      "latePayments": "Late payments",
+      "complaints": "Complaints",
+      "payoutMethods": "Payout methods",
+      "settlements": "Settlements",
+      "payouts": "Payouts",
+      "reconciliation": "Reconciliation",
+      "reportsExport": "Report downloads",
+      "crops": "Crops",
+      "units": "Units",
+      "locations": "Locations",
+      "markets": "Markets",
+      "priceEntries": "Price entries",
+      "settings": "Settings",
+      "policies": "Policies",
+      "promotions": "Promotions",
+      "coverage": "Delivery coverage",
+      "aggregation": "Aggregation",
+      "deliveryOrders": "Delivery orders",
+      "pools": "Pools",
+      "partners": "Partners",
+      "runs": "Pickup runs",
+      "shipments": "Shipments"
+    }
+  },
+  "fileUploader": {
+    "wrongType": "{{name}}: only JPEG, PNG or WebP photos are allowed.",
+    "tooLarge": "{{name}} is too big. The most is {{max}}.",
+    "tooMany": "You can add at most {{count}} files.",
+    "rules": "{{types}} photos, up to {{max}} each",
+    "takePhoto": "Take or choose a photo",
+    "choose": "Choose a file",
+    "retry": "Try {{name}} again",
+    "remove": "Remove {{name}}",
+    "uploading": "Sending {{name}}",
+    "done": "Sent"
+  },
+  "applications": {
+    "noneTitle": "You have not applied yet",
+    "noneText": "Apply to sell crops as a farmer or to buy as a business.",
+    "kind": {
+      "farmer": "Farmer application",
+      "buyer": "Buyer application"
+    },
+    "statusText": {
+      "pending": "We are looking at your application. We will tell you the result.",
+      "approved": "Your application was approved.",
+      "rejected": "Your application was not approved.",
+      "correction_requested": "Please fix what we asked and send it again."
+    },
+    "reason": "Reason",
+    "submittedAt": "Sent",
+    "decidedAt": "Decided",
+    "fixAndResubmit": "Fix and send again",
+    "applyAgain": "Apply again",
+    "applyTitle": "Apply",
+    "applyIntro": "Choose how you want to use HarvestX.",
+    "pendingNotice": "Your application is being looked at. You can apply again after the result.",
+    "choose": {
+      "farmer": {
+        "title": "I am a farmer",
+        "text": "Sell your crops to buyers. We check your farmer card first.",
+        "button": "Apply as a farmer"
+      },
+      "buyer": {
+        "title": "I am a buyer",
+        "text": "Buy crops for your shop, restaurant or business.",
+        "button": "Apply as a buyer"
+      }
+    },
+    "historyTitle": "My applications",
+    "emptyTitle": "No applications",
+    "emptyText": "You have not sent an application.",
+    "cardEnding": "Card ending {{last4}}",
+    "businessType": {
+      "wholesaler": "Wholesaler",
+      "retailer": "Retailer",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel",
+      "other": "Other"
+    },
+    "submitted": "Your application is sent.",
+    "send": "Send application",
+    "cardNumberInvalid": "Enter 6 to 20 digits",
+    "frontRequired": "Add a photo of the front of your farmer card",
+    "farmer": {
+      "title": "Apply as a farmer",
+      "intro": "Four short steps. It takes about five minutes.",
+      "steps": {
+        "details": "Your details",
+        "location": "Your place",
+        "photos": "Card photos",
+        "review": "Check and send"
+      },
+      "farmAddress": "Farm address",
+      "farmAddressHint": "Village, union or any place people know.",
+      "cardNumber": "Farmer card number",
+      "cardNumberHint": "Digits only. Only the last four digits are shown after you send.",
+      "photosHelp": "Take clear photos of your farmer card. The whole card must be in the picture.",
+      "cardFront": "Card front",
+      "cardBack": "Card back (optional)",
+      "reviewHelp": "Check everything, then send."
+    },
+    "buyer": {
+      "title": "Apply as a buyer",
+      "intro": "Tell us about your business.",
+      "business": "Business",
+      "businessName": "Business name",
+      "businessType": "Business type",
+      "pickType": "Choose a type",
+      "contactPerson": "Contact person",
+      "mobile": "Business mobile number",
+      "location": "Place",
+      "addressLine": "Business address",
+      "documents": "Documents (optional)",
+      "documentsHelp": "A trade license or other papers help us approve faster.",
+      "tradeLicense": "Trade license",
+      "otherDocuments": "Other documents"
+    }
+  },
+  "policies": {
+    "title": "Policies",
+    "intro": "The rules for cancelling, changing quantities and paying farmers.",
+    "emptyTitle": "No policies yet",
+    "emptyText": "The policies are not published yet.",
+    "kind": {
+      "cancellation": "Cancellation",
+      "adjustment": "Quantity change",
+      "settlement": "Settlement and payouts"
+    },
+    "version": "Version {{version}}",
+    "effectiveFrom": "In effect from"
+  },
+  "admin": {
+    "applications": {
+      "title": "Applications",
+      "subtitle": "Farmer and buyer applications, oldest first.",
+      "allStatuses": "All statuses",
+      "allKinds": "All kinds",
+      "kind": "Kind",
+      "status": "Status",
+      "emptyTitle": "No applications",
+      "emptyText": "No application matches these filters.",
+      "applicant": "Applicant",
+      "applicantTitle": "Applicant",
+      "formTitle": "Application details",
+      "email": "Email",
+      "mobile": "Mobile number",
+      "fullName": "Full name",
+      "place": "Place",
+      "address": "Address",
+      "documents": "Documents",
+      "noDocuments": "No documents were sent.",
+      "openDocument": "Open",
+      "docType": {
+        "farmer_card_front": "Farmer card, front",
+        "farmer_card_back": "Farmer card, back",
+        "trade_license": "Trade license",
+        "other": "Other document"
+      },
+      "decision": "Decision",
+      "submittedOn": "Sent",
+      "decisionHelp": "Check the details and the documents, then decide.",
+      "decided": "This application has been decided.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "requestCorrection": "Ask for a correction",
+      "approveTitle": "Approve this application?",
+      "approveText": {
+        "farmer": "The applicant becomes a farmer and can sell crops.",
+        "buyer": "The applicant becomes a buyer and can place orders."
+      },
+      "rejectTitle": "Reject this application?",
+      "rejectText": "The applicant is told it was not approved, with your reason.",
+      "correctionTitle": "Ask for a correction?",
+      "correctionText": "The applicant is told what to fix and can send the application again.",
+      "approved": "Application approved",
+      "rejected": "Application rejected",
+      "correctionSent": "Correction requested"
+    },
+    "permissions": {
+      "approvals": "Approve applications",
+      "listing_moderation": "Review listings",
+      "reports": "Handle reports and support",
+      "refunds": "Refunds and complaints",
+      "payouts": "Payouts",
+      "price_entries": "Price entries",
+      "master_data": "Crops, units and places",
+      "settings": "Settings and policies",
+      "reconciliation": "Reconciliation and reports",
+      "logistics": "Logistics",
+      "user_management": "Users and staff",
+      "audit_view": "Audit log"
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Every account, newest first.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "joined": "Joined",
+      "searchPlaceholder": "Search by name or email",
+      "allRoles": "All roles",
+      "allStatuses": "All statuses",
+      "emptyTitle": "No users",
+      "emptyText": "No account matches these filters.",
+      "mobile": "Mobile number",
+      "language": "Language",
+      "languages": {
+        "bn": "Bengali",
+        "en": "English"
+      },
+      "emailVerified": "Email verified",
+      "lastLogin": "Last login",
+      "verifiedFarmer": "Verified as farmer",
+      "business": "Business",
+      "contactPerson": "Contact person",
+      "businessMobile": "Business mobile",
+      "profile": "Profile",
+      "history": "Restriction history",
+      "noHistory": "This account has never been suspended or banned.",
+      "restriction": {
+        "suspend": "Suspended",
+        "ban": "Banned",
+        "reinstate": "Reinstated"
+      },
+      "actionsTitle": "Actions",
+      "staffNote": "Staff accounts are deactivated on the Staff page.",
+      "noActions": "No action is possible in the current state.",
+      "actions": {
+        "suspend": {
+          "button": "Suspend",
+          "title": "Suspend this account?",
+          "text": "{{name}} can still log in and read, but cannot place or change orders. Orders in progress continue. They are told the reason.",
+          "done": "Account suspended."
+        },
+        "ban": {
+          "button": "Ban",
+          "title": "Ban this account?",
+          "text": "{{name}} is logged out everywhere and cannot log in again until reinstated. They are told the reason.",
+          "done": "Account banned."
+        },
+        "reinstate": {
+          "button": "Reinstate",
+          "title": "Reinstate this account?",
+          "text": "{{name}} can use the account again. They are told the reason.",
+          "done": "Account reinstated."
+        },
+        "withdraw-verification": {
+          "button": "Withdraw verification",
+          "title": "Withdraw farmer verification?",
+          "text": "{{name}} becomes a general user and can no longer sell. Their listings stop showing. They are told the reason.",
+          "done": "Verification withdrawn."
+        }
+      }
+    },
+    "staff": {
+      "title": "Staff",
+      "subtitle": "Admin and logistics accounts and what each may do.",
+      "create": "Add staff",
+      "createTitle": "Add a staff member",
+      "createText": "They get an email with a link to set a password.",
+      "created": "Staff account created.",
+      "fullName": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "permissions": "Permissions",
+      "noPermissions": "None",
+      "actions": "Actions",
+      "editPermissions": "Edit permissions",
+      "permissionsSaved": "Permissions saved.",
+      "emptyTitle": "No staff",
+      "emptyText": "No staff account yet.",
+      "deactivate": {
+        "button": "Deactivate",
+        "title": "Deactivate this account?",
+        "text": "{{name}} will be logged out and cannot log in. You can reactivate the account later. You may add a reason.",
+        "done": "Account deactivated."
+      },
+      "reactivate": {
+        "button": "Reactivate",
+        "title": "Reactivate this account?",
+        "text": "{{name}} can log in again. You may add a reason.",
+        "done": "Account reactivated."
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "subtitle": "Who changed what, newest first.",
+      "time": "Time",
+      "actor": "Who",
+      "actorPlaceholder": "User id",
+      "actorInvalid": "This is not a valid user id",
+      "actorTypes": {
+        "user": "User",
+        "system": "System"
+      },
+      "action": "Action",
+      "entity": "Record",
+      "entityType": "Record type",
+      "entityId": "Record id",
+      "allEntityTypes": "All record types",
+      "from": "From date",
+      "to": "To date",
+      "rangeInvalid": "The end date is before the start date",
+      "apply": "Apply filters",
+      "clear": "Clear",
+      "reason": "Reason",
+      "ip": "IP address",
+      "before": "Before",
+      "after": "After",
+      "noValues": "Nothing recorded.",
+      "emptyTitle": "No entries",
+      "emptyText": "No entry matches these filters.",
+      "entityTypes": {
+        "user": "User",
+        "role_application": "Application",
+        "listing": "Listing",
+        "listing_revision": "Listing change",
+        "listing_photo": "Listing photo",
+        "conversation": "Chat",
+        "message": "Message",
+        "report": "Report",
+        "aggregation_threshold": "Aggregation threshold",
+        "aggregation_pool": "Aggregation pool",
+        "order": "Order",
+        "order_change_proposal": "Order change",
+        "cancellation_request": "Cancellation request",
+        "payment": "Payment",
+        "invoice": "Invoice",
+        "refund": "Refund",
+        "shipment": "Shipment",
+        "delivery_run": "Pickup run",
+        "complaint": "Complaint",
+        "payout_method": "Payout method",
+        "settlement": "Settlement",
+        "payout": "Payout",
+        "price_entry": "Price entry",
+        "demand_request": "Demand request",
+        "demand_offer": "Demand offer",
+        "support_request": "Support request",
+        "business_setting": "Setting",
+        "policy_document": "Policy",
+        "promotion": "Promotion",
+        "reconciliation_item": "Reconciliation item",
+        "district": "District",
+        "upazila": "Upazila",
+        "market": "Market",
+        "crop": "Crop",
+        "unit": "Unit",
+        "service_area": "Service area",
+        "delivery_route": "Delivery route",
+        "delivery_partner": "Delivery partner"
+      }
+    },
+    "listings": {
+      "title": "Listings",
+      "subtitle": "Listings waiting for review come first, oldest first.",
+      "crop": "Crop",
+      "status": "Status",
+      "waiting": "Waiting since",
+      "nothingWaiting": "Nothing waiting",
+      "updated": "Last change",
+      "allStatuses": "All statuses",
+      "anyReview": "Any review state",
+      "waitingOnly": "Waiting for review",
+      "notWaiting": "Not waiting",
+      "emptyTitle": "No listings",
+      "emptyText": "No listing matches these filters.",
+      "compareTitle": "Version waiting for review",
+      "currentVersion": "Current version",
+      "liveVersion": "Live version",
+      "newVersion": "New version",
+      "noLive": "No approved version yet",
+      "changed": "Changed",
+      "notSet": "Not set",
+      "photoCount": "{{n}} photos",
+      "noPhotos": "No photos",
+      "photos": "Photos",
+      "fields": {
+        "crop": "Crop",
+        "variety": "Variety",
+        "description": "Description",
+        "district": "District",
+        "upazila": "Upazila",
+        "pickup_area": "Pickup area",
+        "packaging": "Packaging",
+        "photos": "Photos"
+      },
+      "listingInfo": "Stock and price",
+      "askingPrice": "Asking price",
+      "stock": "Stock",
+      "minPurchase": "Smallest order",
+      "availableFrom": "Available from",
+      "grade": "Grade",
+      "adminNote": "Staff note",
+      "submittedAt": "Sent for review",
+      "actions": "Decision",
+      "decisionHelp": "Approve to show this version to buyers. Send it back with a reason the farmer can act on.",
+      "approveBlocked": "A photo in this version was refused. Decide on the photo first.",
+      "noDecision": "Nothing is waiting for a decision on this listing.",
+      "approve": "Approve",
+      "requestChanges": "Ask for changes",
+      "reject": "Reject",
+      "remove": "Remove listing",
+      "removeHelp": "Removing hides the listing from buyers. Open orders are not changed.",
+      "rejectTitle": "Reject this version?",
+      "rejectText": "The farmer is told why. A live version stays live; a first submission is rejected.",
+      "changesTitle": "Ask the farmer for changes?",
+      "changesText": "The farmer reads your reason and can send the listing again.",
+      "removeTitle": "Remove this listing?",
+      "removeText": "Buyers will not see it. The farmer is told why. This is recorded in the audit log.",
+      "done": {
+        "approve": "Version approved",
+        "reject": "Version rejected",
+        "request-changes": "Changes requested",
+        "remove": "Listing removed"
+      }
+    },
+    "photos": {
+      "title": "Flagged images",
+      "subtitle": "Photos the automatic check doubted, or the farmer sent for a person to look at.",
+      "automated": "Automated check",
+      "automatedHelp": "The photo check is automatic and only a guide. You make the decision.",
+      "seenAs": "Seen as: {{crop}}",
+      "gpsMissing": "No GPS",
+      "gpsPresent": "GPS present",
+      "sentByFarmer": "Sent by the farmer",
+      "decision": {
+        "approved": "Approved",
+        "replacement_required": "Replacement required",
+        "rejected": "Rejected"
+      },
+      "viewListing": "Open the listing",
+      "approve": "Approve photo",
+      "replace": "Ask for a new photo",
+      "reject": "Reject photo",
+      "emptyTitle": "No flagged images",
+      "emptyText": "Every photo has been looked at.",
+      "done": {
+        "approved": "Photo approved",
+        "replacement_required": "New photo requested",
+        "rejected": "Photo rejected"
+      },
+      "dialog": {
+        "approved": {
+          "title": "Approve this photo?",
+          "text": "The photo can be used. You may add a note.",
+          "confirm": "Approve photo"
+        },
+        "replacement_required": {
+          "title": "Ask for a new photo?",
+          "text": "The farmer must replace the photo. A version waiting for review goes back to the farmer.",
+          "confirm": "Ask for a new photo"
+        },
+        "rejected": {
+          "title": "Reject this photo?",
+          "text": "This rejects the listing: buyers no longer see it and the farmer must send it again. If the photo is only in an edit that is not approved yet, only that edit is rejected.",
+          "confirm": "Reject photo"
+        }
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "What users reported, oldest first.",
+      "target": "About",
+      "reason": "Reason",
+      "reporter": "Reported by",
+      "status": "Status",
+      "sent": "Sent",
+      "allStatuses": "All statuses",
+      "allTypes": "All kinds",
+      "emptyTitle": "No reports",
+      "emptyText": "No report matches these filters.",
+      "reportTitle": "Report",
+      "sentBy": "Sent by {{name}}",
+      "note": "Note from the reporter",
+      "outcome": "Decision",
+      "handledAt": "Closed",
+      "targetTitle": "What was reported",
+      "targetGone": "This record is no longer there.",
+      "messageText": "Message",
+      "sentAt": "Sent",
+      "wasMasked": "Contact details hidden",
+      "maskingCount": "Times content was masked",
+      "quantity": "Quantity",
+      "requiredBy": "Needed by",
+      "notes": "Notes",
+      "price": "Price",
+      "availableOn": "Available on",
+      "open": {
+        "user": "Open the user",
+        "listing": "Open the listing",
+        "demand": "Open demand actions"
+      },
+      "actions": "Actions",
+      "startReview": "Start review",
+      "startHelp": "Mark this report as being looked at.",
+      "started": "Review started",
+      "readChat": "Read full chat",
+      "readChatHelp": "Only this message is shown now. Reading the whole chat is recorded.",
+      "readChatTitle": "Read the full chat?",
+      "readChatText": "Say why you need to read it. Your name, the reason and the time are saved in the audit log.",
+      "recordedWarning": "This read is recorded. Read only what you need.",
+      "readReason": "Reason",
+      "readReasonHint": "At least 10 characters.",
+      "reasonShort": "Give a reason of at least 10 characters",
+      "resolve": "Resolve report",
+      "resolveHelp": "Close the report and tell the reporter what was decided. Take any action on the user, listing or demand first.",
+      "resolveTitle": "Resolve this report",
+      "resolveText": "The reporter reads the outcome you write.",
+      "resolution": "What was decided",
+      "resolutions": {
+        "action_taken": "Action taken",
+        "dismissed": "Dismissed, no action needed"
+      },
+      "outcomeLabel": "Outcome",
+      "outcomeHint": "A short note for the reporter.",
+      "resolved": "Report closed",
+      "closed": "This report is closed.",
+      "chatTitle": "Full chat",
+      "recordedNotice": "Every page you read is recorded in the audit log.",
+      "noMessages": "No messages.",
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "unknownSender": "Unknown sender",
+      "reportedMessage": "Reported message",
+      "loadMoreHelp": "Loading more is recorded again."
+    },
+    "masking": {
+      "title": "Masked content",
+      "subtitle": "How often a user's text had a phone number, email or link hidden. Most first.",
+      "user": "User",
+      "count": "Times",
+      "kinds": "What was hidden",
+      "contexts": "Where",
+      "last": "Last time",
+      "since": "Since (day)",
+      "emptyTitle": "Nothing masked",
+      "emptyText": "No content was masked in this period.",
+      "kind": {
+        "email": "Email",
+        "url": "Link",
+        "phone": "Phone number"
+      },
+      "context": {
+        "message": "Chat",
+        "listing_description": "Listing",
+        "order_note": "Order note",
+        "demand": "Demand request",
+        "offer": "Offer"
+      }
+    },
+    "demand": {
+      "title": "Remove demand content",
+      "subtitle": "Take down a demand request or an offer. Open it from a report, or paste its id.",
+      "formTitle": "What to remove",
+      "kind": "Kind",
+      "kinds": {
+        "request": "Demand request",
+        "offer": "Offer"
+      },
+      "idLabel": "Id",
+      "idHint": "The id is in the report link.",
+      "idInvalid": "This id has the wrong format",
+      "remove": "Remove",
+      "done": {
+        "request": "Demand request removed",
+        "offer": "Offer removed"
+      },
+      "confirm": {
+        "request": {
+          "title": "Remove this demand request?",
+          "text": "Its offers are removed too and the people involved are told why. This is recorded in the audit log."
+        },
+        "offer": {
+          "title": "Remove this offer?",
+          "text": "The farmer is told why. This is recorded in the audit log."
+        }
+      }
+    }
+  },
+  "browse": {
+    "title": "Browse crops",
+    "subtitle": "Fresh crops from verified farmers",
+    "searchPlaceholder": "Search a crop",
+    "filters": "Filters",
+    "filtersHelp": "Narrow the list by place and crop.",
+    "clear": "Clear",
+    "apply": "Show results",
+    "crop": "Crop",
+    "priceOnRequest": "Price on request",
+    "available": "Available",
+    "verified": "Verified farmer",
+    "empty": "No listings found",
+    "emptyHelp": "Try another search or remove a filter.",
+    "noPhoto": "No photo",
+    "showPhoto": "Show photo {{n}}",
+    "upazilaTitle": "Listings in this upazila",
+    "upazilaNamed": "Listings in {{name}}",
+    "marketPrices": "Market prices",
+    "noRetailPrices": "No recent price information",
+    "kg": "kg",
+    "details": "Details",
+    "minOrder": "Minimum order",
+    "grade": "Grade",
+    "gradeByFarmer": "set by the farmer",
+    "harvestDate": "Harvest date",
+    "packaging": "Packaging",
+    "location": "Location",
+    "farmer": "Farmer",
+    "moreActions": "More actions",
+    "report": "Report listing",
+    "buyerPanel": "Order from this farmer",
+    "deliverTo": "Deliver to",
+    "pickAddress": "Choose an address",
+    "noAddress": "No delivery address yet",
+    "noAddressHelp": "Add an address to check if we deliver there.",
+    "addAddress": "Add an address",
+    "delivered": "We deliver to this address",
+    "notDelivered": "Not delivered here yet",
+    "feeGuide": "Delivery fee guide",
+    "feeGuideNote": "The final fee is set for each order.",
+    "deliveryCheckFailed": "Could not check delivery. Try again.",
+    "aggregation": "District order total",
+    "aggregationHelp": "Orders in your district are added up to reach the delivery minimum.",
+    "chat": "Chat with farmer",
+    "order": "Order",
+    "applyHint": "Only approved buyers can chat with farmers and order. Apply to become a buyer.",
+    "applyAsBuyer": "Apply as a buyer",
+    "reasons": {
+      "PICKUP_AREA_NOT_COVERED": "We do not collect from the farmer’s area yet.",
+      "DELIVERY_AREA_NOT_COVERED": "We do not deliver to this address area yet.",
+      "ROUTE_NOT_SUPPORTED": "This route is not available yet."
+    },
+    "packagingTypes": {
+      "sack": "Sack",
+      "crate": "Crate",
+      "bag": "Bag",
+      "carton": "Carton",
+      "bundle": "Bundle",
+      "loose": "Loose",
+      "other": "Other"
+    }
+  },
+  "prices": {
+    "title": "Crop prices",
+    "subtitle": "Prices per kg from three sources. These are estimates, not offers.",
+    "empty": "No price information yet",
+    "farmGate": "Farm-gate price",
+    "dhakaRetail": "Dhaka retail price",
+    "harvestx": "HarvestX median asking price",
+    "noData": "No recent data",
+    "source": "Source",
+    "estimate": "Estimate",
+    "listingCount": "{{count}} listings",
+    "cropSubtitle": "Per kg. Estimates from recent data.",
+    "chartTitle": "Price per kg",
+    "perKg": "Price per kg",
+    "earningsTitle": "What a farmer could earn",
+    "quantityLabel": "Quantity (kg)",
+    "quantityInvalid": "Enter a quantity from 0.001 to 1,000,000 kg, up to 3 decimals.",
+    "sampleQuantity": "Showing a sample of {{kg}} kg. Enter your own quantity.",
+    "traditional": "Traditional market",
+    "gross": "Sale value",
+    "weightDeduction": "Weight deduction",
+    "commission": "Commission",
+    "transport": "Transport",
+    "net": "Farmer receives",
+    "assumptions": "Assumptions",
+    "estimateNote": "This is an estimate from market data and settings. It is not a recommendation.",
+    "assumption": {
+      "weight_deduction_pct": "Weight deduction (%)",
+      "traditional_commission_pct": "Traditional commission (%)",
+      "traditional_transport_per_kg": "Traditional transport (৳ per kg)",
+      "harvestx_commission_pct": "HarvestX commission (%)",
+      "default_sample_kg": "Sample quantity (kg)"
+    }
+  },
+  "reports": {
+    "sent": "Report sent. Thank you.",
+    "help": "Tell us what is wrong. Staff will look at it.",
+    "reason": "Reason",
+    "note": "More details (optional)",
+    "send": "Send report",
+    "title": {
+      "default": "Report",
+      "listing": "Report this listing",
+      "message": "Report this message",
+      "user": "Report this user"
+    },
+    "reasons": {
+      "misleading": "Misleading",
+      "abusive": "Abusive",
+      "suspicious": "Suspicious",
+      "spam": "Spam",
+      "other": "Other"
+    },
+    "mySubtitle": "What you reported and what staff decided",
+    "emptyTitle": "No reports",
+    "emptyText": "Reports you send will appear here.",
+    "outcome": "Decision",
+    "sentAt": "Sent",
+    "target": {
+      "listing": "Listing",
+      "message": "Message",
+      "user": "User",
+      "demand_request": "Demand request",
+      "demand_offer": "Offer"
+    }
+  },
+  "farmerListings": {
+    "title": "My listings",
+    "subtitle": "Your crops, their stock and their review status",
+    "new": "New listing",
+    "comingSoon": "Available in a coming update",
+    "empty": "You have no listings yet",
+    "emptyHelp": "Your listings will appear here once you create them.",
+    "noneOnPage": "None on this page",
+    "noneOnPageHelp": "Look at the other pages: this list shows a few listings at a time.",
+    "tabs": {
+      "all": "All",
+      "live": "Live",
+      "pending": "Pending",
+      "drafts": "Drafts",
+      "needsChanges": "Needs changes",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "price": "Price",
+    "priceNotSet": "Not set",
+    "stock": "Stock",
+    "outOfStock": "Out of stock",
+    "availableFrom": "Available from",
+    "open": "Open",
+    "viewPublic": "See as buyer",
+    "untitled": "New listing",
+    "edit": "Edit",
+    "adminNote": "Note from the reviewer",
+    "pendingChanges": "Changes waiting for review",
+    "pendingChangesHelp": "Buyers still see the live version. The new version replaces it when it is approved.",
+    "liveVersion": "Live version",
+    "newVersion": "New version",
+    "content": "Listing details",
+    "reviewReason": "Reviewer’s reason",
+    "aiAutomated": "Photo checks are automatic and only a guide. A reviewer makes the decision.",
+    "aiSaw": "Seen as: {{crop}}",
+    "aiSummary": "Automatic check",
+    "aiSummaryValue": {
+      "ok": "No problem found",
+      "flagged": "Needs a look",
+      "check_failed": "Check did not finish"
+    },
+    "imageDecision": {
+      "approved": "Photo approved",
+      "refused": "Photo refused",
+      "rejected": "Photo refused",
+      "flagged": "Photo flagged"
+    },
+    "crop": "Crop",
+    "variety": "Variety",
+    "description": "Description",
+    "place": "Place",
+    "pickupArea": "Pickup area",
+    "packaging": "Packaging",
+    "submittedAt": "Sent for review",
+    "publishedAt": "Published",
+    "minPurchase": "Smallest order",
+    "grade": "Grade",
+    "gradeValue": {
+      "A": "Grade A",
+      "B": "Grade B",
+      "C": "Grade C"
+    },
+    "stockAndPrice": "Stock and price",
+    "adjustStock": "Adjust stock",
+    "stockHistory": "Stock history",
+    "noMovements": "No stock changes yet",
+    "movementReason": {
+      "manual": "Changed by you",
+      "reserve": "Reserved for an order",
+      "release": "Returned from an order"
+    },
+    "stockSaved": "Stock updated",
+    "actions": "Actions",
+    "actionHelp": {
+      "live": "Pause to hide this listing from buyers. Open orders are not affected.",
+      "paused": "Buyers cannot see a paused listing. Resume to show it again.",
+      "default": "Archive a listing you no longer sell. Open orders are not affected."
+    },
+    "pause": "Pause",
+    "resume": "Resume",
+    "archive": "Archive",
+    "paused": "Listing paused",
+    "resumed": "Listing is live again",
+    "archived": "Listing archived",
+    "confirmPause": {
+      "title": "Pause this listing?",
+      "body": "Buyers will not see it until you resume. Open orders are not changed."
+    },
+    "confirmArchive": {
+      "title": "Archive this listing?",
+      "body": "It will be closed for good and cannot be sold again. Open orders are not changed."
+    },
+    "stockDialog": {
+      "title": "Adjust stock",
+      "help": "Add stock you harvested or remove what is no longer there.",
+      "add": "Add",
+      "remove": "Remove",
+      "amount": "Amount",
+      "amountIn": "Amount ({{unit}})",
+      "reason": "Reason",
+      "reasonHint": "For example: new harvest, spoilage, sold elsewhere.",
+      "save": "Save stock"
+    }
+  },
+  "newListing": {
+    "title": "New listing",
+    "subtitle": "Four short steps. You can come back to a draft later.",
+    "steps": {
+      "crop": "Crop",
+      "details": "Quantity and price",
+      "photos": "Photos",
+      "review": "Review"
+    },
+    "crop": "Crop",
+    "variety": "Variety",
+    "varietyHint": "For example Diamond or Cardinal. Optional.",
+    "description": "Description",
+    "maskingNote": "Do not write phone numbers, links or email addresses. They are hidden automatically, and all chats happen inside HarvestX.",
+    "unit": "Unit",
+    "unitHint": "You cannot change the unit after you send the listing for review.",
+    "quantity": "Quantity for sale",
+    "minOrder": "Smallest order",
+    "price": "Asking price per unit (৳)",
+    "priceHint": "Leave empty if the price is negotiable.",
+    "negotiable": "Price negotiable",
+    "grade": "Grade",
+    "gradeHint": "Your own grading. Optional.",
+    "gradeNone": "Not set",
+    "harvestDate": "Harvest or available date",
+    "harvestDateHint": "When the crop is ready.",
+    "location": "Where the crop is",
+    "pickupArea": "Pickup area",
+    "pickupAreaHint": "A village or landmark. Optional.",
+    "packaging": "Packaging",
+    "packagingHint": "If you pack the crop, say how heavy each pack is. Optional.",
+    "packagingType": "Pack type",
+    "packagingWeight": "Weight of one (kg)",
+    "packagingAdd": "Add packaging",
+    "packagingRemove": "Remove this packaging",
+    "photosHelp": "Add clear photos of the crop. At least one is needed. An automatic check compares each photo with the crop name.",
+    "photosRequired": "Add at least one photo to continue.",
+    "photoCount": "{{count}} photo(s)",
+    "flaggedNote": "The automatic check was unsure about a photo. You can still send the listing, but the review may take longer.",
+    "submitHelp": "After you send it, our team reviews the listing. It goes live once approved.",
+    "next": "Next",
+    "submit": "Send for review",
+    "submitted": "Your listing was sent for review",
+    "masked": "Some contact details or links were hidden from your text."
+  },
+  "listingPhotos": {
+    "rules": "{{types}} photos, up to {{max}} each, at most {{count}} photos.",
+    "camera": "Take a photo",
+    "gallery": "Choose from gallery",
+    "full": "You have added the most photos allowed ({{count}}).",
+    "tooLarge": "This photo is still bigger than {{max}} after shrinking. Choose a smaller one.",
+    "alt": "Crop photo",
+    "automated": "Automatic check",
+    "remove": "Delete this photo",
+    "waiting": "Waiting to send",
+    "flaggedNote": "The check was unsure. You can still send the listing; the review may take longer.",
+    "moveEarlier": "Move photo {{position}} earlier",
+    "moveLater": "Move photo {{position}} later",
+    "recheck": "Check again",
+    "rechecking": "Checking...",
+    "sendToReview": "Send to review",
+    "sentToReview": "Sent to our team for a look."
+  },
+  "editListing": {
+    "title": "Edit listing",
+    "nothingChanged": "Nothing was changed.",
+    "savedNow": "Saved. The changes are live now.",
+    "savedReview": "Saved. Changes to the crop details wait for review.",
+    "nowTitle": "Changes that apply now",
+    "nowHelp": "Quantity, smallest order, price, grade and date change at once. No review is needed.",
+    "reviewTitle": "Changes that need review",
+    "reviewHelp": "Crop, variety, description, place, packaging and photos are checked by our team. Buyers keep seeing the live version until the new one is approved.",
+    "save": "Save changes",
+    "photosTitle": "Photos",
+    "photosHelp": "Adding, removing or reordering photos is a change that needs review.",
+    "reorderNeedsChange": "You can change the photo order after you change a detail or a photo.",
+    "submitTitle": "Send for review",
+    "needsReview": "These changes are not live yet",
+    "needsReviewLive": "The live version stays visible to buyers until our team approves the new one.",
+    "needsReviewFirst": "The listing goes live once our team approves it.",
+    "nothingToSend": "Nothing is waiting for review.",
+    "saveFirst": "Save your changes first, then send them for review.",
+    "replacesPending": "This replaces the version that is waiting for review now."
+  },
+  "chat": {
+    "subtitle": "Your talks with farmers and buyers",
+    "emptyTitle": "No chats yet",
+    "emptyBuyer": "Open a crop and choose \"Chat with farmer\" to start.",
+    "emptyFarmer": "When a buyer writes to you about a crop, the chat appears here.",
+    "aboutListing": "About: {{crop}}",
+    "aboutOffer": "About your offer: {{crop}}",
+    "unreadCount": "{{count}} unread",
+    "allChats": "All chats",
+    "messages": "Messages",
+    "messageLabel": "Write a message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "sending": "Sending…",
+    "retry": "Send again",
+    "discard": "Remove",
+    "noMessages": "No messages yet. Say hello.",
+    "loadOlder": "Load older messages",
+    "masked": "Contact details were hidden. Keep contact inside HarvestX.",
+    "maskingNote": "Phone numbers, emails and links are hidden. Keep all talk inside HarvestX.",
+    "messageActions": "Message options",
+    "reportMessage": "Report this message",
+    "moreActions": "More options",
+    "reportUser": "Report this user",
+    "blockUser": "Block this user",
+    "blockTitle": "Block {{name}}?",
+    "blockText": "You will not be able to message each other. You can unblock them any time from your account.",
+    "blocked": "User blocked.",
+    "unblocked": "User unblocked.",
+    "unblock": "Unblock",
+    "youBlocked": "You blocked {{name}}. Unblock to send messages.",
+    "offerTerms": "Offer:",
+    "viewListing": "View the listing",
+    "listingNotLive": "This listing is not open now.",
+    "makeOrder": "Make an order",
+    "draftErrors": {
+      "OFFER_LISTING_REQUIRED": "You can order after the farmer links a listing to this offer.",
+      "LISTING_NOT_AVAILABLE": "This listing is not open for orders now.",
+      "OFFER_NOT_FOUND": "This offer is not available."
+    }
+  },
+  "blocks": {
+    "subtitle": "People you blocked cannot message you, and you cannot message them.",
+    "emptyTitle": "You have not blocked anyone",
+    "emptyText": "People you block will appear here.",
+    "since": "Blocked",
+    "unblockTitle": "Unblock {{name}}?",
+    "unblockText": "You will be able to message each other again."
+  },
+  "orders": {
+    "title": "Orders",
+    "subtitle": "Your orders as buyer or farmer",
+    "tabs": {
+      "all": "All",
+      "requested": "Requested",
+      "awaiting_payment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "other": "Other"
+    },
+    "otherLabel": "Other status",
+    "empty": "No orders yet",
+    "emptyHelp": {
+      "buyer": "Find a crop and send your first order.",
+      "farmer": "Orders from buyers will appear here."
+    },
+    "emptyStatus": "No orders with this status",
+    "emptyStatusHelp": "Orders move here as they change. Try another tab.",
+    "card": {
+      "number": "Order",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "total": "Total",
+      "totalPending": "Set after the delivery plan",
+      "itemValue": "Item value",
+      "deliveryDate": "Delivery date"
+    },
+    "next": {
+      "buyer": {
+        "requested": "Waiting for the farmer to answer.",
+        "changes_proposed": "The farmer proposed changes. Answer before {{date}}.",
+        "awaiting_aggregation": "Waiting for more orders in your district until {{date}}.",
+        "awaiting_payment": "Pay before {{date}}.",
+        "confirmed": "Confirmed. We are arranging pickup and delivery.",
+        "completed": "Done. Thank you for your order.",
+        "cancellation_requested": "A cancellation request is waiting for a decision.",
+        "cancelled": "This order was cancelled.",
+        "rejected": "The farmer did not accept this order.",
+        "expired": "This order expired."
+      },
+      "farmer": {
+        "requested": "Accept, reject or propose changes.",
+        "changes_proposed": "Waiting for the buyer to answer your changes until {{date}}.",
+        "awaiting_aggregation": "Waiting for more orders in the district until {{date}}.",
+        "awaiting_payment": "Waiting for the buyer to pay before {{date}}.",
+        "confirmed": "Get the crop ready for pickup.",
+        "completed": "Done.",
+        "cancellation_requested": "A cancellation request is waiting for a decision.",
+        "cancelled": "This order was cancelled.",
+        "rejected": "You did not accept this order.",
+        "expired": "This order expired."
+      }
+    },
+    "new": {
+      "title": "Make an order",
+      "subtitle": "Check the details and send your order to the farmer.",
+      "noSource": "Choose a crop first",
+      "noSourceHelp": "Open a crop in the market and press “Order”."
+    },
+    "openSoon": {
+      "title": "Ordering opens soon",
+      "help": "The order rules are not published yet. You can look at crops now and order when they are ready.",
+      "browse": "Browse crops"
+    },
+    "form": {
+      "askingPrice": "Asking price",
+      "fromOffer": "Filled in from your offer:",
+      "yourOrder": "Your order",
+      "quantity": "Quantity ({{unit}})",
+      "quantityHint": "Use the listing’s unit. The farmer cannot sell less than the minimum or more than the stock.",
+      "price": "Your price per {{unit}} (৳)",
+      "priceHint": "Starts at the farmer’s asking price. Change it to propose another price.",
+      "priceRequiredHint": "This listing has no asking price. Propose a price per unit.",
+      "address": "Deliver to",
+      "deliveryDate": "Delivery date",
+      "deliveryDateHint": "Not before today, and not before the crop is ready.",
+      "note": "Note for the farmer (optional)",
+      "noteHint": "Phone numbers and links are hidden.",
+      "summary": "Order summary",
+      "summaryQuantity": "Quantity",
+      "summaryPrice": "Your price",
+      "summaryDelivery": "Delivery date",
+      "summaryAddress": "Address",
+      "totalLater": "Total is calculated after you send. The farmer answers first, then you see the amount to pay.",
+      "submit": "Send order",
+      "notDeliveredHint": "We cannot deliver to this address. Choose another address."
+    },
+    "errors": {
+      "belowMinimum": "This is below the minimum order",
+      "aboveStock": "This is more than the stock available",
+      "tooLarge": "This order is too large",
+      "datePast": "Choose today or a later date",
+      "dateBeforeHarvest": "The crop is not ready on this date",
+      "dateTooEarly": "This date is too early",
+      "addressNotForDelivery": "This address is for pickup only",
+      "addressGone": "This address is not available. Choose another one."
+    },
+    "routeNotSupported": "We cannot deliver this crop to the chosen address. See the reasons above or choose another address.",
+    "created": "Order {{number}} sent to the farmer",
+    "detail": {
+      "title": "Order {{number}}",
+      "status": "Where it stands",
+      "deadlines": {
+        "acceptance": "Farmer must answer by",
+        "changeConfirm": "Buyer must answer by",
+        "aggregation": "Waiting for district orders until",
+        "payment": "Pay by",
+        "inspection": "Inspection ends"
+      },
+      "items": "Item and price",
+      "crop": "Crop",
+      "quantity": "Quantity",
+      "unitPrice": "Price",
+      "subtotal": "Item value",
+      "platformCharge": "Service charge",
+      "deliveryCharge": "Delivery charge",
+      "discount": "Discount",
+      "total": "Total to pay",
+      "refunded": "Refunded",
+      "delivery": "Delivery",
+      "deliveryDate": "Delivery date",
+      "place": "Place",
+      "addressLine": "Address",
+      "landmark": "Landmark",
+      "deliveryWindow": "Delivery window",
+      "pickupWindow": "Pickup window",
+      "notPlanned": "Not planned yet",
+      "note": "Buyer’s note"
+    },
+    "aggregation": {
+      "title": "District orders",
+      "help": "Some orders wait until enough buyers in the district order the same crop.",
+      "of": "of",
+      "status": "State",
+      "pool": {
+        "collecting": "Collecting orders",
+        "reached": "Enough orders",
+        "closed": "Closed"
+      },
+      "deadline": "Waiting until",
+      "answerBy": "Answer by",
+      "waitUntil": "Extended until",
+      "choice": "Your choice",
+      "choices": {
+        "wait": "Wait longer",
+        "cancel": "Cancel the order"
+      },
+      "shortfall": "There were not enough orders. You can wait longer or cancel without cost."
+    },
+    "history": {
+      "title": "History",
+      "empty": "Nothing has happened yet.",
+      "by": "by {{who}}",
+      "kind": {
+        "order": "Order",
+        "payment": "Payment",
+        "delivery": "Delivery",
+        "acceptance": "Acceptance",
+        "payout": "Payout"
+      },
+      "actor": {
+        "buyer": "the buyer",
+        "farmer": "the farmer",
+        "staff": "HarvestX staff",
+        "system": "the system"
+      }
+    },
+    "policies": {
+      "title": "Policies for this order",
+      "read": "Read the current texts",
+      "show": "Show the text",
+      "missing": "Not published"
+    },
+    "accept": {
+      "title": "Accept this order",
+      "description": "Read the policies this order is under. Accepting reserves the stock; the buyer then pays.",
+      "read": "I have read these policies",
+      "missing": "A policy text for this order is missing, so it cannot be accepted now. Try again later.",
+      "confirm": "Accept order",
+      "done": "Order accepted. The stock is reserved."
+    },
+    "reject": {
+      "title": "Reject this order?",
+      "description": "The buyer is told that you did not accept it. This cannot be undone.",
+      "reason": "Reason (optional)",
+      "confirm": "Reject order",
+      "done": "Order rejected"
+    },
+    "cancel": {
+      "title": "Cancel this order?",
+      "description": {
+        "buyer": "The order ends and the farmer is told. You have not paid yet, so there is no charge.",
+        "farmer": "The order ends and the buyer is told. Held stock goes back to your listing."
+      },
+      "reason": "Reason (optional)",
+      "confirm": "Cancel order",
+      "done": "Order cancelled"
+    },
+    "requestCancellation": {
+      "title": "Ask to cancel this order?",
+      "description": {
+        "buyer": "The order is already paid, so an administrator decides. The order stays as it is until then. If it is cancelled, the administrator also sets the refund.",
+        "farmer": "The order is already paid, so an administrator decides. The order stays as it is until then, and the buyer is told."
+      },
+      "reason": "Why do you want to cancel? (required)",
+      "confirm": "Send request",
+      "done": "Cancellation requested. An administrator will decide.",
+      "pendingTitle": "Cancellation requested",
+      "pendingBody": "An administrator is deciding. You will be told the answer. Until then the order continues."
+    },
+    "payments": {
+      "title": "Payments and documents",
+      "attempts": "Payment attempts",
+      "attempt": "Attempt {{n}}",
+      "late": "Arrived late",
+      "noAttempts": "No payment attempts yet.",
+      "documents": "Invoices and receipts",
+      "kind": {
+        "invoice": "Invoice",
+        "receipt": "Receipt"
+      },
+      "open": "Open",
+      "noDocuments": "No invoices or receipts yet. They appear after a payment goes through.",
+      "refunds": "Refunds",
+      "noRefunds": "No refunds."
+    },
+    "actions": {
+      "title": "What you can do",
+      "suspended": "Your account is suspended, so you cannot accept orders or agree to changes now.",
+      "pay": {
+        "label": "Pay now",
+        "hint": "Pay securely to confirm your order."
+      },
+      "accept": {
+        "label": "Accept",
+        "hint": "Accept to reserve stock. The buyer then pays."
+      },
+      "reject": {
+        "label": "Reject",
+        "hint": "Turn the order down. The buyer is told."
+      },
+      "cancel": {
+        "label": "Cancel order",
+        "hint": "Cancel before payment. No money is involved."
+      },
+      "proposeChanges": {
+        "label": "Propose changes",
+        "hint": "Suggest another quantity, price or date. The buyer decides."
+      },
+      "confirmChanges": {
+        "label": "Confirm changes",
+        "hint": "Agree to the new terms. The stock is then reserved."
+      },
+      "declineChanges": {
+        "label": "Decline changes",
+        "hint": "Say no to the new terms. The order ends."
+      },
+      "shortfallChoice": {
+        "label": "Wait or cancel",
+        "hint": "Not enough orders yet. Choose to wait longer or cancel, free of charge."
+      },
+      "requestCancellation": {
+        "label": "Ask to cancel",
+        "hint": "Already paid. Send a request; an administrator decides."
+      },
+      "decideAdjustment": {
+        "label": "Decide on the extra",
+        "hint": "More goods were collected than you ordered. Pay for the extra or decline it."
+      },
+      "payDifference": {
+        "label": "Pay the difference",
+        "hint": "You agreed to the extra. Pay the difference so the goods can ship."
+      },
+      "showReceiptCode": {
+        "label": "Show receipt code",
+        "hint": "Get a code to show the delivery person when the goods arrive."
+      },
+      "acceptDelivery": {
+        "label": "Accept delivery",
+        "hint": "Everything is as ordered. This completes the order."
+      },
+      "reportProblem": {
+        "label": "Report a problem",
+        "hint": "Something is wrong with the delivery. Report it before the check time ends."
+      }
+    },
+    "propose": {
+      "title": "Propose changes",
+      "description": "Suggest a different quantity, price or delivery date. Nothing is reserved until the buyer agrees.",
+      "quantity": "New quantity ({{unit}})",
+      "price": "New price per {{unit}} (৳)",
+      "date": "New delivery date",
+      "current": "Now:",
+      "atLeastOne": "Fill in at least one. Leave the rest empty to keep it as it is.",
+      "confirm": "Send proposal",
+      "done": "Changes proposed. The buyer has been told.",
+      "errors": {
+        "nothing": "Fill in a quantity, a price or a date.",
+        "same": "This is the same as the current order. Change at least one thing.",
+        "policiesRequired": "Tick that you have read the policies."
+      }
+    },
+    "change": {
+      "title": "Proposed changes",
+      "helpBuyer": "The farmer suggests these changes. Your order stays as it is until you confirm.",
+      "helpFarmer": "You proposed these changes. The buyer can confirm or decline them.",
+      "now": "Now",
+      "proposed": "Proposed",
+      "same": "No change",
+      "deadline": "The buyer answers by"
+    },
+    "confirmChanges": {
+      "title": "Confirm these changes?",
+      "description": "The order takes the new terms and the stock is reserved for you. The amounts to pay are then updated.",
+      "confirm": "Confirm changes",
+      "done": "Changes confirmed"
+    },
+    "declineChanges": {
+      "title": "Decline these changes?",
+      "description": "The order ends and the farmer is told. You have not paid, so there is no charge. This cannot be undone.",
+      "reason": "Reason (optional)",
+      "confirm": "Decline and end order",
+      "done": "Changes declined. The order has ended."
+    },
+    "shortfall": {
+      "title": "Not enough orders yet",
+      "description": "Too few buyers in your district ordered this crop by the deadline. You decide what happens to your order.",
+      "answerBy": "Answer by",
+      "choices": {
+        "wait": {
+          "label": "Wait longer",
+          "hint": "Keep the order open a little longer, in case more orders come."
+        },
+        "cancel": {
+          "label": "Cancel the order",
+          "hint": "End the order now. The farmer is told."
+        }
+      },
+      "noCharge": "You pay nothing either way. If you do not answer in time, the order ends.",
+      "confirm": {
+        "none": "Choose an option",
+        "wait": "Wait longer",
+        "cancel": "Cancel order"
+      },
+      "done": {
+        "wait": "We will wait longer. You are not charged.",
+        "cancel": "Order cancelled. You are not charged."
+      }
+    }
+  },
+  "checkout": {
+    "title": "Pay for order {{number}}",
+    "subtitle": "Check the amount, then pay securely.",
+    "breakdown": {
+      "title": "What you pay",
+      "subtotal": "Item value",
+      "delivery_charge": "Delivery charge",
+      "platform_charge": "Service charge",
+      "discount": "Discount",
+      "total": "Total to pay",
+      "afterPlan": "Set after the delivery plan"
+    },
+    "blocked": {
+      "title": "You cannot pay yet",
+      "ALREADY_PAID": "This order is already paid.",
+      "ORDER_CLOSED": "This order is closed.",
+      "AWAITING_FARMER_RESPONSE": "The farmer has not accepted this order yet.",
+      "CHANGES_AWAITING_CONFIRMATION": "The farmer proposed changes. Confirm or decline them first.",
+      "AGGREGATION_THRESHOLD_NOT_REACHED": "This order waits until enough is ordered in its district.",
+      "PAYMENT_PERIOD_ENDED": "The time to pay for this order has ended.",
+      "DELIVERY_PLAN_PENDING": "The delivery charge and schedule are not set yet. You can pay after that."
+    },
+    "inProgress": "You started a payment for this order. Continue where you left off.",
+    "gatewayDown": "Payments are not available now. Try again later.",
+    "payBy": "Pay before",
+    "policies": {
+      "title": "Before you pay",
+      "ack": "I have read the cancellation and quantity change policies and I agree to them.",
+      "unavailable": "The policies for this order are not available now. Try again later."
+    },
+    "pay": "Pay {{amount}}",
+    "continue": "Continue payment",
+    "payHint": "You will go to the secure payment page. The amount is set by HarvestX and cannot be changed.",
+    "backToOrder": "Back to the order"
+  },
+  "payGateway": {
+    "title": "HarvestX Secure Payment",
+    "subtitle": "Choose how you want to pay.",
+    "order": "Order",
+    "amount": "Amount",
+    "method": "Payment method",
+    "methods": {
+      "wallet": "Mobile wallet",
+      "card": "Card"
+    },
+    "payNow": "Pay now",
+    "cancel": "Cancel",
+    "checking": "We are checking your payment. Open the order to see its status."
+  },
+  "payResult": {
+    "title": "Payment",
+    "checking": "Checking your payment…",
+    "notFound": "We could not find this payment. Open the order to see its status.",
+    "viewOrder": "View the order",
+    "checkAgain": "Check again",
+    "tryAgain": "Try again",
+    "paid": {
+      "title": "Payment received",
+      "text": "Order {{number}} is confirmed. The farmer will prepare it for delivery."
+    },
+    "pending": {
+      "title": "Payment not finished yet",
+      "text": "We are still waiting for the payment. Check again in a moment or continue paying."
+    },
+    "closed": {
+      "title": "Payment was not completed",
+      "text": "No money was taken. You can try again."
+    },
+    "late": {
+      "title": "Payment arrived late",
+      "text": "The payment came after the time to pay ended. We will review it or refund it. Contact support if you have questions."
+    },
+    "refunded": {
+      "title": "Payment refunded",
+      "text": "The money for this order was refunded."
+    },
+    "mismatch": {
+      "title": "We are checking your payment",
+      "text": "The amount did not match. We are checking it. Please contact support."
+    }
+  },
+  "fulfilment": {
+    "pickup": {
+      "title": "Pickup details",
+      "help": "Tell us where and when the goods can be collected. Give a place and a time, not a phone number.",
+      "location": "Pickup place",
+      "locationHint": "Village, road and a landmark so the driver can find it.",
+      "windowStart": "Available from",
+      "windowEnd": "Available until",
+      "windowHint": "Times are in Bangladesh time.",
+      "packaging": "How the goods are packed",
+      "packagingHint": "For example: 40 kg jute sacks, tied and labelled.",
+      "count": "Number of packages",
+      "save": "Save pickup details",
+      "saved": "Pickup details saved.",
+      "errors": {
+        "count": "Enter a whole number from 1 to 100,000",
+        "endBeforeStart": "The end must be after the start",
+        "endPast": "The end must be in the future"
+      }
+    },
+    "ready": {
+      "label": "Ready for pickup",
+      "help": "Press this when the goods are packed and waiting. The buyer and our team are told.",
+      "isReady": "Marked ready for pickup.",
+      "done": "Marked ready for pickup.",
+      "title": "Mark this order ready for pickup?",
+      "description": "The buyer and our logistics team will be told that the goods are packed and waiting.",
+      "confirm": "Mark ready",
+      "blocked": {
+        "unpaid": "You can mark the order ready once the buyer has paid.",
+        "notInProgress": "This order is not in progress, so it cannot be marked ready.",
+        "noPreparation": "Save the pickup details first.",
+        "unsaved": "Save your changes first.",
+        "alreadyReady": "Already marked ready."
+      }
+    },
+    "shipment": {
+      "title": "Pickup and delivery",
+      "status": "Delivery status",
+      "notAssigned": "Not assigned to a delivery yet",
+      "failedAttempts": "Failed attempts",
+      "deliveredAt": "Delivered at",
+      "events": "Delivery updates",
+      "noEvents": "No delivery updates yet."
+    },
+    "record": {
+      "title": "Pickup record",
+      "none": "The goods have not been collected yet.",
+      "pickedUpAt": "Collected at",
+      "packages": "Packages",
+      "actual": "Quantity collected",
+      "grade": "Grade",
+      "acknowledged": "Farmer acknowledged",
+      "ordered": "Quantity ordered",
+      "result": "Result",
+      "outcome": {
+        "matched": "The quantity matched the order.",
+        "shortageWithin": "A little less than ordered, within the allowed difference. The order stands as agreed.",
+        "shortageRefund": "Less than ordered, beyond the allowed difference. The missing part is refunded to the buyer.",
+        "excessWithin": "A little more than ordered, within the allowed difference. No extra charge.",
+        "excessPending": "More than ordered. The buyer decides whether to pay for the extra.",
+        "excessApproved": "More than ordered. The buyer agreed to pay for the extra.",
+        "excessDeclined": "More than ordered. The buyer declined the extra, so the order stands as agreed."
+      }
+    },
+    "notice": {
+      "pending": {
+        "title": "More goods than you ordered",
+        "body": "The goods collected were more than the allowed difference. Decide whether to pay for the extra."
+      },
+      "payDue": {
+        "title": "The difference is not paid yet",
+        "body": "You agreed to pay for the extra. The goods ship after you pay the difference."
+      }
+    },
+    "excess": {
+      "title": "More goods than you ordered",
+      "description": "The goods collected were more than the allowed difference. You decide what happens.",
+      "ordered": "Quantity ordered",
+      "collected": "Quantity collected",
+      "extraCharge": "Extra amount to pay",
+      "approveLabel": "Pay for the extra",
+      "approveHelp": "The order covers the collected quantity. You pay the difference before the goods ship.",
+      "declineLabel": "Decline the extra",
+      "declineHelp": "Only the quantity you ordered ships. The extra goes back to the farmer.",
+      "approved": "Agreed. Now pay the difference.",
+      "declined": "Declined. Only the ordered quantity will ship."
+    },
+    "difference": {
+      "title": "Pay the difference",
+      "description": "This is the extra amount for the additional goods. Read the policies, then pay securely.",
+      "payShort": "Pay the difference",
+      "hint": "The goods ship after this payment succeeds."
+    },
+    "receipt": {
+      "title": "Receipt code",
+      "help": "Show this code to the delivery person when the goods arrive. Give it to nobody else.",
+      "replaces": "A new code replaces any earlier code. The old one stops working.",
+      "get": "Get code",
+      "shownHelp": "Show this code to the delivery person.",
+      "codeLabel": "Receipt code",
+      "onceOnly": "This code is shown only once. Close this and it is gone; get a new one if you need it.",
+      "done": "Done"
+    },
+    "inspection": {
+      "title": "Check your delivery",
+      "help": "Look at the goods now. Accept them if all is well, or report a problem before the time ends.",
+      "endsAt": "Inspection ends:",
+      "ended": "The inspection time has ended.",
+      "auto": "If you do nothing, the delivery is accepted automatically when the time ends.",
+      "units": {
+        "day": "{{count}} d",
+        "hour": "{{count}} h",
+        "minute": "{{count}} min",
+        "second": "{{count}} s"
+      }
+    },
+    "accept": {
+      "title": "Accept this delivery?",
+      "description": "You confirm the goods arrived as ordered. The order is completed and you can no longer report a problem.",
+      "confirm": "Accept delivery",
+      "done": "Delivery accepted. The order is complete."
+    }
+  },
+  "complaints": {
+    "title": "Reported problems",
+    "subtitle": "Problems reported on deliveries, and the replies to them.",
+    "tabs": {
+      "all": "All",
+      "open": "Open",
+      "farmer_responded": "Farmer replied",
+      "resolved": "Resolved"
+    },
+    "empty": "No problems reported",
+    "emptyHelp": {
+      "buyer": "If something is wrong with a delivery, use \"Report a problem\" on the order before the check time ends.",
+      "farmer": "When a buyer reports a problem with one of your deliveries, it shows here."
+    },
+    "emptyStatus": "Nothing in this group",
+    "emptyStatusHelp": "Try another tab.",
+    "types": {
+      "missing_quantity": "Missing quantity",
+      "wrong_crop": "Wrong crop",
+      "damage": "Damaged goods",
+      "spoilage": "Spoiled goods",
+      "spec_mismatch": "Not as described"
+    },
+    "typeHints": {
+      "missing_quantity": "Less arrived than was ordered.",
+      "wrong_crop": "A different crop arrived.",
+      "damage": "The goods were broken or crushed.",
+      "spoilage": "The goods were rotten or went bad.",
+      "spec_mismatch": "The grade, size or quality is not what the listing said."
+    },
+    "card": {
+      "affected": "Affected amount",
+      "role": {
+        "buyer": "You reported this",
+        "farmer": "About your delivery"
+      }
+    },
+    "form": {
+      "title": "Report a problem",
+      "subtitle": "Order {{number}}",
+      "typeTitle": "What is wrong?",
+      "detailsTitle": "Tell us more",
+      "description": "What happened?",
+      "affectedQuantity": "How much is affected ({{unit}})",
+      "ordered": "Ordered:",
+      "effect": "While a problem is open, this delivery is not accepted by itself and the farmer is not paid. Our team decides.",
+      "submit": "Send report",
+      "done": "Your report was sent",
+      "backToOrder": "Back to the order",
+      "seeComplaints": "See reported problems",
+      "errors": {
+        "quantityTooLarge": "This is more than you ordered"
+      },
+      "blocked": {
+        "notBuyer": "Only the buyer of this order can report a problem.",
+        "complained": "A problem was already reported on this delivery.",
+        "accepted": "This delivery was already accepted, so a problem can no longer be reported.",
+        "notOpen": "This order has no delivery to check.",
+        "ended": "The check time for this delivery has ended, so a problem can no longer be reported."
+      }
+    },
+    "evidence": {
+      "label": "Photos (optional)",
+      "hint": "Add up to {{count}} photos that show the problem.",
+      "listLabel": "Photos",
+      "open": "Open photo {{n}}"
+    },
+    "detail": {
+      "forOrder": "Order",
+      "reported": "What was reported",
+      "raisedOn": "Reported on",
+      "yourRole": "Your side"
+    },
+    "thread": {
+      "title": "Replies",
+      "empty": "No replies yet."
+    },
+    "author": {
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "admin": "HarvestX team",
+      "you": "You"
+    },
+    "reply": {
+      "title": "Reply",
+      "help": {
+        "farmer": "Tell the buyer and our team your side. Add photos if you have them.",
+        "buyer": "Add more details or photos for the farmer and our team.",
+        "admin": "Add what you decided or ask for more details. The buyer and the farmer both read it."
+      },
+      "label": "Your reply",
+      "send": "Send reply",
+      "done": "Reply sent"
+    },
+    "resolution": {
+      "title": "Decision",
+      "outcome": {
+        "rejected": "Report not accepted",
+        "adjustment": "Settled with a price adjustment",
+        "partial_refund": "Partly refunded",
+        "full_refund": "Fully refunded"
+      },
+      "meaning": {
+        "buyer": {
+          "rejected": "Our team found no reason to change the order. It is complete.",
+          "adjustment": "The farmer's payment for this order was reduced. Your payment stays as it is.",
+          "partial_refund": "Part of your payment will be paid back.",
+          "full_refund": "Your payment will be paid back."
+        },
+        "farmer": {
+          "rejected": "Our team found no reason to change the order. Your payment is not reduced.",
+          "adjustment": "Your payment for this order was reduced. See the settlement on the order.",
+          "partial_refund": "The buyer gets part of the payment back. See the settlement on the order.",
+          "full_refund": "The buyer gets the payment back. See the settlement on the order."
+        }
+      },
+      "reason": "Reason",
+      "on": "Decided on"
+    },
+    "notice": {
+      "title": "A problem was reported on this delivery",
+      "body": {
+        "buyer": "Our team will look at it. The farmer is paid after the decision.",
+        "farmer": "The buyer reported a problem. Your payment waits for our team's decision. You can reply to the report."
+      },
+      "link": "See reported problems"
+    }
+  },
+  "payouts": {
+    "settlement": {
+      "title": "Your payment for this order",
+      "waiting": {
+        "waiting": "This is made when the buyer accepts the delivery, or when the check time ends. Then it shows here.",
+        "complained": "The buyer reported a problem. This is made when our team has decided."
+      },
+      "held": {
+        "title": "Your payment is on hold",
+        "open_complaint": "A problem reported by the buyer is still open. The payment is released after our team decides.",
+        "refund_pending": "A refund to the buyer is still being paid back. The payment is released after that.",
+        "other": "Our team is checking this order. The payment is released when that is done."
+      },
+      "basis": {
+        "accepted": "Based on the quantity agreed in the order.",
+        "actual": "Based on the quantity that was actually collected."
+      },
+      "quantity": "Quantity",
+      "unitPrice": "Price",
+      "productValue": "Product value",
+      "commission": "HarvestX commission ({{rate}}%)",
+      "refunds": "Refunds taken off",
+      "adjustments": "Adjustments taken off",
+      "net": "Net payable to you",
+      "payoutsTitle": "Payouts so far",
+      "paid": "Paid",
+      "inProgress": "On its way",
+      "outstanding": "Still to pay",
+      "noPayouts": "No payout has been made for this order yet.",
+      "eligibility": {
+        "eligible": "Ready for payout",
+        "held": "On hold"
+      },
+      "noCharges": "The buyer pays the delivery and platform charges. They are not taken from your payment."
+    },
+    "method": {
+      "title": "Payout account",
+      "subtitle": "This is where HarvestX sends your money.",
+      "current": "Current account",
+      "none": "You have not added a payout account yet.",
+      "addTitle": "Add a payout account",
+      "newTitle": "Add a new payout account",
+      "replaceNote": "A new account replaces the current one after our team verifies it. Until then, payouts use the verified account.",
+      "kind": "Type",
+      "kinds": {
+        "mfs": "Mobile wallet",
+        "bank": "Bank account"
+      },
+      "provider": "Provider",
+      "bankName": "Bank name",
+      "bankNameHint": "For example: Sonali Bank",
+      "walletName": "Wallet provider",
+      "walletNameHint": "For example: bKash, Nagad",
+      "accountName": "Account holder name",
+      "accountNumber": "Account number",
+      "accountNumberHint": "Digits only, 8 to 20. Spaces and hyphens are ignored. We only show the last 4 digits later.",
+      "accountNumberRule": "Enter 8 to 20 digits",
+      "masked": "•••• {{last4}}",
+      "branch": "Branch (optional)",
+      "routing": "Routing number",
+      "routingHint": "9 digits",
+      "routingRule": "Enter the 9-digit routing number",
+      "verifiedAt": "Verified on",
+      "submit": "Send for verification",
+      "saved": "Saved. Our team will verify it.",
+      "statusHelp": {
+        "pending_verification": "Our team is checking this account.",
+        "verified": "This account is ready to receive payouts.",
+        "rejected": "This account was not accepted. Add a new one."
+      }
+    },
+    "history": {
+      "title": "Your payouts",
+      "subtitle": "Money sent to you for delivered orders.",
+      "order": "Order",
+      "amount": "Amount",
+      "status": "Status",
+      "reference": "Reference",
+      "paidOn": "Paid on",
+      "empty": "No payouts yet",
+      "emptyHelp": "Payouts appear here after a delivered order is settled."
+    }
+  },
+  "farmerHome": {
+    "subtitle": "Your orders, listings and payouts at a glance.",
+    "cards": {
+      "requested": "New order requests",
+      "live": "Live listings",
+      "unread": "Unread messages",
+      "payouts": "Payouts",
+      "offers": "Demand offers"
+    },
+    "charts": {
+      "orders": "Orders by status",
+      "listings": "Listings by status",
+      "payouts": "Payout amount by status"
+    },
+    "lists": {
+      "orders": "Latest orders",
+      "listings": "Latest listings",
+      "payouts": "Latest payouts",
+      "offers": "Latest demand offers",
+      "noOrders": "No orders yet.",
+      "noListings": "No listings yet.",
+      "noPayouts": "No payouts yet.",
+      "noOffers": "No demand offers yet."
+    }
+  },
+  "buyerHome": {
+    "subtitle": "Your orders, deliveries and demand requests at a glance.",
+    "cards": {
+      "awaitingPayment": "Orders awaiting payment",
+      "inDelivery": "In delivery",
+      "unread": "Unread messages",
+      "demand": "Open demand requests",
+      "payments": "Payments"
+    },
+    "charts": {
+      "orders": "Orders by status",
+      "payments": "Payment amount by status"
+    },
+    "lists": {
+      "orders": "Latest orders",
+      "demand": "Latest demand requests",
+      "payments": "Latest payments",
+      "deliveries": "Latest deliveries",
+      "noOrders": "No orders yet.",
+      "noDemand": "No demand requests yet.",
+      "noPayments": "No payments yet.",
+      "noDeliveries": "No deliveries yet."
+    }
+  },
+  "demand": {
+    "post": "Post a demand request",
+    "posted": "Your demand request is posted.",
+    "report": "Report",
+    "close": "Close request",
+    "closeTitle": "Close this request?",
+    "closeText": "Farmers can no longer make offers. Chats and orders already started from its offers go on.",
+    "closed": "The request is closed.",
+    "chat": "Chat",
+    "order": "Order",
+    "viewListing": "View the listing",
+    "listingNotLive": "This listing is not open for orders now.",
+    "waitingForListing": "You can order after the farmer links a listing to this offer.",
+    "availableOn": "Available on {{date}}",
+    "requiredByOn": "Needed by {{date}}",
+    "offerCount": "{{n}} offers",
+    "noTargetPrice": "Not set",
+    "maskingNote": "Phone numbers, emails and links are hidden automatically.",
+    "suspended": "Your account is suspended. You cannot post requests now.",
+    "fields": {
+      "crop": "Crop",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "targetPrice": "Target price per unit (optional)",
+      "place": "Place",
+      "requiredBy": "Required by",
+      "buyer": "Buyer",
+      "notes": "Notes (optional)"
+    },
+    "errors": {
+      "datePast": "The date cannot be before today.",
+      "availablePast": "The date cannot be before today."
+    },
+    "mine": {
+      "title": "My demand requests",
+      "subtitle": "What you asked for and the offers you received",
+      "empty": "You have no demand requests",
+      "emptyHelp": "Post what you need and farmers will send offers."
+    },
+    "new": {
+      "title": "Post a demand request",
+      "subtitle": "Tell farmers what you need. They will send you offers.",
+      "targetPriceHint": "The most you want to pay for one unit. Farmers see it.",
+      "requiredByHint": "The latest date you need the crop."
+    },
+    "detail": {
+      "title": "Demand request"
+    },
+    "offers": {
+      "title": "Offers",
+      "empty": "No offers yet",
+      "emptyHelp": "You will get a notification when a farmer makes an offer.",
+      "mineTitle": "My offers",
+      "mineSubtitle": "Offers you made on demand requests",
+      "mineEmpty": "You have not made any offers",
+      "mineEmptyHelp": "Open the demand board to find requests for your crops.",
+      "lockedNoListing": "The buyer started a chat. Link one of your approved listings so the buyer can order.",
+      "lockedText": "The buyer started a chat or order from this offer, so it cannot be changed."
+    },
+    "board": {
+      "title": "Demand board",
+      "subtitle": "Open requests from buyers",
+      "empty": "No open requests now",
+      "emptyHelp": "New requests from buyers will appear here.",
+      "emptyFiltered": "No requests match your filters",
+      "emptyFilteredHelp": "Try another district or crop.",
+      "allDistricts": "All districts",
+      "allCrops": "All crops",
+      "alreadyOffered": "You already have an offer on this request.",
+      "seeMyOffers": "My offers",
+      "notOpen": "This request is no longer open for offers."
+    },
+    "offer": {
+      "title": "Make an offer",
+      "price": "Your price per unit",
+      "priceHint": "In taka, for one unit.",
+      "quantity": "Quantity you can supply",
+      "quantityHint": "Up to 3 decimals, for example 120 or 12.5",
+      "unit": "Unit",
+      "availableOn": "Available from",
+      "availableOnHint": "The date you can supply it.",
+      "listing": "Link a listing (optional)",
+      "listingHint": "The buyer can only order when a listing is linked. You can link it later once the buyer starts a chat.",
+      "pickListing": "Choose a listing",
+      "noListing": "No listing",
+      "noLinkable": "You have no approved listing of this crop.",
+      "note": "Note (optional)",
+      "submit": "Send offer",
+      "sent": "Your offer is sent.",
+      "updated": "Your offer is updated.",
+      "edit": "Edit",
+      "editTitle": "Edit your offer",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw this offer?",
+      "withdrawText": "The buyer will see it as withdrawn. You can make a new offer on this request afterwards.",
+      "withdrawn": "Your offer is withdrawn.",
+      "link": "Link a listing",
+      "linkTitle": "Link a listing",
+      "linkText": "Choose an approved listing of this crop. The buyer can then place an order from it.",
+      "linked": "The listing is linked."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "subtitle": "Ask HarvestX for help and see the answers.",
+    "new": "New request",
+    "getHelp": "Get help",
+    "empty": "No support requests",
+    "emptyHelp": "If something is wrong, send a request and our team will answer here.",
+    "emptyStatus": "No requests with this status",
+    "emptyStatusHelp": "Choose another tab to see more.",
+    "tabs": {
+      "all": "All"
+    },
+    "card": {
+      "aboutChat": "About a chat",
+      "general": "General question"
+    },
+    "closed": "This request is closed. Start a new request if you still need help.",
+    "form": {
+      "title": "Ask for help",
+      "subtitle": "Tell us what happened. We will reply here.",
+      "detailsTitle": "Your question",
+      "linked": {
+        "order": "This request is about your order.",
+        "chat": "This request is about your chat."
+      },
+      "subject": "Subject",
+      "message": "What do you need help with?",
+      "submit": "Send request",
+      "done": "Your request was sent"
+    },
+    "attachments": {
+      "label": "Pictures (optional)",
+      "hint": "Add up to {{count}} pictures, for example a screenshot.",
+      "listLabel": "Pictures",
+      "open": "Open picture {{n}}"
+    },
+    "author": {
+      "you": "You",
+      "staff": "HarvestX support",
+      "staffBadge": "Support team"
+    },
+    "thread": {
+      "title": "Messages",
+      "empty": "No messages yet."
+    },
+    "reply": {
+      "title": "Write a reply",
+      "label": "Your message",
+      "send": "Send reply",
+      "done": "Your reply was sent"
+    }
+  },
+  "adminHome": {
+    "title": "Admin dashboard",
+    "subtitle": "What needs your attention now.",
+    "emptyTitle": "Nothing to show",
+    "emptyText": "Your account has no permission that has a work queue.",
+    "cards": {
+      "pending_approvals": "Applications waiting",
+      "flagged_images": "Flagged images",
+      "reports": "Open reports",
+      "open_complaints": "Open complaints",
+      "payment_discrepancies": "Payment mismatches",
+      "refunds": "Refunds to finish",
+      "payouts": "Payouts to finish"
+    },
+    "charts": {
+      "queues": "Work waiting",
+      "pools": "Aggregation pools"
+    }
+  },
+  "catalogue": {
+    "actions": "Actions",
+    "edit": "Edit",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activeLabel": "In use",
+    "name": "Name",
+    "nameBn": "Name in Bengali",
+    "nameEn": "Name in English",
+    "created": "Added",
+    "saved": "Saved",
+    "decimalInvalid": "Enter a number in the right format and range",
+    "crops": {
+      "title": "Crops",
+      "subtitle": "The crops farmers can list and buyers can search.",
+      "add": "Add crop",
+      "addTitle": "Add a crop",
+      "editTitle": "Edit crop",
+      "emptyTitle": "No crops yet",
+      "emptyText": "Add the first crop.",
+      "activeHint": "A crop that is not in use cannot be picked for new listings.",
+      "aliases": "Other names",
+      "aliasesHelp": "Buyers can find the crop by these names too.",
+      "noAliases": "No other names yet.",
+      "alias": "Other name",
+      "aliasLang": "Language of this name",
+      "addAlias": "Add name",
+      "aliasAdded": "Name added",
+      "removeAlias": "Remove {{alias}}"
+    },
+    "units": {
+      "title": "Units",
+      "subtitle": "Units of weight and what each one is in kg.",
+      "add": "Add unit",
+      "addTitle": "Add a unit",
+      "editTitle": "Edit unit",
+      "emptyTitle": "No units yet",
+      "emptyText": "Add the first unit.",
+      "code": "Code",
+      "kg": "Kg in one unit",
+      "codeHint": "Small letters, digits and “_”, starting with a letter. It cannot be changed later.",
+      "codeFixed": "The code cannot be changed.",
+      "codeInvalid": "Use small letters, digits and “_”, starting with a letter",
+      "kgHint": "For example 40 for a maund. Up to 4 digits after the point.",
+      "oldOrders": "A new kg value is used for new orders only. Orders already made keep the value they had."
+    },
+    "locations": {
+      "title": "Locations",
+      "subtitle": "Districts and their upazilas. Districts are fixed; you can correct their names.",
+      "division": "Division",
+      "upazilas": "Upazilas",
+      "upazilasOf": "Upazilas of {{district}}",
+      "upazilaSubtitle": "Add an upazila or correct a name.",
+      "backToDistricts": "All districts",
+      "addUpazila": "Add upazila",
+      "editUpazila": "Edit upazila",
+      "editDistrict": "Edit district",
+      "emptyDistricts": "No districts found",
+      "emptyUpazilas": "No upazilas in this district yet"
+    },
+    "markets": {
+      "title": "Markets",
+      "subtitle": "The markets whose prices are collected.",
+      "add": "Add market",
+      "addTitle": "Add a market",
+      "editTitle": "Edit market",
+      "emptyTitle": "No markets yet",
+      "emptyText": "Add the first market.",
+      "dhaka": "Dhaka reference",
+      "dhakaYes": "Dhaka reference",
+      "dhakaLabel": "Dhaka reference market",
+      "dhakaHint": "Retail prices from this market are the “Dhaka price” farmers compare with.",
+      "districtFixed": "A market stays in its district. You can change the upazila."
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Rules and amounts the platform runs on. Every change is kept with its reason.",
+      "setting": "Setting",
+      "current": "Now",
+      "versionShort": "Version",
+      "since": "Since",
+      "history": "History",
+      "change": "Change",
+      "changed": "Setting changed",
+      "changeTitle": "Change: {{name}}",
+      "laterOrders": "The new value is used from now on. Orders already placed keep the value they were made with.",
+      "newValue": "New value",
+      "rangeHint": "From {{min}} to {{max}}",
+      "nullableHint": "Leave empty to use the commission rate.",
+      "valueInvalid": "This value is not allowed for this setting",
+      "emptyTitle": "No settings found",
+      "mode": "Kind of charge",
+      "modeFlat": "A fixed amount per order",
+      "modePercent": "A share of the subtotal",
+      "amount": "Amount (৳)",
+      "amountHint": "Up to 2 digits after the point.",
+      "rate": "Share (0 to 1)",
+      "rateHint": "For example 0.02 is 2 percent.",
+      "types": "Allowed image types",
+      "useCommission": "Uses the commission rate",
+      "flat": "{{amount}} per order",
+      "percentOfSubtotal": "{{rate}} of the subtotal",
+      "historyTitle": "History: {{name}}",
+      "historyText": "Every value this setting has had, newest first.",
+      "version": "Version {{n}}",
+      "keys": {
+        "platform_charge": "Platform charge",
+        "commission_rate": "Commission rate (0 to 1)",
+        "acceptance_period_hours": "Time to accept an order (hours)",
+        "change_confirm_period_hours": "Time to confirm changes (hours)",
+        "payment_period_hours": "Time to pay (hours)",
+        "aggregation_deadline_hours": "Time to gather a district total (hours)",
+        "aggregation_wait_hours": "Extra wait for the total (hours)",
+        "inspection_period_hours": "Inspection time after delivery (hours)",
+        "quantity_tolerance_pct": "Allowed quantity difference (%)",
+        "max_failed_delivery_attempts": "Most failed delivery attempts",
+        "price_freshness_days": "Days a price stays fresh",
+        "image_max_bytes": "Largest image (bytes)",
+        "image_max_count": "Most images per listing",
+        "image_allowed_types": "Allowed image types",
+        "savings.default_sample_kg": "Savings example: weight (kg)",
+        "savings.min_listings": "Savings: fewest listings needed",
+        "savings.weight_deduction_pct": "Savings: weight lost in the old way (%)",
+        "savings.traditional_commission_pct": "Savings: old way commission (%)",
+        "savings.traditional_transport_per_kg": "Savings: old way transport (৳ per kg)",
+        "savings.harvestx_commission_pct": "Savings: HarvestX commission (%)"
+      }
+    },
+    "policies": {
+      "title": "Policies",
+      "subtitle": "The texts people accept when they order. A new version applies to new orders only.",
+      "kinds": {
+        "cancellation": "Cancellation policy",
+        "adjustment": "Quantity adjustment policy",
+        "settlement": "Settlement policy"
+      },
+      "version": "Version {{n}}",
+      "current": "current",
+      "notPublished": "Not published yet",
+      "read": "Read",
+      "newVersion": "New version",
+      "newVersionTitle": "New version: {{kind}}",
+      "newVersionText": "Write the text in both languages. Orders already placed keep the version they were shown.",
+      "bothRequired": "Write the text in this language too",
+      "preview": "Preview",
+      "edit": "Back to editing",
+      "publish": "Publish",
+      "published": "New version published",
+      "readText": "Choose a version to read. Older versions are what earlier orders were shown.",
+      "versionLabel": "Version",
+      "effectiveFrom": "In use from"
+    },
+    "promotions": {
+      "title": "Promotions",
+      "subtitle": "Discounts applied at checkout.",
+      "add": "Add promotion",
+      "addTitle": "Add a promotion",
+      "editTitle": "Edit promotion",
+      "emptyTitle": "No promotions yet",
+      "emptyText": "Add a discount to see it here.",
+      "value": "Value",
+      "period": "Period",
+      "scope": "Applies to",
+      "kind": "Kind",
+      "percent": "Percent",
+      "fixed": "Fixed amount (৳)",
+      "starts": "Starts",
+      "ends": "Ends",
+      "dhakaTime": "Dhaka time",
+      "district": "District",
+      "anyDistrict": "All districts",
+      "crop": "Crop",
+      "anyCrop": "All crops",
+      "minSubtotal": "Smallest subtotal (৳)",
+      "minHint": "Leave empty for no minimum.",
+      "minShort": "from {{amount}}",
+      "everywhere": "Everything",
+      "percentTooHigh": "A percentage cannot be more than 100",
+      "endAfterStart": "The end must be after the start"
+    },
+    "prices": {
+      "title": "Price entries",
+      "subtitle": "Retail and farm-gate prices collected from markets. Old entries stop counting after the freshness period.",
+      "add": "Add price",
+      "addTitle": "Add a price",
+      "editTitle": "Correct a price",
+      "emptyTitle": "No price entries",
+      "emptyText": "Add a price to see it here.",
+      "type": "Kind",
+      "types": {
+        "retail": "Retail",
+        "farm_gate": "Farm gate"
+      },
+      "crop": "Crop",
+      "market": "Market",
+      "pickMarket": "Choose a market",
+      "price": "Price",
+      "unit": "Unit",
+      "observedOn": "Seen on",
+      "source": "Source",
+      "sourceHint": "Where the price came from, for example “Karwan Bazar survey”.",
+      "current": "Current",
+      "expired": "Expired",
+      "notCurrent": "Not the latest",
+      "history": "History",
+      "expire": "Expire",
+      "expireTitle": "Expire this price?",
+      "expireText": "The price stops being shown and used. You can add a new price after.",
+      "expiredDone": "Price expired",
+      "historyTitle": "Corrections",
+      "historyText": "What changed each time, and why.",
+      "noRevisions": "This price has not been corrected.",
+      "fields": {
+        "price": "Price",
+        "unit_id": "Unit",
+        "observed_on": "Seen on",
+        "source": "Source",
+        "crop_id": "Crop",
+        "market_id": "Market",
+        "price_type": "Kind"
+      }
+    },
+    "coverage": {
+      "title": "Delivery coverage",
+      "subtitle": "Where pickup and delivery are offered, and which district routes run.",
+      "readOnly": "You can read this page. Only administrators with the settings permission can change it.",
+      "areasTab": "Service areas",
+      "routesTab": "Routes",
+      "place": "Place",
+      "wholeDistrict": "Whole district",
+      "pickup": "Pickup",
+      "delivery": "Delivery",
+      "addArea": "Add service area",
+      "editArea": "Edit service area",
+      "emptyAreas": "No service areas yet",
+      "upazilaOptional": "Leave the upazila empty to cover the whole district.",
+      "route": "Route",
+      "origin": "From district",
+      "destination": "To district",
+      "feeGuide": "Fee guide",
+      "noFee": "No guide",
+      "addRoute": "Add route",
+      "editRoute": "Edit route",
+      "emptyRoutes": "No routes yet",
+      "sameDistrict": "Choose a different district",
+      "feeHelp": "The fee guide helps staff set the delivery charge for an order on this route.",
+      "feeHint": "In ৳. Leave empty for no guide."
+    },
+    "aggregation": {
+      "title": "Aggregation thresholds",
+      "subtitle": "The least total kg of a crop in a district before waiting orders go ahead.",
+      "add": "Set threshold",
+      "addTitle": "Set a threshold",
+      "emptyTitle": "No thresholds",
+      "emptyText": "Without a threshold, orders go straight to payment.",
+      "place": "Crop and district",
+      "crop": "Crop",
+      "minKg": "Least total kg",
+      "since": "Set on",
+      "remove": "Remove",
+      "removed": "Threshold removed",
+      "removeTitle": "Remove this threshold?",
+      "removeText": "Orders waiting for this district total may be confirmed at once, and buyers will be asked to pay.",
+      "warning": "A lower value, or removing a threshold, can confirm orders that are waiting for the total. Buyers are asked to pay straight away.",
+      "replaces": "A new value replaces the current one for this district and crop."
+    }
+  },
+  "adminMoney": {
+    "note": "Note",
+    "affects": {
+      "label": "This lowers the farmer’s share",
+      "help": "Tick this when the money goes back for the product itself. Leave it off for a delivery or service problem."
+    },
+    "orders": {
+      "title": "Orders",
+      "subtitle": "Every order, newest first. Open one to see the people, the money and the history.",
+      "number": "Order",
+      "buyer": "Buyer",
+      "farmer": "Farmer",
+      "status": "Status",
+      "subtotal": "Item value",
+      "total": "Total to pay",
+      "placed": "Placed",
+      "searchNumber": "Order number (exact)",
+      "allStatuses": "All order statuses",
+      "allPayments": "All payment statuses",
+      "userFilter": "Showing one person’s orders. Show all",
+      "emptyTitle": "No orders found",
+      "emptyText": "Try another filter or order number.",
+      "detailTitle": "Order {{number}}",
+      "parties": "People",
+      "terms": "Terms and amounts",
+      "version": "Version {{n}}",
+      "payoutState": "Payout state",
+      "money": "Payments and refunds",
+      "actions": "Actions",
+      "cancel": "Cancel this order",
+      "noActions": "No action is open for this order.",
+      "cancelHelp": "This order belongs to a suspended or banned person. You can cancel it.",
+      "cancelTitle": "Cancel order {{number}}?",
+      "cancelText": "The order ends and both people are told. Nothing was paid, so nothing is refunded.",
+      "cancelPaidText": "The order ends and both people are told. Enter the amount that goes back to the buyer.",
+      "cancelConfirm": "Cancel order",
+      "refundAmount": "Refund amount (৳)",
+      "refundHint": "Use 0 to cancel without a refund. The server checks it against what was paid.",
+      "willRefund": "The buyer will get back",
+      "roles": {
+        "buyer": "Buyer",
+        "farmer": "Farmer",
+        "general_user": "General user"
+      }
+    },
+    "cancellations": {
+      "title": "Cancellation requests",
+      "subtitle": "People asking to cancel an order that is already paid. Oldest first.",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "emptyTitle": "No requests here",
+      "emptyText": "New requests show up in this list.",
+      "askedBy": "Asked by {{who}}",
+      "role": {
+        "buyer": "the buyer",
+        "farmer": "the farmer",
+        "staff": "staff"
+      },
+      "paid": "Paid so far:",
+      "orderTotal": "Order total:",
+      "decision": "Decision",
+      "approve": "Approve and cancel",
+      "reject": "Reject",
+      "approveTitle": "Approve the cancellation of order {{number}}?",
+      "approveText": "The order is cancelled and stock goes back where it can. Choose how much is refunded.",
+      "approveConfirm": "Approve cancellation",
+      "refundAmount": "Refund amount (৳)",
+      "refundHint": "Use 0 to cancel without a refund. The server checks it against what was paid.",
+      "willRefund": "The buyer will get back",
+      "rejected": "Request rejected. The order continues.",
+      "rejectTitle": "Reject the request for order {{number}}?",
+      "rejectText": "The order goes back to where it was. Tell them why in the note."
+    },
+    "refunds": {
+      "title": "Refunds",
+      "subtitle": "Approve a refund, then process it to send the money back.",
+      "create": "Create refund",
+      "all": "All",
+      "allCategories": "All categories",
+      "categories": {
+        "cancellation": "Cancellation",
+        "shortage": "Shortage",
+        "complaint": "Complaint",
+        "late_payment": "Late payment",
+        "other": "Other"
+      },
+      "emptyTitle": "No refunds here",
+      "emptyText": "Refunds that match this tab show up here.",
+      "ofPaid": "of the payment of",
+      "lowersShare": "Lowers the farmer’s share",
+      "failure": "Why it failed",
+      "approve": "Approve",
+      "process": "Process refund",
+      "approveTitle": "Approve this refund?",
+      "approveText": "The refund is approved. You still have to process it. Amount:",
+      "approved": "Refund approved",
+      "processTitle": "Send this refund now?",
+      "processText": "The payment gateway is asked to send the money back. Do this once. Amount:",
+      "processError": "We did not get the answer",
+      "processErrorHelp": "The refund was not sent again. Check the status in the list before you try once more.",
+      "result": {
+        "processed": {
+          "title": "Refund sent",
+          "text": "The money went back to the buyer:"
+        },
+        "failed": {
+          "title": "The gateway refused the refund",
+          "text": "Nothing was sent. Amount:"
+        },
+        "pending": {
+          "title": "The gateway is still working",
+          "text": "Process it again later to check. Amount:"
+        }
+      },
+      "createTitle": "Create a refund",
+      "createText": "Choose the payment, the amount and why. The server checks the amount against what was paid.",
+      "createConfirm": "Create refund",
+      "paymentId": "Payment ID",
+      "amount": "Amount (৳)",
+      "amountHint": "Money, up to two decimals.",
+      "willCreate": "Refund to create:",
+      "category": "Kind of refund"
+    },
+    "late": {
+      "title": "Late payments",
+      "subtitle": "Payments that came after the time to pay ended. Reinstate the order or refund the money.",
+      "order": "Order",
+      "amount": "Amount",
+      "state": "State",
+      "stock": "Stock",
+      "arrived": "Arrived",
+      "actions": "Actions",
+      "needs": "needs",
+      "has": "has",
+      "reinstate": "Reinstate order",
+      "refund": "Refund",
+      "allResolutions": "All",
+      "resolution": {
+        "refund_required": "Refund needed",
+        "reinstated": "Order reinstated",
+        "refunded": "Refunded"
+      },
+      "emptyTitle": "No late payments",
+      "emptyText": "Nothing is waiting here.",
+      "reinstated": "Order reinstated. Stock is reserved again.",
+      "reinstateTitle": "Reinstate order {{number}}?",
+      "reinstateText": "The order comes back and stock is reserved. If the stock is short, the server will say so. Payment kept:"
+    },
+    "complaints": {
+      "title": "Complaints",
+      "subtitle": "Problems reported on deliveries. The ones waiting longest come first.",
+      "order": "Order",
+      "type": "Problem",
+      "status": "Status",
+      "raised": "Reported",
+      "emptyTitle": "No complaints here",
+      "emptyText": "Nothing matches this tab.",
+      "buyerSide": "What the buyer reported",
+      "decide": "Decision",
+      "decideHelp": "Read both sides and the photos, then decide.",
+      "resolve": "Decide this complaint",
+      "closed": "This complaint is closed.",
+      "resolved": "Complaint decided",
+      "resolveTitle": "Decide the complaint on order {{number}}",
+      "resolveText": "The decision is final. Both people read the reason.",
+      "resolveConfirm": "Save decision",
+      "outcome": "Outcome",
+      "outcomeHelp": {
+        "rejected": "The complaint is not accepted. No money changes.",
+        "adjustment": "Lowers only what the farmer is paid. The buyer gets nothing back.",
+        "partial_refund": "Part of the money goes back to the buyer.",
+        "full_refund": "All the money still held goes back to the buyer. The server splits it by payment."
+      },
+      "amount": {
+        "adjustment": "Amount taken off the farmer’s pay (৳)",
+        "partial_refund": "Amount to refund (৳)"
+      },
+      "willTake": {
+        "adjustment": "Taken off the farmer’s pay:",
+        "partial_refund": "Refund to the buyer:"
+      },
+      "reasonLabel": "Reason",
+      "reasonHint": "Both the buyer and the farmer read this."
+    }
+  },
+  "adminPayouts": {
+    "errors": {
+      "futureDate": "The date cannot be after today.",
+      "badId": "Paste the record id exactly as it is shown."
+    },
+    "methods": {
+      "title": "Payout methods",
+      "subtitle": "Farmers' accounts for receiving money. Check each one before the farmer can be paid.",
+      "emptyTitle": "Nothing here",
+      "emptyText": "No payout methods in this tab.",
+      "kinds": {
+        "mfs": "Mobile wallet",
+        "bank": "Bank account"
+      },
+      "accountName": "Account name",
+      "accountNumber": "Account number",
+      "endingIn": "Ending {{last4}}",
+      "branch": "Branch",
+      "routing": "Routing number",
+      "sent": "Sent",
+      "show": "Show full number",
+      "verify": "Verify",
+      "reject": "Reject",
+      "canBePaid": "Can be paid",
+      "noteOptional": "Note (optional)",
+      "verifyTitle": "Verify this account?",
+      "verifyText": "{{name}} can be paid to the account ending {{last4}}.",
+      "verified": "Payout method verified.",
+      "rejectTitle": "Reject this account?",
+      "rejectText": "{{name}} is told why and must send new details.",
+      "rejected": "Payout method rejected.",
+      "revealTitle": "Show the full account number",
+      "revealText": "The number of {{name}}'s account ending {{last4}} is secret. Say why you need it. This is written to the audit log.",
+      "revealReason": "Why do you need it?",
+      "revealHint": "For example: sending the transfer.",
+      "revealConfirm": "Show number",
+      "revealedTitle": "Account number",
+      "revealedText": "Account of {{name}}.",
+      "revealedWarning": "It is shown only here and is forgotten when you close this window. Do not copy it anywhere else."
+    },
+    "settlements": {
+      "title": "Settlements",
+      "subtitle": "What each farmer is owed for finished orders, longest waiting first.",
+      "emptyTitle": "No statements",
+      "emptyText": "No statements in this view.",
+      "views": {
+        "all": "All",
+        "eligible": "Ready",
+        "held": "On hold",
+        "due": "To pay"
+      },
+      "holdReasons": {
+        "open_complaint": "Open complaint",
+        "refund_pending": "Refund pending"
+      },
+      "noMethod": "No payout method",
+      "methodNotReady": "The farmer's payout method is not verified yet.",
+      "open": "See breakdown",
+      "breakdownTitle": "Order {{number}}",
+      "breakdownText": "As the server worked it out.",
+      "basis": "Based on",
+      "productValue": "Product value",
+      "commission": "Commission ({{rate}}%)",
+      "refunds": "Refunds taken off",
+      "adjustments": "Adjustments taken off",
+      "netPayable": "To pay the farmer",
+      "paid": "Paid so far",
+      "inProgress": "On its way",
+      "outstanding": "Still to pay",
+      "eligibility": "Status",
+      "attempts": "Payout attempts",
+      "noAttempts": "No payout recorded yet."
+    },
+    "payouts": {
+      "title": "Payouts",
+      "subtitle": "Every payout to a farmer and where it stands.",
+      "all": "All",
+      "emptyTitle": "No payouts",
+      "emptyText": "No payouts in this tab.",
+      "create": "Create payout",
+      "createTitle": "Payout for order {{number}}",
+      "createText": "This records a payout of the amount below. The money is sent in the next steps.",
+      "createConfirm": "Record payout",
+      "created": "Payout recorded.",
+      "retryTitle": "Retry the payout for order {{number}}",
+      "retryText": "A new payout replaces the one that failed or was taken back.",
+      "retryLoading": "Reading the latest statement",
+      "retryConfirm": "Record new payout",
+      "retryReason": "Why a new payout?",
+      "retryReasonHint": "For example: the wallet number was corrected.",
+      "availableNow": "Still to pay:",
+      "amount": "Amount",
+      "viewOrder": "See order",
+      "channel": "Sent by",
+      "attempt": "Attempt",
+      "reference": "Transfer reference",
+      "referenceHint": "The transaction id from the bank or wallet.",
+      "paidOn": "Date sent",
+      "reasonShown": "Reason",
+      "recorded": "Recorded",
+      "actions": {
+        "start": "Start sending",
+        "paid": "Mark as paid",
+        "fail": "Mark as failed",
+        "reverse": "Reverse",
+        "retry": "Retry"
+      },
+      "startTitle": "Start sending this payout?",
+      "startText": "The server checks the statement and the account once more. Amount:",
+      "started": "Payout is being sent.",
+      "paidTitle": "Mark this payout as paid",
+      "paidText": "Only after the money has really been sent. Amount:",
+      "paidConfirm": "Mark as paid",
+      "failTitle": "Mark this payout as failed?",
+      "failText": "The farmer is told. You can retry afterwards. Amount:",
+      "failed": "Payout marked as failed.",
+      "reverseTitle": "Reverse this payout?",
+      "reverseText": "Use this when money was sent but taken back. The farmer is told. Amount:",
+      "reversed": "Payout reversed."
+    },
+    "reconciliation": {
+      "title": "Reconciliation",
+      "subtitle": "Differences between our records and the payment provider's.",
+      "all": "All",
+      "allTypes": "All records",
+      "emptyTitle": "No items",
+      "emptyText": "No differences in this view.",
+      "types": {
+        "payment": "Payment",
+        "refund": "Refund",
+        "payout": "Payout"
+      },
+      "statuses": {
+        "open": "Open",
+        "resolved": "Resolved"
+      },
+      "create": "Record a difference",
+      "createTitle": "Record a difference",
+      "createText": "Pick the record that does not match. Our own amount is read from the record.",
+      "createConfirm": "Record",
+      "recordType": "Kind of record",
+      "recordId": "Record id",
+      "recordIdHint": "The id of the payment, refund or payout.",
+      "providerRef": "Provider reference",
+      "providerAmount": "Provider's amount",
+      "providerAmountHint": "Leave empty if unknown.",
+      "discrepancy": "What does not match?",
+      "systemAmount": "Our amount",
+      "opened": "Opened",
+      "resolve": "Resolve",
+      "resolveTitle": "Resolve this item",
+      "resolveConfirm": "Resolve",
+      "note": "What was found or done",
+      "noteHint": "This stays with the item.",
+      "resolvedBy": "Resolved by {{name}}"
+    },
+    "reports": {
+      "title": "Report downloads",
+      "subtitle": "Orders, payments, refunds and payouts for a period, to read here or save as a file.",
+      "report": "Report",
+      "names": {
+        "orders": "Orders",
+        "payments": "Payments",
+        "refunds": "Refunds",
+        "payouts": "Payouts",
+        "orders-by-district-crop": "Orders by district and crop"
+      },
+      "from": "From",
+      "to": "To",
+      "rangeHelp": "Dates are Dhaka days. Both days are included, at most 366 days.",
+      "show": "Show report",
+      "download": "Download CSV",
+      "errors": {
+        "dates": "Choose both dates.",
+        "order": "The end date cannot be before the start date.",
+        "tooLong": "Choose a period of at most 366 days."
+      },
+      "tooLarge": "This period has too many rows. Choose a shorter period.",
+      "emptyTitle": "No rows",
+      "emptyText": "Nothing happened in this period.",
+      "showingFirst": "Showing the first {{shown}} of {{total}} rows. Download the file to see all of them.",
+      "showingAll": "{{total}} rows.",
+      "byDistrictCrop": "Orders by district and crop",
+      "byDate": "Rows per day",
+      "orders": "Orders",
+      "rows": "Rows"
+    },
+    "support": {
+      "title": "Support requests",
+      "subtitle": "What users have asked for help with.",
+      "all": "All",
+      "mine": "Assigned to me",
+      "emptyTitle": "No requests",
+      "emptyText": "No support requests in this view.",
+      "subject": "Subject",
+      "from": "From",
+      "status": "Status",
+      "assignee": "Handled by",
+      "nobody": "Nobody yet",
+      "updatedAt": "Last change",
+      "manage": "Handle this request",
+      "assignMe": "Assign to me",
+      "unassign": "Take off",
+      "updated": "Request updated.",
+      "staffReply": "HarvestX support",
+      "closed": "This request is closed. The user can open a new one."
+    }
+  },
+  "logistics": {
+    "noNumber": "No number saved",
+    "openPhoto": "Photo {{n}}",
+    "home": {
+      "title": "Logistics",
+      "subtitle": "Orders to plan, runs to send out and shipments on the road.",
+      "cards": {
+        "awaiting_delivery_plan": "Orders awaiting a plan",
+        "awaiting_assignment": "Paid, awaiting a run",
+        "delivery_exceptions": "Delivery exceptions",
+        "pickups": "Pickups waiting",
+        "threshold_notices": "New threshold notices"
+      },
+      "charts": {
+        "runs": "Runs by status",
+        "shipments": "Shipments by status"
+      },
+      "lists": {
+        "plan": "Orders awaiting a delivery plan",
+        "assignment": "Paid orders awaiting a run",
+        "exceptions": "Delivery exceptions",
+        "pickups": "Pickups waiting",
+        "notices": "Pools that reached their threshold"
+      },
+      "empty": {
+        "plan": "No order is waiting for a plan.",
+        "assignment": "No paid order is waiting for a run.",
+        "exceptions": "No shipment is in exception.",
+        "pickups": "No pickup is waiting.",
+        "notices": "No new notice."
+      }
+    },
+    "orders": {
+      "title": "Delivery orders",
+      "subtitle": "Price and schedule agreed orders, then put the paid ones on a run.",
+      "tabs": {
+        "awaiting_plan": "Awaiting plan",
+        "awaiting_assignment": "Awaiting assignment"
+      },
+      "empty": {
+        "awaiting_plan": {
+          "title": "No order waits for a plan",
+          "text": "Agreed orders with no delivery charge or schedule show up here."
+        },
+        "awaiting_assignment": {
+          "title": "No paid order waits for a run",
+          "text": "Paid orders that are not on a run show up here."
+        }
+      },
+      "from": "Pickup from",
+      "to": "Deliver to",
+      "payBy": "Payment due",
+      "aggregationBy": "District total due",
+      "paidAt": "Paid",
+      "pickupPlace": "Pickup place",
+      "readiness": "Farmer",
+      "ready": "Ready for pickup",
+      "notReady": "Not marked ready yet",
+      "charge": "Delivery charge",
+      "pickupWindow": "Pickup window",
+      "deliveryWindow": "Delivery window",
+      "setPlan": "Set delivery plan",
+      "addToRun": "Add to a run",
+      "contacts": "Contacts"
+    },
+    "plan": {
+      "title": "Delivery plan for {{number}}",
+      "help": "Set the delivery charge and when the crop is collected and delivered. The buyer and the farmer are told.",
+      "feeGuide": "Route fee guide",
+      "useFee": "Use this fee",
+      "routeOff": "this route is switched off",
+      "noRoute": "No route fee is set for this pair of districts. The server may refuse the plan.",
+      "charge": "Delivery charge (৳)",
+      "chargeHint": "The total the buyer pays is worked out by the server.",
+      "farmerWindow": "The farmer is available",
+      "pickupStart": "Pickup from",
+      "pickupEnd": "Pickup until",
+      "deliveryStart": "Delivery from",
+      "deliveryEnd": "Delivery until",
+      "windowHint": "Times are in Bangladesh time. Delivery cannot start before pickup starts or end before pickup ends.",
+      "save": "Save delivery plan",
+      "saved": "Delivery plan saved.",
+      "errors": {
+        "pickupEndBeforeStart": "The pickup must end after it starts",
+        "pickupEndPast": "The pickup must end in the future",
+        "deliveryBeforePickup": "Delivery cannot start before pickup starts",
+        "deliveryEndBeforeStart": "The delivery must end after it starts",
+        "deliveryEndBeforePickupEnd": "Delivery cannot end before pickup ends"
+      }
+    },
+    "contacts": {
+      "title": "Contacts for {{number}}",
+      "help": "Phone numbers are for operations staff only. Do not pass them on except to the delivery partner.",
+      "farmer": "Farmer",
+      "buyer": "Buyer",
+      "businessNumber": "Business number",
+      "pickupPlace": "Pickup place",
+      "pickupWindow": "Pickup window",
+      "packaging": "Packaging",
+      "packages": "Packages",
+      "ready": "Ready for pickup",
+      "notReady": "Not marked ready yet",
+      "notSet": "Not set yet",
+      "deliverTo": "Deliver to",
+      "street": "Street",
+      "landmark": "Landmark"
+    },
+    "pools": {
+      "title": "Aggregation pools",
+      "subtitle": "District totals per crop. Close a pool when its run has been dispatched.",
+      "all": "All",
+      "pool": "Crop and district",
+      "status": "Status",
+      "reduced": "Reduced",
+      "total": "Total",
+      "ofThreshold": "{{total}} of {{threshold}}",
+      "orders": "Orders",
+      "orderCounts": "{{waiting}} waiting, {{confirmed}} confirmed",
+      "released": "Left the pool",
+      "deadline": "Reached or due",
+      "close": "Close pool",
+      "closeTitle": "Close this pool?",
+      "closeText": "Close it when the run for this crop has been dispatched. A closed pool takes no more orders.",
+      "closed": "Pool closed.",
+      "emptyTitle": "No pools here",
+      "emptyText": "Pools appear when buyers order crops that need a district total."
+    },
+    "partners": {
+      "title": "Delivery partners",
+      "subtitle": "The transport partners that carry your runs.",
+      "add": "Add a partner",
+      "addTitle": "Add a delivery partner",
+      "addHelp": "A name, a phone number and the vehicle.",
+      "editTitle": "Edit delivery partner",
+      "name": "Name",
+      "phone": "Phone number",
+      "phoneHint": "A Bangladesh mobile number, like 01712345678.",
+      "vehicle": "Vehicle",
+      "vehicleType": "Vehicle type",
+      "vehicleReg": "Vehicle registration",
+      "notes": "Notes",
+      "active": "Active",
+      "activeHint": "A switched-off partner cannot be given a run.",
+      "emptyTitle": "No delivery partners",
+      "emptyText": "Add a partner before you create a run."
+    },
+    "runs": {
+      "title": "Pickup runs",
+      "subtitle": "A run gives paid orders to one partner on one day.",
+      "new": "New run",
+      "date": "Date",
+      "partner": "Partner",
+      "district": "District",
+      "orders": "Orders",
+      "status": "Status",
+      "phone": "Partner phone",
+      "vehicle": "Vehicle",
+      "emptyTitle": "No runs found",
+      "emptyText": "Create a run to give paid orders to a partner.",
+      "createTitle": "Create a run",
+      "createHelp": "Choose the partner, the day and the paid orders. All the orders go on the run, or none does.",
+      "create": "Create run",
+      "created": "Run created.",
+      "pickPartner": "Choose a partner",
+      "districtHint": "The district the crops are collected in.",
+      "vehicleReg": "Vehicle registration (optional)",
+      "vehicleHint": "Left empty, the partner's own vehicle is used.",
+      "pickOrders": "Paid orders",
+      "noOrdersToAdd": "No paid order is waiting for a run here.",
+      "errors": {
+        "datePast": "The run date is already past",
+        "noOrders": "Choose at least one order"
+      },
+      "addOrder": "Add order",
+      "addOrderTitle": "Put {{number}} on a run",
+      "addOrderHelp": "Choose a planned run. Only runs that have not left take orders.",
+      "addToThisHelp": "Choose a paid order that is waiting for a run.",
+      "pickRun": "Choose a run",
+      "pickOrder": "Choose an order",
+      "noPlanned": "No planned run. Create one first.",
+      "newRunInstead": "Create a new run with this order",
+      "orderCount": "{{count}} orders",
+      "orderAdded": "Order added to the run.",
+      "detailTitle": "Run of {{date}}",
+      "shipments": "Orders on this run ({{count}})",
+      "noShipmentsTitle": "No orders on this run",
+      "noShipmentsText": "Add a paid order to this run.",
+      "orderCancelled": "This order was cancelled. It will not be sent.",
+      "openShipment": "Open shipment",
+      "dispatch": "Dispatch run",
+      "complete": "Complete run",
+      "cancel": "Cancel run",
+      "leftOut": "{{count}} cancelled order(s) were left out.",
+      "done": {
+        "dispatch": "Run dispatched. The partner can collect the crops.",
+        "complete": "Run completed.",
+        "cancel": "Run cancelled. Its orders wait for another run."
+      },
+      "confirm": {
+        "dispatch": {
+          "title": "Dispatch this run?",
+          "text": "The run leaves. After this no order can be added, and pickup can begin. Cancelled orders are left out."
+        },
+        "complete": {
+          "title": "Complete this run?",
+          "text": "Every shipment on it must be delivered or in exception first."
+        },
+        "cancel": {
+          "title": "Cancel this run?",
+          "text": "Every order goes back to waiting for a run and both sides are told. You can cancel only before any pickup."
+        }
+      }
+    },
+    "shipments": {
+      "title": "Shipments",
+      "subtitle": "Every shipment, the latest change first.",
+      "exceptions": "Exceptions",
+      "order": "Order",
+      "crop": "Crop",
+      "partner": "Partner",
+      "runDate": "Run date",
+      "status": "Status",
+      "orderStatus": "Order status",
+      "attempts": "Failed attempts",
+      "updated": "Updated",
+      "onlyRun": "Showing one run only.",
+      "openRun": "Open the run",
+      "clearRun": "Show all",
+      "emptyTitle": "No shipments found",
+      "emptyText": "Try another filter."
+    },
+    "shipment": {
+      "nextTitle": "Next step",
+      "next": {
+        "scheduled": "Waiting for pickup. Collect the crop, then record what you collected.",
+        "picked_up": "The crop is with you. Mark it in transit when you leave.",
+        "in_transit": "On the road. Record the proof of receipt at the door, then mark it delivered.",
+        "delivery_attempted": "A delivery failed. Try again, or mark it in transit.",
+        "delivered": "Delivered. Nothing more to do here.",
+        "delivery_exception": "This shipment is in exception and waits for a decision."
+      },
+      "actions": {
+        "pickup": "Record pickup",
+        "failedPickup": "Pickup failed",
+        "inTransit": "Mark in transit",
+        "failedDelivery": "Delivery failed",
+        "proof": "Record proof of receipt",
+        "delivered": "Mark delivered",
+        "resolve": "Resolve exception"
+      },
+      "needProof": "Record the proof of receipt first.",
+      "adminDecides": "An administrator decides what happens next.",
+      "runNotDispatched": "The run has not been dispatched yet, so nothing can be recorded.",
+      "orderNotActive": "This order is not in progress, so nothing can be recorded.",
+      "noSteps": "There is nothing to do on this shipment now.",
+      "openRun": "Open the run",
+      "updated": {
+        "in_transit": "Marked in transit.",
+        "delivered": "Marked delivered. The buyer has been told."
+      },
+      "deliveredTitle": "Mark {{number}} as delivered?",
+      "deliveredText": "The buyer is told and their time to check the goods starts.",
+      "details": "Details",
+      "run": "Run",
+      "scheduledAt": "Scheduled",
+      "deliveredAt": "Delivered",
+      "buyerCode": "Buyer has a receipt code",
+      "orderStatus": "Order",
+      "pickupRecord": "What was collected",
+      "pickedUpAt": "Collected at",
+      "photos": "Photos",
+      "attempts": "Failed attempts",
+      "proofs": "Proof of receipt",
+      "history": "History"
+    },
+    "pickup": {
+      "title": "Record pickup for {{number}}",
+      "help": "Write what you collected, not what was ordered. Add a photo of the handover, or tick that the farmer acknowledged it.",
+      "ordered": "Ordered",
+      "quantity": "Quantity collected",
+      "quantityHint": "In the unit of the order. Up to 3 decimals.",
+      "packages": "Number of packages",
+      "grade": "Grade",
+      "photos": "Handover photos",
+      "photosHint": "Up to {{count}} photos of the goods being handed over.",
+      "ack": "The farmer acknowledged the handover",
+      "ackHint": "Tick this when the farmer confirmed it in person. It stands in for photos.",
+      "notes": "Notes (optional)",
+      "save": "Save pickup",
+      "done": "Pickup recorded.",
+      "differs": "The collected quantity differs from the order. The buyer has been told.",
+      "errors": {
+        "count": "Enter a whole number from 1 to 100,000",
+        "evidence": "Add a handover photo, or tick that the farmer acknowledged it"
+      }
+    },
+    "attempt": {
+      "kind": {
+        "pickup": "Pickup attempt",
+        "delivery": "Delivery attempt"
+      },
+      "title": {
+        "pickup": "Pickup failed for {{number}}",
+        "delivery": "Delivery failed for {{number}}"
+      },
+      "help": {
+        "pickup": "Say why nothing was collected and when you will try again. Both sides are told.",
+        "delivery": "Say why the goods were not received and when you will try again. Both sides are told."
+      },
+      "reason": "What happened",
+      "reasonHint": "Do not write phone numbers here. They are hidden.",
+      "next": "Next attempt",
+      "nextHint": "Needed, unless this was the last attempt the order allows.",
+      "photo": "Photo (optional)",
+      "photoHint": "For example, the closed door or the empty farm.",
+      "save": "Save failed attempt",
+      "done": "Failed attempt recorded.",
+      "nowException": "That was the last attempt. The shipment is now in exception and an administrator decides.",
+      "errors": {
+        "past": "The time must be in the future"
+      }
+    },
+    "proof": {
+      "title": "Proof of receipt for {{number}}",
+      "help": "Record one proof before you mark the shipment delivered.",
+      "method": "How did the buyer receive it?",
+      "methods": {
+        "confirmation_code": "The buyer's code",
+        "photo": "A photo",
+        "signature": "A picture of a signature",
+        "recipient_confirmation": "Recipient confirmed"
+      },
+      "code": "Code from the buyer",
+      "codeHint": "The buyer reads {{digits}} digits from their account.",
+      "fileLabel": {
+        "photo": "Photo of the delivery",
+        "signature": "Picture of the signature"
+      },
+      "fileHint": {
+        "photo": "A photo of the goods at the door.",
+        "signature": "A photo of the signed paper."
+      },
+      "save": "Save proof",
+      "done": "Proof of receipt saved. You can mark it delivered now.",
+      "errors": {
+        "code": "Enter the 6-digit code",
+        "file": "Add a picture first"
+      }
+    },
+    "resolve": {
+      "title": "Resolve exception for {{number}}",
+      "help": "Only administrators decide this. The buyer and the farmer are told.",
+      "choice": "What should happen?",
+      "options": {
+        "reschedule": {
+          "label": "Send it out again",
+          "hint": "Another round of delivery attempts at a new time."
+        },
+        "cancel": {
+          "label": "Cancel the order",
+          "hint": "The order is cancelled and the refund you decide is paid back."
+        }
+      },
+      "reason": "Reason",
+      "next": "New time",
+      "nextHint": "When the next attempt is made, in Bangladesh time.",
+      "refund": "Refund amount (৳)",
+      "refundHint": "Use 0 for no refund. The server checks it against what was paid.",
+      "willRefund": "This will refund",
+      "notes": "Notes (optional)",
+      "confirm": {
+        "reschedule": "Reschedule",
+        "cancel": "Cancel order"
+      },
+      "done": {
+        "reschedule": "Shipment rescheduled.",
+        "cancel": "Order cancelled."
+      }
+    }
+  },
+  "pageTitle": {
+    "home": "HarvestX · Farm to buyer",
+    "login": "Sign in",
+    "register": "Create account",
+    "verifyEmail": "Verify email",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "New password",
+    "dashboard": "Dashboard",
+    "apply": "Apply",
+    "applications": "My applications",
+    "payoutMethod": "Payout method",
+    "payouts": "Payouts",
+    "newListing": "New listing",
+    "editListing": "Edit listing",
+    "myListings": "My listings",
+    "demandBoard": "Demand board",
+    "myOffers": "My offers",
+    "newDemandRequest": "New demand request",
+    "demandRequests": "My demand requests",
+    "chats": "Chats",
+    "newOrder": "New order",
+    "checkout": "Payment",
+    "newComplaint": "Raise a complaint",
+    "order": "Order details",
+    "orders": "Orders",
+    "payment": "Payment",
+    "complaints": "Complaints",
+    "suspended": "Account suspended",
+    "addresses": "Addresses",
+    "blocks": "Blocked users",
+    "myReports": "My reports",
+    "account": "Account",
+    "support": "Support",
+    "notifications": "Notifications",
+    "policies": "Policies",
+    "browse": "Browse produce",
+    "listing": "Listing details",
+    "prices": "Market prices",
+    "adminUsers": "Users",
+    "adminStaff": "Staff",
+    "adminAudit": "Audit log",
+    "adminApplications": "Application review",
+    "adminListings": "Listing moderation",
+    "adminFlaggedImages": "Flagged images",
+    "adminDemand": "Demand",
+    "adminReportsExport": "Report export",
+    "adminReports": "Reports",
+    "adminMasking": "Masking events",
+    "adminSupport": "Support requests",
+    "adminPayoutMethods": "Payout method review",
+    "adminSettlements": "Settlements",
+    "adminPayouts": "Payouts",
+    "adminReconciliation": "Reconciliation",
+    "adminOrders": "Orders",
+    "adminCancellations": "Cancellation requests",
+    "adminRefunds": "Refunds",
+    "adminLatePayments": "Late payments",
+    "adminComplaints": "Complaints",
+    "adminMasterData": "Master data",
+    "adminPriceEntries": "Price entries",
+    "adminSettings": "Settings",
+    "adminPolicies": "Edit policies",
+    "adminPromotions": "Promotions",
+    "adminAggregation": "Aggregation",
+    "adminCoverage": "Coverage",
+    "logisticsOrders": "Logistics orders",
+    "logisticsPools": "Pools",
+    "logisticsPartners": "Delivery partners",
+    "logisticsRuns": "Runs",
+    "logisticsShipments": "Shipments",
+    "notFound": "Page not found"
+  }
+}
