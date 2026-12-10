@@ -1,0 +1,59 @@
+
+
+3.Deployment approach
+    -database
+    -api
+    -postman
+    -Deployment
+4.database desing & testing
+    -application's features & requirements Listings (SRS)
+    -data flow diagram (DFD)
+    -user journey & techniqal flow (i.e TECHNIQAL_FLOW.md)
+    -database schema planning 
+    -ERD diagram & Relationship (optional)
+    -
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+**Step 23 – Dashboards, Support & Reports**
+```bash
+git commit -m "feat(admin): implement role-based dashboards, support requests, reconciliation, reports, and CSV exports"
+```
+
+
+git push origin feature/backend
+
+
+
+Step	Module / Feature	API count
+
+
+
+
+
+
+
+
+
+23	Dashboards & Reports	20
+	Total	253

@@ -1,3 +1,5 @@
+// Must stay first: it sets the environment before the app reads it.
+import './setupEnv.js';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import app from '../../src/app.js';
@@ -14,7 +16,27 @@ export const testName = (label) => `${TEST_PREFIX}${label}_${randomUUID().slice(
 
 // Tables tests may delete from. Add one only if its rows can really be deleted:
 // append-only tables, and rows they reference, stay.
-const DELETABLE_TABLES = new Set(['crops']);
+// Deleting a user also removes their tokens, sessions and permissions.
+const DELETABLE_TABLES = new Set([
+  'addresses',
+  // Nothing refers to a threshold by key; audit entries hold its id as text only.
+  'aggregation_thresholds',
+  'attachments',
+  'buyer_profiles',
+  'crops',
+  'delivery_routes',
+  'farmer_profiles',
+  'markets',
+  'notifications',
+  'policy_documents',
+  'promotions',
+  'role_applications',
+  // Nothing refers to coverage rows by key; audit entries hold their id as text only.
+  'service_areas',
+  'units',
+  'upazilas',
+  'users',
+]);
 
 const IDENTIFIER = /^[a-z_]+$/;
 

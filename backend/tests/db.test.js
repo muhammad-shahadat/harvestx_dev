@@ -1,7 +1,8 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getPoolStats } from '../src/config/db.js';
+// The helpers come first: they set the test environment before src is loaded.
 import { closePool, createCleanup, testName, withTx } from './helpers/index.js';
+import { getPoolStats, onCommit } from '../src/config/db.js';
 
 const cleanup = createCleanup();
 
@@ -114,5 +115,61 @@ describe('withTx', () => {
   it('returns date columns as YYYY-MM-DD strings', async () => {
     const { rows } = await withTx((client) => client.query("SELECT DATE '2026-03-01' AS day"));
     assert.equal(rows[0].day, '2026-03-01');
+  });
+});
+
+// API_PLAN §14: socket events go out only for changes that were committed.
+describe('onCommit', () => {
+  it('runs callbacks after COMMIT, in order, when the change is visible', async () => {
+    const name = newCropName('on_commit');
+    const calls = [];
+
+    await withTx(async (client) => {
+      await insertCrop(client, name);
+      onCommit(client, async () => calls.push(['first', await countCrops(name)]));
+      onCommit(client, () => calls.push(['second']));
+      // Nothing runs before the transaction ends.
+      assert.deepEqual(calls, []);
+    });
+
+    assert.deepEqual(calls, [['first', 1], ['second']]);
+    assertAllReleased();
+  });
+
+  it('drops callbacks when the transaction rolls back', async () => {
+    const calls = [];
+    await assert.rejects(
+      withTx(async (client) => {
+        onCommit(client, () => calls.push('ran'));
+        throw new Error('stop here');
+      }),
+      /stop here/,
+    );
+    assert.deepEqual(calls, []);
+    assertAllReleased();
+  });
+
+  it('does not fail a committed request when a callback throws', async (t) => {
+    const name = newCropName('on_commit_throws');
+    const logged = t.mock.method(console, 'error', () => {});
+    const calls = [];
+
+    const result = await withTx(async (client) => {
+      await insertCrop(client, name);
+      onCommit(client, () => {
+        throw new Error('socket down');
+      });
+      onCommit(client, () => calls.push('still ran'));
+      return 'done';
+    });
+
+    assert.equal(result, 'done');
+    assert.deepEqual(calls, ['still ran']);
+    assert.equal(logged.mock.callCount(), 1);
+    assert.equal(await countCrops(name), 1);
+  });
+
+  it('refuses a client that did not come from withTx', () => {
+    assert.throws(() => onCommit({}, () => {}), /withTx/);
   });
 });
